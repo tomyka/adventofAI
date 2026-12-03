@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireMember } from "@/lib/family";
 import { supabaseServer } from "@/lib/supabase/server";
-import { CATS, CR, D } from "@/lib/content";
+import { CR, D } from "@/lib/content";
 import {
   BONUS,
   bonusPoints,
@@ -24,6 +24,7 @@ import { WK, weekday } from "@/lib/dates";
 import { dayText } from "@/lib/elf";
 import type { Member, Submission } from "@/lib/types";
 import { DayListScroll } from "@/components/DayListScroll";
+import { TaskDetails } from "@/components/TaskDetails";
 import { GeminiPanel } from "@/components/GeminiPanel";
 import { HandedIn } from "@/components/HandedIn";
 import { SubmitBox } from "@/components/SubmitBox";
@@ -95,13 +96,24 @@ export default async function DayPage({ params }: { params: Promise<{ d: string 
       <section className="view day" aria-label="Kurti">
         {dayList}
         <div className="dmain">
-          <div className="box locked" style={{ display: "grid", gap: 12, justifyItems: "start" }}>
-            <h2 style={{ margin: 0 }}>{d} diena dar užrakinta</h2>
-            <p style={{ margin: 0 }}>Ši diena atsidarys gruodžio {d} d. Iki tol užduoties dar nematyti.</p>
-            <Link className="btn fill" href="/">
-              Grįžti į šiandieną
-            </Link>
-          </div>
+          {/* R-25: an admin prepares ahead, so an admin reads the task of a locked day; nobody can hand in yet */}
+          {f.admin && (
+            <>
+              <p className="note admin-only" style={{ margin: "12px 0" }}>
+                Ši diena dalyviams atsidarys gruodžio {d} d. Iki tol užduotį mato tik administratoriai.
+              </p>
+              <TaskDetails day={d} seasonYear={s.season_year} canEdit={false} />
+            </>
+          )}
+          {!f.admin && (
+            <div className="box locked" style={{ display: "grid", gap: 12, justifyItems: "start" }}>
+              <h2 style={{ margin: 0 }}>{d} diena dar užrakinta</h2>
+              <p style={{ margin: 0 }}>Ši diena atsidarys gruodžio {d} d. Iki tol užduoties dar nematyti.</p>
+              <Link className="btn fill" href="/">
+                Grįžti į šiandieną
+              </Link>
+            </div>
+          )}
         </div>
       </section>
     );
@@ -120,43 +132,8 @@ export default async function DayPage({ params }: { params: Promise<{ d: string 
   if (subs.error) throw new Error("Nepavyko įkelti dienos.");
   const byId = new Map(((subs.data ?? []) as Submission[]).map((v) => [v.member_id, v]));
   const mine = byId.get(me.id) ?? null;
-  const w = weekday(s.season_year, d);
 
-  const task = (
-    <div className="taskd">
-      <div className="dhead">
-        <span className="tag" style={{ justifySelf: "start" }}>
-          {CATS[x.c][0]}
-          {x.team ? " · visi laimi kartu" : ""}
-          {x.dbl ? " · dvigubi taškai" : ""}
-        </span>
-        <h2>
-          {d}. {x.t}
-        </h2>
-        <span className="meta">
-          {WK[w]}, gruodžio {d} · apie {x.m} min.
-        </span>
-      </div>
-      <div className="taskb">
-        <p className="task" style={{ margin: 0 }}>
-          <b>Užduotis:</b> {x.k}
-        </p>
-        <div className="goal">
-          <p>
-            <b>Ką pateikti:</b> {x.r}
-          </p>
-          <p>
-            <b>Premija +{bonusPoints(d)}:</b> {x.b}
-          </p>
-          {canEdit && (
-            <p>
-              <b>Pateikti ir pataisyti galima,</b> kol diena neįvertinta, net jei ji jau praėjo.
-            </p>
-          )}
-        </div>
-      </div>
-    </div>
-  );
+  const task = <TaskDetails day={d} seasonYear={s.season_year} canEdit={canEdit} />;
 
   const view = (v: Submission) => (
     <>

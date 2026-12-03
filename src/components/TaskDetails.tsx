@@ -1,0 +1,43 @@
+import { CATS, D } from "@/lib/content";
+import { bonusPoints } from "@/lib/game";
+import { WK, weekday } from "@/lib/dates";
+
+/* The task of one day: shown on the open day page, and to an admin on a day that is still locked. */
+export function TaskDetails({ day, seasonYear, canEdit }: { day: number; seasonYear: number; canEdit: boolean }) {
+  const x = D[day - 1];
+  return (
+    <div className="taskd">
+      <div className="dhead">
+        <span className="tag" style={{ justifySelf: "start" }}>
+          {CATS[x.c][0]}
+          {x.team ? " · visi laimi kartu" : ""}
+          {x.dbl ? " · dvigubi taškai" : ""}
+        </span>
+        <h2>
+          {day}. {x.t}
+        </h2>
+        <span className="meta">
+          {WK[weekday(seasonYear, day)]}, gruodžio {day} · apie {x.m} min.
+        </span>
+      </div>
+      <div className="taskb">
+        <p className="task" style={{ margin: 0 }}>
+          <b>Užduotis:</b> {x.k}
+        </p>
+        <div className="goal">
+          <p>
+            <b>Ką pateikti:</b> {x.r}
+          </p>
+          <p>
+            <b>Premija +{bonusPoints(day)}:</b> {x.b}
+          </p>
+          {canEdit && (
+            <p>
+              <b>Pateikti ir pataisyti galima,</b> kol diena neįvertinta, net jei ji jau praėjo.
+            </p>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

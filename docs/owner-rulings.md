@@ -29,3 +29,4 @@ are appended with the date.
 | R-22 | 2026-12-03 | On the team day everyone who handed in is a winner and each of them spins the treat wheel once (#16). |
 | R-23 | 2026-12-03 | Accepted: after "Atsijungti" a copied session token keeps working until it expires (about an hour, Supabase default). Sign-out clears the browser, so the next person at the computer does not land in the account (#10). |
 | R-24 | 2026-12-03 | The family reward for many tasks counts per child: every child must hand in at least 20 tasks (rules page, #7). |
+| R-25 | 2026-12-03 | An admin can read the task of a day that has not opened yet (the page says only admins see it); nobody can hand in before the day opens, and participants still see only the locked message (#18). |
