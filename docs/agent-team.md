@@ -66,7 +66,7 @@ Two to four teammates at a time; each one costs tokens.
   answer goes to the owner through the lead.
 - **Every screen is checked per role** (participant, other participant,
   admin, stranger) and walked as an 11-year-old before it ships.
-- **No real family data** reaches a teammate, a test or an issue (L-1).
+- **No real family data** reaches a teammate, a test or an issue (R-10).
 - **The working tree and the index are shared.** Teammates never run
   `git stash`, `git checkout -- <file>`, `git reset`, `git clean`, `git mv` or
   `git rm`; the lead commits named paths only.

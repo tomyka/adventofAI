@@ -1,4 +1,4 @@
-/* Lithuanian vocative ("Labas, Pauliau!") for first names */
+/* Lithuanian vocative ("Labas, Kajau!") for first names */
 export const VOC: [RegExp, string][] = [[/ius$/,'iau'],[/(?<=[^aeiouyąęėįųū])jus$/,'jau'],[/as$/,'ai'],[/is$/,'i'],[/ys$/,'y'],[/us$/,'au'],[/ė$/,'e']];
 export const vok = (n: string): string => {
   const w = String(n).trim().split(/\s+/), last = w.pop() ?? "", c = VOC.find(([r]) => r.test(last.toLowerCase()));

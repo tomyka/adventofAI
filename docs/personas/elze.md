@@ -7,7 +7,7 @@
 | Age | 6, first grade |
 | Reading | Reads short words syllable by syllable; recognises her name and numbers to 30 |
 | Device | Family desktop, a parent at her side; uses the mouse, not the keyboard |
-| Account | `persona-elze@advent.test`; in real life a supervised child account (see O-1) |
+| Account | `persona-elze@advent.test`; in real life a supervised child account (R-11: a parent does the Gemini part) |
 | Viewport | 1440x900 |
 
 Elzė wants to do "what Ugnė and Matas do". A parent reads the task to her,

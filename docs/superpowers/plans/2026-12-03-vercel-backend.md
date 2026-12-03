@@ -240,10 +240,10 @@ describe('content', () => {
     expect(TREATS0).toHaveLength(21);
   });
   it('builds the elf system prompt with day, topic and name', () => {
-    const p = systemPrompt(5, 'Goda');
+    const p = systemPrompt(5, 'Austėja');
     expect(p).toContain('Tu esi AIstė');
     expect(p).toContain('Šiandien 5 diena, tema „Mano pirmas tinklalapis“');
-    expect(p).toContain('dalyviu vardu Goda');
+    expect(p).toContain('dalyviu vardu Austėja');
   });
 });
 ```
@@ -362,7 +362,7 @@ import { pickTreat, treatsLeft } from './treats.js';
 const sub = (): Submission => ({ link: '', what: 'x', prompt: '', bonus: false, hasHtml: false, hasImage: false, at: 0 });
 const ev = (sc: Record<number, number[]>, bon: Record<number, boolean> = {}, tr: Record<number, string> = {}): Evaluation => ({ sc, bon, tr, at: 0 });
 const base = (over: Partial<CalendarState> = {}): CalendarState => ({
-  participants: [{ id: 0, name: 'Paulius', hidden: false }, { id: 1, name: 'Goda', hidden: false }, { id: 2, name: 'Zaneta', hidden: true }],
+  participants: [{ id: 0, name: 'Kajus', hidden: false }, { id: 1, name: 'Austėja', hidden: false }, { id: 2, name: 'Ruta', hidden: true }],
   settings: { allUnlocked: false, pinSet: true, geminiModel: null, imageModel: null, geminiReady: false },
   subs: {}, evals: {}, treats: [{ name: 'A', quantity: 2 }, { name: 'B', quantity: 1 }], role: 'family', ...over,
 });
@@ -385,10 +385,10 @@ describe('calendar', () => {
 describe('participants', () => {
   it('names, active ids and crew text', () => {
     const s = base();
-    expect(nameOf(s, 1)).toBe('Goda');
+    expect(nameOf(s, 1)).toBe('Austėja');
     expect(nameOf(s, 7)).toBe('Dalyvis 8');
     expect(activeIds(s)).toEqual([0, 1]);
-    expect(crew(s)).toBe('Paulius ir Goda');
+    expect(crew(s)).toBe('Kajus ir Austėja');
   });
 });
 
@@ -968,12 +968,12 @@ it('maps rows to the client shape without html or image bodies', async () => {
   const db = await testDb();
   await getState(db, 'family');
   await db.update(settings).set({ pinHash: 'x', geminiModel: 'models/gemini-flash' });
-  await db.insert(participants).values([{ id: 0, name: 'Paulius' }, { id: 1, name: 'Goda', hidden: true }]);
+  await db.insert(participants).values([{ id: 0, name: 'Kajus' }, { id: 1, name: 'Austėja', hidden: true }]);
   await db.insert(submissions).values({ day: 1, participantId: 0, what: 'w', html: '<p>x</p>', submittedAt: new Date(1000) });
   await db.insert(evaluations).values({ day: 1, scores: { 0: [5, 5, 5, 5] }, bonus: { 0: true }, evaluatedAt: new Date(2000) });
   await db.insert(treatAwards).values({ day: 1, participantId: 0, treatName: 'Ledinukų lazdelė' });
   const s = await getState(db, 'parent');
-  expect(s.participants).toEqual([{ id: 0, name: 'Paulius', hidden: false }, { id: 1, name: 'Goda', hidden: true }]);
+  expect(s.participants).toEqual([{ id: 0, name: 'Kajus', hidden: false }, { id: 1, name: 'Austėja', hidden: true }]);
   expect(s.subs['1_0']).toEqual({ link: '', what: 'w', prompt: '', bonus: false, hasHtml: true, hasImage: false, at: 1000 });
   expect(s.evals[1]).toEqual({ sc: { 0: [5, 5, 5, 5] }, bon: { 0: true }, tr: { 0: 'Ledinukų lazdelė' }, at: 2000 });
   expect(s.settings.pinSet).toBe(true);
@@ -1085,8 +1085,8 @@ let db: Db;
 beforeEach(async () => {
   db = await testDb();
   await getState(db, 'family');
-  await addParticipant(db, 'Paulius');
-  await addParticipant(db, 'Goda');
+  await addParticipant(db, 'Kajus');
+  await addParticipant(db, 'Austėja');
 });
 
 const status = async (p: Promise<unknown>): Promise<number> => {
@@ -1099,7 +1099,7 @@ describe('participants', () => {
     expect(await addParticipant(db, 'goda')).toBe('exists');
     await updateParticipant(db, 1, { hidden: true });
     expect(await addParticipant(db, 'GODA')).toBe('restored');
-    expect(await addParticipant(db, 'Zaneta')).toBe('added');
+    expect(await addParticipant(db, 'Ruta')).toBe('added');
     expect(await status(updateParticipant(db, 9, { name: 'X' }))).toBe(404);
   });
 });
@@ -1377,7 +1377,7 @@ import { getState } from './state.js';
 import { importLegacy, LegacySchema } from './import.js';
 
 const legacy = LegacySchema.parse({
-  S: { names: ['Paulius', 'Goda', 'Zaneta'], off: [false, false, true], treats: [{ n: 'A', q: 2 }, { n: 'B', q: '1' }], all: true, pin: 'old' },
+  S: { names: ['Kajus', 'Austėja', 'Ruta'], off: [false, false, true], treats: [{ n: 'A', q: 2 }, { n: 'B', q: '1' }], all: true, pin: 'old' },
   SUB: { '1_0': { link: 'https://x.lt', what: 'w', prompt: 'p', bonus: true, at: 5000 }, '1_1': { what: 'g', html: '<i>h</i>', at: 6000 }, 'junk': {} },
   EV: { '1': { sc: [[5, 5, 5, 5], [1, 1, 1, 1], []], bon: [true, false, false], tr: ['A', null, null], at: 7000 } },
 });
@@ -1387,7 +1387,7 @@ it('imports old localStorage data and is idempotent', async () => {
   expect(await importLegacy(db, legacy)).toEqual({ participants: 3, submissions: 2, evaluations: 1 });
   expect(await importLegacy(db, legacy)).toEqual({ participants: 0, submissions: 0, evaluations: 0 });
   const s = await getState(db, 'family');
-  expect(s.participants.map(p => [p.name, p.hidden])).toEqual([['Paulius', false], ['Goda', false], ['Zaneta', true]]);
+  expect(s.participants.map(p => [p.name, p.hidden])).toEqual([['Kajus', false], ['Austėja', false], ['Ruta', true]]);
   expect(s.subs['1_0']).toMatchObject({ link: 'https://x.lt', bonus: true, at: 5000 });
   expect(s.subs['1_1']!.hasHtml).toBe(true);
   expect(s.evals[1]).toEqual({ sc: { 0: [5, 5, 5, 5], 1: [1, 1, 1, 1] }, bon: { 0: true }, tr: { 0: 'A' }, at: 7000 });
@@ -1545,8 +1545,8 @@ describe('auth', () => {
 
 describe('calendar flow', () => {
   beforeEach(async () => {
-    await addParticipantH(deps, req('POST', '/api/participants', { name: 'Paulius' }, par));
-    await addParticipantH(deps, req('POST', '/api/participants', { name: 'Goda' }, par));
+    await addParticipantH(deps, req('POST', '/api/participants', { name: 'Kajus' }, par));
+    await addParticipantH(deps, req('POST', '/api/participants', { name: 'Austėja' }, par));
   });
   it('submits, evaluates, spins and re-evaluates', async () => {
     const sub = { link: '', what: 'w', prompt: 'p', bonus: false, html: '<p>1</p>' };
@@ -1570,8 +1570,8 @@ describe('calendar flow', () => {
 
 describe('admin', () => {
   it('manages participants, treats and settings as parent only', async () => {
-    expect((await run(addParticipantH(deps, req('POST', '/api/participants', { name: 'Goda' }, fam)))).status).toBe(403);
-    expect((await run(addParticipantH(deps, req('POST', '/api/participants', { name: '  Goda ' }, par)))).body).toEqual({ result: 'added', name: 'Goda' });
+    expect((await run(addParticipantH(deps, req('POST', '/api/participants', { name: 'Austėja' }, fam)))).status).toBe(403);
+    expect((await run(addParticipantH(deps, req('POST', '/api/participants', { name: '  Austėja ' }, par)))).body).toEqual({ result: 'added', name: 'Austėja' });
     expect((await run(patchParticipant(deps, req('PATCH', '/api/participants/0', { hidden: true }, par)))).status).toBe(200);
     expect((await run(patchParticipant(deps, req('PATCH', '/api/participants/0', {}, par)))).status).toBe(400);
     expect((await run(putTreats(deps, req('PUT', '/api/treats', { treats: [{ name: 'A', quantity: 3 }] }, par)))).status).toBe(200);
@@ -1803,7 +1803,7 @@ beforeEach(async () => {
   deps = testDeps(await testDb(), { fetch: fake });
   fam = cookiesFrom(await login(deps, req('POST', '/api/login', { password: 'eglute' })));
   par = `${fam}; ${cookiesFrom(await enterParent(deps, req('POST', '/api/parent', { pin: '1234' }, fam)))}`;
-  await addParticipantH(deps, req('POST', '/api/participants', { name: 'Goda' }, par));
+  await addParticipantH(deps, req('POST', '/api/participants', { name: 'Austėja' }, par));
 });
 
 describe('gemini', () => {
@@ -1828,7 +1828,7 @@ describe('gemini', () => {
     expect(await r.text()).toBe(sse);
     const sent = JSON.parse(String(calls[0]!.init.body));
     expect(calls[0]!.url).toBe('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:streamGenerateContent?alt=sse');
-    expect(sent.systemInstruction.parts[0].text).toContain('dalyviu vardu Goda');
+    expect(sent.systemInstruction.parts[0].text).toContain('dalyviu vardu Austėja');
     expect(sent.contents).toEqual(body.contents);
   });
   it('maps upstream 429 and enforces the daily limit', async () => {
@@ -3102,13 +3102,13 @@ const pc = await device();
 // pc: create PIN, add two participants, unlock, choose model
 await pc.fill('#pin', '1234'); await pc.click('#pgo');
 await pc.waitForSelector('#ptools:not([hidden])');
-for (const n of ['Paulius', 'Goda']) { await pc.fill('#jn', n); await pc.click('#join button'); await pc.waitForFunction(x => document.getElementById('kids').textContent.includes(x), n); }
+for (const n of ['Kajus', 'Austėja']) { await pc.fill('#jn', n); await pc.click('#join button'); await pc.waitForFunction(x => document.getElementById('kids').textContent.includes(x), n); }
 await pc.click('#unlock');
 await pc.evaluate(() => fetch('/api/settings', { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ geminiModel: 'models/fake' }) }));
 
 // phone: sees participants, submits day 1 through the workshop
 const phone = await device();
-await phone.waitForFunction(() => document.getElementById('kids').textContent.includes('Goda'));
+await phone.waitForFunction(() => document.getElementById('kids').textContent.includes('Austėja'));
 await phone.click('.door[data-d="1"]');
 await phone.click('[data-who="1"]');
 await phone.fill('#wq', 'Sukurk puslapį');
@@ -3117,7 +3117,7 @@ await phone.waitForSelector('[data-wsub]');
 await phone.click('[data-wsub]');
 await phone.waitForFunction(() => document.getElementById('wmsg').textContent.startsWith('Pateikta'));
 
-// pc: sees the submission after a poll, evaluates, Goda spins on the phone
+// pc: sees the submission after a poll, evaluates, Austėja spins on the phone
 await pc.evaluate(() => window.dispatchEvent(new Event('focus')));
 await pc.click('.door[data-d="1"]');
 await pc.waitForSelector('[data-done]');
@@ -3138,7 +3138,7 @@ Run:
 ```bash
 npm run build && (npx tsx scripts/local-server.ts > /tmp/local.log 2>&1 &) && sleep 3 && node scripts/e2e.mjs; pkill -f local-server.ts
 ```
-Expected: prints `kids on pc:` with Goda having points and 1 treat, `errors: []`, exit 0. Any failure here is a port bug: fix it in the UI module it points to, rerun.
+Expected: prints `kids on pc:` with Austėja having points and 1 treat, `errors: []`, exit 0. Any failure here is a port bug: fix it in the UI module it points to, rerun.
 
 - [ ] **Step 5: Commit**
 

@@ -7,13 +7,13 @@ delete from public.evaluations;
 delete from public.members;
 insert into public.members (id, email, name, plays, is_admin) values
   ('00000000-0000-0000-0000-00000000000a', 'tata@x.lt', 'Tėtis', false, true),
-  ('00000000-0000-0000-0000-00000000000b', 'p@x.lt', 'Paulius', true, false),
-  ('00000000-0000-0000-0000-00000000000c', 'g@x.lt', 'Goda', true, false);
+  ('00000000-0000-0000-0000-00000000000b', 'p@x.lt', 'Kajus', true, false),
+  ('00000000-0000-0000-0000-00000000000c', 'g@x.lt', 'Austėja', true, false);
 update public.settings set season_year = extract(year from now() at time zone 'Europe/Vilnius')::int,
   treats = '[{"n":"Šokoladas","q":1}]';
 -- pretend today is December 3 of the season by unlocking nothing and only using days 1..3 when open
 update public.settings set unlock_all = false;
-insert into public.submissions (day, member_id, what) values (1, '00000000-0000-0000-0000-00000000000c', 'Godos darbas');
+insert into public.submissions (day, member_id, what) values (1, '00000000-0000-0000-0000-00000000000c', 'Austėjos darbas');
 
 create function pg_temp.as_user(mail text) returns void language sql as $$
   select set_config('request.jwt.claims', json_build_object('email', mail, 'role', 'authenticated')::text, true);
@@ -21,7 +21,7 @@ $$;
 -- day 1 must be open for the tests: unlock everything for the participant part
 update public.settings set unlock_all = true;
 
--- ---------- participant: Paulius ----------
+-- ---------- participant: Kajus ----------
 set local role authenticated;
 select pg_temp.as_user('p@x.lt');
 select is((select count(*) from public.members)::int, 3, 'participant sees the family list');

@@ -1,6 +1,6 @@
 # Personas
 
-Five fictional usability personas for the calendar (L-1: the repo is public,
+Five fictional usability personas for the calendar (R-10: the repo is public,
 so no real family members). They cover the age range the calendar serves, from
 a 6-year-old who cannot yet read well to a grandparent.
 
@@ -85,9 +85,3 @@ its role should not allow; report those first, whatever their severity.
 
 End with a table of every journey ID and its result (pass / fail / blocked),
 and what you could not test and why.
-
-## Open questions for the owner
-
-- **O-1:** can a 6-year-old use Gemini on a supervised (Family Link) Google
-  account with the family AI plan? Unverified. Until answered, Elzė's journeys
-  assume a parent does the Gemini part on their own account.

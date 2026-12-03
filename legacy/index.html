@@ -570,7 +570,7 @@ const now=new Date(),mo=now.getMonth(),dt=now.getDate();
 const open=d=>S.all||(mo===11&&dt>=d)||mo===0;
 const wk=['Sk','Pr','An','Tr','Kt','Pn','Št'],wd=d=>new Date(2026,11,d).getDay();
 const nm=k=>S.names[k]||'Dalyvis '+(k+1);
-/* Lithuanian vocative for addressing someone: Paulius -> Pauliau, Tomas -> Tomai, Gytis -> Gyti, Austė -> Auste; -a and other endings stay */
+/* Lithuanian vocative for addressing someone: Kajus -> Kajau, Jonas -> Jonai, Gytis -> Gyti, Austė -> Auste; -a and other endings stay */
 const VOC=[[/ius$/,'iau'],[/(?<=[^aeiouyąęėįųū])jus$/,'jau'],[/as$/,'ai'],[/is$/,'i'],[/ys$/,'y'],[/us$/,'au'],[/ė$/,'e']];
 const vok=n=>{const w=String(n).trim().split(/\s+/),last=w.pop(),c=VOC.find(([r])=>r.test(last.toLowerCase()));if(!c)return String(n);const low=last.toLowerCase().replace(c[0],c[1]);
  return [...w,last.slice(0,1)+low.slice(1)].join(' ')};
