@@ -5,6 +5,7 @@ import { getFamily } from "@/lib/family";
 import { supabaseServer } from "@/lib/supabase/server";
 import { CR } from "@/lib/content";
 import { LETTER_MAX, ranksFor, splitLetter } from "@/lib/letter";
+import { missingScores, missingScoresMessage, players, TEAM_DAY } from "@/lib/game";
 
 /* Server actions can be called by anyone with a direct POST, so each one checks who is calling.
    Row level security in the database is the second, independent check. */
@@ -20,7 +21,7 @@ async function member() {
 }
 async function admin() {
   const f = await member();
-  if (!f.me.is_admin) throw new Error("Tik administratorius gali tai daryti.");
+  if (!f.admin) throw new Error("Tik administratorius gali tai daryti.");
   return f;
 }
 async function run(fn: () => Promise<Result>): Promise<Result> {
@@ -53,6 +54,7 @@ export async function submitWork(day: number, input: z.input<typeof Work>) {
     const v = w.data;
     if (!v.link && !v.what) return bad("Įrašyk, ką sukūrei, arba pridėk nuorodą.");
     const sb = await supabaseServer();
+    /* no submitted_at: the database stamps the first hand-in and keeps it on edits (R-16) */
     const { error } = await sb.from("submissions").upsert({
       day: d,
       member_id: f.me.id,
@@ -60,7 +62,6 @@ export async function submitWork(day: number, input: z.input<typeof Work>) {
       what: v.what || null,
       prompt: v.prompt || null,
       bonus: v.bonus,
-      submitted_at: new Date().toISOString(),
     });
     if (error)
       return bad(
@@ -76,33 +77,58 @@ export async function spinWheel(day: number, winner: string) {
   return run(async () => {
     await member();
     const sb = await supabaseServer();
-    const { data, error } = await sb.rpc("spin_wheel", { d: Day.parse(day), winner: z.uuid().parse(winner) });
-    if (error)
-      return bad(error.message === "no treats left" ? "Skanėstų sąraše nieko neliko." : "Nepavyko pasukti rato.");
+    const d = Day.parse(day);
+    const { data, error } = await sb.rpc("spin_wheel", { d, winner: z.uuid().parse(winner) });
+    if (error) return bad(spinError(error.message, d === TEAM_DAY));
     return { ok: true, value: String(data) };
   });
+}
+
+/* spin_wheel's reasons, in words a child understands; none of them points to Admin.
+   On the team day everyone who handed in wins (R-22), so nobody is told someone else won. */
+function spinError(m: string, team: boolean) {
+  if (m === "no treats left") return "Skanėstų sąraše nieko neliko.";
+  if (/^no more spins for day \d+$/.test(m))
+    return "Šios dienos ratas jau uždarytas: po naujo vertinimo ratas nebesukamas.";
+  if (/^not a winner of day \d+$/.test(m))
+    return team ? "Šią dieną ratą suka tie, kas pateikė darbą." : "Šią dieną laimėjo kitas dalyvis.";
+  if (/^day \d+ is not scored yet$/.test(m)) return "Ši diena dar neįvertinta.";
+  if (m === "only the winner or an admin can spin") return "Ratą suka tas, kas laimėjo dieną.";
+  return "Nepavyko pasukti rato.";
 }
 
 /* ---------------- admin ---------------- */
 
 const Score = z.number().int().min(1).max(5);
-export async function saveEvaluation(day: number, scores: Record<string, number[]>, bonus: Record<string, boolean>) {
+const SCORE_RANGE = "Kiekvienam kriterijui pasirinkite balą nuo 1 iki 5.";
+/* scores arrive as the form holds them (an unpicked criterion is null); zod narrows them to whole 1-5 scores */
+export async function saveEvaluation(
+  day: number,
+  scores: Record<string, (number | null)[]>,
+  bonus: Record<string, boolean>,
+) {
   return run(async () => {
-    await admin();
+    const f = await admin();
     const d = Day.parse(day);
-    const sc = z.record(z.uuid(), z.array(Score).length(CR.length)).parse(scores);
-    const bo = z.record(z.uuid(), z.boolean()).parse(bonus);
-    if (!Object.keys(sc).length) return bad("Nėra ką vertinti.");
+    const p = z
+      .object({
+        sc: z.record(z.uuid(), z.array(Score.nullable()).length(CR.length)),
+        bo: z.record(z.uuid(), z.boolean()),
+      })
+      .safeParse({ sc: scores, bo: bonus });
+    if (!p.success) return bad(SCORE_RANGE);
+    if (!Object.keys(p.data.sc).length) return bad("Nėra ką vertinti.");
+    const ps = players(f.members);
+    const missing = missingScores(d, ps, f.status, p.data.sc);
+    if (missing.length) return bad(missingScoresMessage(missing.map((id) => ps.find((m) => m.id === id)!.name)));
+    const full = z.record(z.uuid(), z.array(Score)).safeParse(p.data.sc);
+    if (!full.success) return bad(SCORE_RANGE);
+    const sc = full.data,
+      bo = p.data.bo;
     const sb = await supabaseServer();
-    /* re-scoring keeps treats already won, so nobody spins twice */
-    const { data: old } = await sb.from("evaluations").select("treats_won").eq("day", d).maybeSingle();
-    const { error } = await sb.from("evaluations").upsert({
-      day: d,
-      scores: sc,
-      bonus: bo,
-      treats_won: old?.treats_won ?? {},
-      evaluated_at: new Date().toISOString(),
-    });
+    /* treats_won and evaluated_at are left out: the database keeps every treat already given (R-14),
+       and evaluated_at stays the first scoring time, which "prisijungė vėliau" compares with (R-18) */
+    const { error } = await sb.from("evaluations").upsert({ day: d, scores: sc, bonus: bo });
     return error ? bad("Nepavyko išsaugoti vertinimo.") : { ok: true };
   });
 }
@@ -153,31 +179,56 @@ export async function updateMember(
 ) {
   return run(async () => {
     const f = await admin();
+    /* parse the id first: a differently written uuid of the caller must still count as the caller */
+    const uid = z.uuid().safeParse(id);
+    if (!uid.success) return bad("Nepavyko išsaugoti.");
+    const target = uid.data.toLowerCase();
     const v = z.object({ name: Name, plays: z.boolean(), is_admin: z.boolean(), hidden: z.boolean() }).safeParse(input);
     if (!v.success) return bad("Patikrinkite vardą.");
-    if (id === f.me.id && (!v.data.is_admin || v.data.hidden))
+    if (target === f.me.id.toLowerCase() && (!v.data.is_admin || v.data.hidden))
       return bad("Savo administratoriaus teisių atimti negalima.");
     const sb = await supabaseServer();
-    const { error } = await sb.from("members").update(v.data).eq("id", z.uuid().parse(id));
+    const { error } = await sb.from("members").update(v.data).eq("id", target);
     return error ? bad("Nepavyko išsaugoti.") : { ok: true };
   });
 }
 
-export async function saveTreats(treats: { n: string; q: number }[]) {
+/* o: the row's name before this edit, so save_treats moves treats already won to the new name (#4) */
+export async function saveTreats(treats: { n: string; q: number; o?: string }[]) {
   return run(async () => {
     await admin();
     const t = z
-      .array(z.object({ n: z.string().trim().min(1).max(60), q: z.number().int().min(0).max(99) }))
+      .array(
+        z.object({
+          n: z.string().trim().min(1).max(60),
+          q: z.number().int().min(0).max(99),
+          o: z.string().max(60).optional(),
+        }),
+      )
       .max(60)
       .safeParse(treats);
-    if (!t.success) return bad("Kiekvienas skanėstas turi pavadinimą ir kiekį 0-99.");
+    if (!t.success) return bad("Kiekvienas skanėstas turi pavadinimą (iki 60 ženklų) ir kiekį nuo 0 iki 99.");
     const sb = await supabaseServer();
-    const { error } = await sb
-      .from("settings")
-      .update({ treats: t.data, updated_at: new Date().toISOString() })
-      .eq("id", 1);
-    return error ? bad("Nepavyko išsaugoti.") : { ok: true };
+    const { error } = await sb.rpc("save_treats", { items: t.data });
+    return error ? bad(treatError(error.message)) : { ok: true };
   });
+}
+
+function treatError(m: string) {
+  const dup = /^duplicate treat name (.+)$/.exec(m);
+  if (dup) return `Skanėstas „${dup[1]}“ sąraše yra du kartus. Pavadinimai turi skirtis.`;
+  const prev = /^duplicate previous treat name (.+)$/.exec(m);
+  if (prev) return `Skanėstas „${prev[1]}“ pervadintas du kartus. Atnaujinkite puslapį ir bandykite dar kartą.`;
+  const known: Record<string, string> = {
+    "only an admin can save treats": "Skanėstus keisti gali tik administratorius.",
+    "treats must be a list": "Netinkamas skanėstų sąrašas.",
+    "too many treats": "Per daug skanėstų: daugiausia 60.",
+    "treat name is empty": "Kiekvienas skanėstas turi turėti pavadinimą.",
+    "treat name is longer than 60 characters": "Skanėsto pavadinimas per ilgas: daugiausia 60 ženklų.",
+    "treat quantity must be a whole number from 0 to 99": "Kiekis turi būti sveikas skaičius nuo 0 iki 99.",
+    "previous treat name must be text": "Netinkamas skanėstų sąrašas. Atnaujinkite puslapį ir bandykite dar kartą.",
+  };
+  return known[m] ?? "Nepavyko išsaugoti.";
 }
 
 export async function saveSettings(input: { skill_url: string; unlock_all: boolean }) {

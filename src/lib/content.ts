@@ -11,7 +11,8 @@ export type Task = {
   team?: number;
   dbl?: number;
 };
-export type Elf = { n: string; c: string; h: string; t: string };
+/* w: the word for this elf, so a female elf is never called "elfas" */
+export type Elf = { n: string; w: "elfas" | "elfė"; c: string; h: string; t: string };
 
 export const CATS: Record<CatKey, [string, string]> = {
   pok: ["Pokalbiai", "#4fa3e0"],
@@ -39,7 +40,7 @@ export const D: Task[] = [
     m: 25,
     k: "Paprašyk eilėraščio apie sniegą du kartus. Pirmą kartą trumpai, vienu sakiniu. Antrą kartą tiksliai: kam jis skirtas, kiek eilučių, kokia nuotaika.",
     r: "Abu eilėraščiai ir vienas sakinys: kuris geresnis ir kodėl.",
-    b: "Eilėraštyje yra tavo paties sugalvotas naujas žodis.",
+    b: "Eilėraštyje yra naujas žodis, kurį sugalvojai tu.",
     p: "Parašyk 8 eilučių linksmą eilėraštį apie snaigę, kuri nori tapti sniego seniu. Eilėraštis skirtas mano šeimai, eilutės turi rimuotis.",
   },
   {
@@ -100,7 +101,7 @@ export const D: Task[] = [
     t: "Ką mato Gemini?",
     c: "kas",
     m: 25,
-    k: "Nufotografuok kalėdinį žaisliuką, augalą ar šaldytuvo lentyną ir įkelk nuotrauką į Gemini (mygtukas „+“). Nuotraukoje neturi būti žmonių ir dokumentų. Paklausk, kas joje yra ir ką iš to galima padaryti ar pagaminti.",
+    k: "Nufotografuok kalėdinį žaisliuką, augalą ar šaldytuvo lentyną ir įkelk nuotrauką į Gemini (mygtukas „+“, tada „Failų įkėlimas“). Nuotraukoje neturi būti žmonių ir dokumentų. Paklausk, kas joje yra ir ką iš to galima padaryti ar pagaminti.",
     r: "Ką Gemini atpažino, ką pasiūlė ir ar jis buvo teisus.",
     b: "Radai, kur Gemini suklydo arba ko nepastebėjo.",
     p: "Kas yra šioje nuotraukoje? Ką iš to galima pagaminti ar sukurti per pusvalandį?",
@@ -109,9 +110,9 @@ export const D: Task[] = [
     t: "Šeimos kahoot",
     c: "zai",
     m: 45,
-    k: "Sukurk viktoriną kaip Kahoot, kurią šeima žaidžia prie vieno ekrano: didelės spalvotos atsakymų plytelės, laikmatis, už greitesnį teisingą atsakymą daugiau taškų, gale taškų lentelė. Bent 5 klausimus iš 10 sugalvok pats.",
+    k: "Sukurk viktoriną kaip Kahoot, kurią šeima žaidžia prie vieno ekrano: didelės spalvotos atsakymų plytelės, laikmatis, už greitesnį teisingą atsakymą daugiau taškų, gale taškų lentelė. Bent 5 klausimus iš 10 sugalvok tu.",
     r: "Nuoroda į viktoriną ir kas laimėjo, kai žaidėte namie.",
-    b: "Viktorinoje yra garsai ir nugalėtojo animacija.",
+    b: "Viktorinoje yra garsai ir pergalės animacija.",
     p: "Sukurk Canvas lange viktoriną kaip Kahoot 2 žaidėjams prie vienos klaviatūros. Pirmas žaidėjas atsako klavišais 1, 2, 3, 4, antras klavišais 7, 8, 9, 0. Keturios spalvotos atsakymų plytelės, 15 sekundžių laikmatis, už greitesnį teisingą atsakymą daugiau taškų, gale taškų lentelė. 10 klausimų apie Kalėdas, 5 iš jų pateiksiu aš.",
   },
   {
@@ -120,7 +121,7 @@ export const D: Task[] = [
     m: 25,
     k: "Paklausk Gemini, kaip atpažinti sukčių žinutę ar laišką (pavyzdžiui, „laimėjai prizą“ ar „siuntinys sulaikytas“). Tada su Gemini sukurk vieną netikrą sukčių žinutę ir parodyk šeimai: ar jie atpažins?",
     r: "3 sukčių žinutės požymiai tavo žodžiais ir ar šeima atpažino tavo netikrą žinutę.",
-    b: "Su Gemini patikrinai tikrą įtartiną žinutę, prieš tai ištrynęs vardus, numerius ir nuorodas.",
+    b: "Su Gemini patikrinai tikrą įtartiną žinutę. Prieš tai iš jos ištrynei vardus, numerius ir nuorodas.",
     p: "Kaip atpažinti sukčių žinutę ar laišką? Duok 3 svarbiausius požymius ir vieną pavyzdį apie „sulaikytą siuntinį“.",
   },
   {
@@ -136,7 +137,7 @@ export const D: Task[] = [
     t: "Gemini mokytojas",
     c: "pok",
     m: 25,
-    k: "Paprašyk Gemini išmokyti tave ko nors naujo mažais žingsniais: kaip veikia ugnikalnis, kaip išsirinkti eglutę ar kaip veikia telefonas.",
+    k: "Paprašyk Gemini išmokyti tave ko nors naujo mažais žingsniais: kaip veikia ugnikalnis, kaip išsirinkti eglutę ar kaip veikia telefonas. Gali įjungti „+“, „Daugiau įrankių“, „Pagalba mokantis“.",
     r: "Trumpa, 3 minučių pamoka šeimai apie tai, ką išmokai.",
     b: "Atsakei į Gemini 5 klausimų testą be klaidų.",
     p: "Būk mano mokytojas. Išmokyk mane, kaip veikia ugnikalniai. Aiškink mažais žingsniais ir po kiekvieno užduok man klausimą.",
@@ -173,12 +174,12 @@ export const D: Task[] = [
     c: "kas",
     m: 25,
     k: "Įklijuok į Gemini ilgą tekstą: prietaiso instrukciją, straipsnį ar laišką iš įstaigos. Paprašyk sutrumpinti jį iki 3 sakinių ir paaiškinti, ką reikia daryti. Prieš tai ištrink vardus, numerius ir adresus.",
-    r: "3 sakinių santrauka ir ar ji teisinga (patikrink pats arba su šeima).",
+    r: "3 sakinių santrauka ir ar ji teisinga (patikrink be Gemini arba su šeima).",
     b: "Tas pats tekstas paaiškintas šešiamečiui.",
     p: "Sutrumpink šį tekstą iki 3 sakinių ir paprastais žodžiais paaiškink, ką man reikia daryti: (čia įklijuok tekstą)",
   },
   {
-    t: "Pakeisk pats",
+    t: "Pakeisk savo žaidimą",
     c: "kod",
     m: 30,
     k: "Atsidaryk savo snaigių žaidimą iš 12 dienos (arba sukurk naują) ir paprašyk Gemini jį pakeisti 3 būdais, kuriuos sugalvoji tu: kita spalva, greitis, naujas užrašas ar garsas.",
@@ -201,7 +202,7 @@ export const D: Task[] = [
     m: 60,
     team: 1,
     k: "Visi kartu sukurkite vieną žaidimą: du elfai varžosi, kuris per 60 sekundžių surinks daugiau dovanų.",
-    r: "Žaidimas dviem žaidėjams prie vienos klaviatūros. Kiekvienas pateikia, ką padarė pats.",
+    r: "Žaidimas dviem žaidėjams prie vienos klaviatūros. Visi pateikia savo dalį darbo.",
     b: "Jūsų studijos pavadinimas ir logotipas.",
     p: "Kuriame žaidimą kartu. Du elfai varžosi, kuris per 60 sekundžių surinks daugiau dovanų. Vienas valdomas klavišais W, A, S, D, kitas rodyklėmis.",
   },
@@ -209,9 +210,9 @@ export const D: Task[] = [
     t: "Dovanų tyrėjas",
     c: "kas",
     m: 40,
-    k: "Gemini įjunk „Deep Research“ ir paprašyk surasti dovaną ar žiemos išvyką šeimai pagal jūsų biudžetą. Kol Gemini ieško, pagalvok, kas tau svarbiausia.",
+    k: "Gemini programėlėje spausk „+“, pasirink „Daugiau įrankių“, tada „Deep Research“. Paprašyk surasti dovaną ar žiemos išvyką šeimai pagal jūsų biudžetą. Kol Gemini ieško, pagalvok, kas tau svarbiausia.",
     r: "3 pasiūlymai su priežastimis ir kurį rinktumeisi tu.",
-    b: "Vieną faktą (kainą ar darbo laiką) patikrinai pats.",
+    b: "Vieną faktą (kainą ar darbo laiką) patikrinai be Gemini pagalbos.",
     p: "Surask 3 žiemos išvykų idėjas Lietuvoje šeimai su vaikais, iki 100 eurų visiems. Kiekvienai nurodyk kainą, kelionės laiką iš Vilniaus ir kodėl verta.",
   },
   {
@@ -244,10 +245,10 @@ export const D: Task[] = [
   },
 ];
 export const ELVES: Elf[] = [
-  { n: "stė", c: "#2f8f4e", h: "#c8233c", t: "Vyriausioji. Mėgsta kodą ir tvarką." },
-  { n: "das", c: "#2c6fb7", h: "#e2a72a", t: "Pokalbių meistras. Žino daug, bet kartais pagražina." },
-  { n: "varas", c: "#c8233c", h: "#2f8f4e", t: "Piešėjas. Viską mato spalvomis." },
-  { n: "rida", c: "#7b4bc4", h: "#e0609a", t: "Žaidimų ir muzikos kūrėja." },
+  { n: "stė", w: "elfė", c: "#2f8f4e", h: "#c8233c", t: "Vyriausioji. Mėgsta kodą ir tvarką." },
+  { n: "das", w: "elfas", c: "#2c6fb7", h: "#e2a72a", t: "Pokalbių meistras. Žino daug, bet kartais pagražina." },
+  { n: "varas", w: "elfas", c: "#c8233c", h: "#2f8f4e", t: "Piešėjas. Viską mato spalvomis." },
+  { n: "rida", w: "elfė", c: "#7b4bc4", h: "#e0609a", t: "Žaidimų ir muzikos kūrėja." },
 ];
 export const ename = (i: number) => "AI" + ELVES[i].n;
 /* per day: which elf speaks [index into ELVES] and what it says */

@@ -36,7 +36,7 @@ reset role;
 select is((select unlock_all from public.settings), true, 'participant cannot change settings');
 set local role authenticated;
 select pg_temp.as_user('p@x.lt');
-update public.members set is_admin = true where email = 'p@x.lt';
+update public.members set is_admin = true where id = '00000000-0000-0000-0000-00000000000b';
 reset role;
 select is((select is_admin from public.members where email = 'p@x.lt'), false, 'participant cannot make themself admin');
 

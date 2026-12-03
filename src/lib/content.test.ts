@@ -20,7 +20,7 @@ const TITLES = [
   "Komiksas",
   "Kalėdinis pianinas",
   "Paaiškink paprastai",
-  "Pakeisk pats",
+  "Pakeisk savo žaidimą",
   "Kūčių burtai",
   "Komandos diena",
   "Dovanų tyrėjas",
@@ -60,6 +60,14 @@ test("scoring flags stay on the team day and the finale only", () => {
 test("tasks speak about Gemini, not to an elf", () => {
   for (const x of D) for (const s of [x.k, x.r, x.b]) assert.doesNotMatch(s, /\belf(as|ui|u|o|ą)\b/i, x.t);
   assert.equal(CR[2], "Kaip kalbėjosi su Gemini");
+});
+
+test("Gemini menu names match the app's labels (#15)", () => {
+  assert.match(D[8].k, /„Failų įkėlimas“/);
+  assert.match(D[12].k, /„Pagalba mokantis“/);
+  assert.match(D[20].k, /„Daugiau įrankių“/);
+  assert.match(D[20].k, /„Deep Research“/);
+  assert.doesNotMatch(D[20].k, /„Deep Research“ ir/);
 });
 
 test("story lines follow the torn letter, not the old straw loom", () => {

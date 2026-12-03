@@ -14,20 +14,25 @@ const P = {
 const STRANGER = "persona-svetimas@advent.test";
 const all = [...Object.values(P).map((p) => p.email), STRANGER];
 
+/* the real calendar decides which days are open; the season is the current year */
+const year = Number(new Intl.DateTimeFormat("en", { timeZone: "Europe/Vilnius", year: "numeric" }).format(new Date()));
+const at = (d, h) => new Date(Date.UTC(year, 11, d, h)).toISOString();
+
+/* everyone was added before the season; Algirdas on Dec 2, after day 1 was scored (Dec 1 20:00), so R-18 shows
+   him as "prisijungė vėliau" on day 1 */
+const added = (k) => (k === "algirdas" ? at(2, 9) : new Date(Date.UTC(year, 10, 25)).toISOString());
+
 await createUsers(all);
 const members = must(
   await admin
     .from("members")
     .upsert(
-      Object.values(P).map((p, i) => ({ ...p, sort: i })),
+      Object.entries(P).map(([k, p], i) => ({ ...p, sort: i, created_at: added(k) })),
       { onConflict: "email" },
     )
     .select("id,email"),
 );
 const id = Object.fromEntries(Object.entries(P).map(([k, p]) => [k, members.find((m) => m.email === p.email).id]));
-
-/* the real calendar decides which days are open; the season is the current year */
-const year = Number(new Intl.DateTimeFormat("en", { timeZone: "Europe/Vilnius", year: "numeric" }).format(new Date()));
 must(
   await admin
     .from("settings")
@@ -36,7 +41,6 @@ must(
 );
 
 /* day 1 scored (Ugnė won and spun), day 2 handed in and waiting; Algirdas joined late and has nothing yet */
-const at = (d, h) => new Date(Date.UTC(year, 11, d, h)).toISOString();
 const subs = [
   {
     day: 1,

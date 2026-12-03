@@ -25,7 +25,10 @@ local database and seeds:
 - Day 1: Ugnė, Matas and Elzė handed in; scored; Ugnė won and her treat is
   already spun.
 - Day 2: Ugnė and Matas handed in; not scored yet.
-- Algirdas has handed in nothing (he joined late).
+- Join dates: everyone is added before December except Algirdas, added on
+  December 2, after day 1 was scored, so day 1 shows him as "prisijungė
+  vėliau" (R-18). He has handed in nothing and can still hand in every
+  unscored day.
 
 It prints the path of `persona-cookies.json`: the session cookies per email.
 Google sign-in cannot run locally; the cookies stand in for it.

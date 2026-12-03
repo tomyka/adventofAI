@@ -2,24 +2,43 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { addMember, updateMember, type Result } from "@/app/actions";
-import type { Member } from "@/lib/types";
+import type { AdminMember } from "@/lib/types";
 
-export function Members({ members, meId }: { members: Member[]; meId: string }) {
+const ADMIN_WARN =
+  "Administratorius vertina dienas, mato visų darbus dar prieš vertinimą ir keičia visus nustatymus. Tikrai suteikti šias teises?";
+
+export function Members({ members, meId }: { members: AdminMember[]; meId: string }) {
   const router = useRouter();
   const [msg, setMsg] = useState("");
   const [nw, setNw] = useState({ email: "", name: "", plays: true, is_admin: false });
+  const [confirmAdd, setConfirmAdd] = useState(false);
   const done = (r: Result, ok: string) => {
     setMsg(r.ok ? ok : r.error);
     if (r.ok) router.refresh();
     return r.ok;
   };
+  const add = async () => {
+    setConfirmAdd(false);
+    if (done(await addMember(nw), "Pridėta.")) setNw({ email: "", name: "", plays: true, is_admin: false });
+  };
   return (
     <section className="box adm" style={{ display: "grid", gap: 10 }}>
       <h3>Dalyviai ir paskyros</h3>
-      <p className="note" style={{ margin: 0 }}>
-        Prisijungti gali tik čia pridėti Google paskyros el. paštai. „Žaidžia“: atlieka užduotis. „Admin“: vertina ir
-        keičia nustatymus.
-      </p>
+      <div className="note" style={{ margin: 0, display: "grid", gap: 4 }}>
+        <p style={{ margin: 0 }}>Prisijungti gali tik čia pridėti Google paskyros el. paštai.</p>
+        <p style={{ margin: 0 }}>
+          <b>Žaidžia:</b> atlieka užduotis ir rodomas taškų lentelėje. Nuėmus varnelę, žmogus vis tiek gali prisijungti,
+          bet dingsta iš taškų lentelės ir dienų rezultatų. Dienų laimėtojai tada skaičiuojami be šio žmogaus. Taškai
+          neištrinami: uždėjus varnelę, jie vėl matomi.
+        </p>
+        <p style={{ margin: 0 }}>
+          <b>Admin:</b> vertina dienas, mato visų darbus dar prieš vertinimą ir keičia nustatymus.
+        </p>
+        <p style={{ margin: 0 }}>
+          <b>Pasitraukė:</b> nebegali prisijungti ir niekur nerodomas. Darbai ir taškai neištrinami: nuėmus varnelę,
+          viskas grįžta.
+        </p>
+      </div>
       {members.map((m) => (
         <Row
           key={m.id}
@@ -33,7 +52,8 @@ export function Members({ members, meId }: { members: Member[]; meId: string }) 
         style={{ flexWrap: "wrap" }}
         onSubmit={async (e) => {
           e.preventDefault();
-          if (done(await addMember(nw), "Pridėta.")) setNw({ email: "", name: "", plays: true, is_admin: false });
+          if (nw.is_admin) setConfirmAdd(true);
+          else await add();
         }}
       >
         <input
@@ -57,17 +77,48 @@ export function Members({ members, meId }: { members: Member[]; meId: string }) 
           Žaidžia
         </label>
         <label className="chk">
-          <input type="checkbox" checked={nw.is_admin} onChange={(e) => setNw({ ...nw, is_admin: e.target.checked })} />
+          <input
+            type="checkbox"
+            checked={nw.is_admin}
+            onChange={(e) => {
+              setConfirmAdd(false);
+              setNw({ ...nw, is_admin: e.target.checked });
+            }}
+          />
           Admin
         </label>
         <button className="btn fill" type="submit">
           Pridėti
         </button>
       </form>
+      {confirmAdd && (
+        <Confirm
+          text={`${nw.name || nw.email}: ${ADMIN_WARN}`}
+          yes="Taip, pridėti kaip administratorių"
+          onYes={add}
+          onNo={() => setConfirmAdd(false)}
+        />
+      )}
       <p className="jmsg" aria-live="polite" style={{ margin: 0 }}>
         {msg}
       </p>
     </section>
+  );
+}
+
+function Confirm({ text, yes, onYes, onNo }: { text: string; yes: string; onYes: () => void; onNo: () => void }) {
+  return (
+    <div className="confirm" role="alert" style={{ display: "grid", gap: 8, flexBasis: "100%" }}>
+      <p style={{ margin: 0 }}>{text}</p>
+      <div className="wrow">
+        <button className="btn fill" type="button" onClick={onYes}>
+          {yes}
+        </button>
+        <button className="btn" type="button" onClick={onNo}>
+          Atšaukti
+        </button>
+      </div>
+    </div>
   );
 }
 
@@ -76,12 +127,17 @@ function Row({
   self,
   onSave,
 }: {
-  m: Member;
+  m: AdminMember;
   self: boolean;
   onSave: (v: { name: string; plays: boolean; is_admin: boolean; hidden: boolean }) => Promise<boolean>;
 }) {
   const [v, setV] = useState({ name: m.name, plays: m.plays, is_admin: m.is_admin, hidden: m.hidden });
+  const [confirming, setConfirming] = useState(false);
   const dirty = v.name !== m.name || v.plays !== m.plays || v.is_admin !== m.is_admin || v.hidden !== m.hidden;
+  const save = async () => {
+    setConfirming(false);
+    await onSave(v);
+  };
   return (
     <div className="wrow" style={{ flexWrap: "wrap", opacity: m.hidden ? 0.6 : 1 }}>
       <input
@@ -116,9 +172,27 @@ function Row({
         />
         Pasitraukė
       </label>
-      <button className="btn sm" type="button" disabled={!dirty} onClick={() => onSave(v)}>
+      <button
+        className="btn sm"
+        type="button"
+        disabled={!dirty}
+        onClick={() => (v.is_admin && !m.is_admin ? setConfirming(true) : save())}
+      >
         Išsaugoti
       </button>
+      {self && (
+        <p className="note" style={{ margin: 0, flexBasis: "100%" }}>
+          Tai tu. Savo „Admin“ ir „Pasitraukė“ pakeisti negali, kad neužsirakintum sau kelio į Admin.
+        </p>
+      )}
+      {confirming && (
+        <Confirm
+          text={`${v.name}: ${ADMIN_WARN}`}
+          yes="Taip, padaryti administratoriumi"
+          onYes={save}
+          onNo={() => setConfirming(false)}
+        />
+      )}
     </div>
   );
 }

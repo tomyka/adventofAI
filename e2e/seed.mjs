@@ -19,6 +19,9 @@ must(
   await admin
     .from("settings")
     .update({
+      /* next year's season: everything opens only through unlock_all, so the walk can lock days whatever the date */
+      season_year:
+        Number(new Intl.DateTimeFormat("en", { timeZone: "Europe/Vilnius", year: "numeric" }).format(new Date())) + 1,
       unlock_all: true,
       treats: [
         { n: "Šokoladas", q: 2 },

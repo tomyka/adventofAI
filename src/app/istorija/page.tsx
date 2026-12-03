@@ -5,7 +5,9 @@ import { ElfMini } from "@/components/ElfMini";
 import { Letter } from "@/components/Letter";
 import { getRevealed } from "@/lib/letter-data";
 
-const crew = (n: string[]) => (n.length < 2 ? (n[0] ?? "tave") : n.slice(0, -1).join(", ") + " ir " + n[n.length - 1]);
+/* names stay in the nominative: the sentence is built so no name is ever declined */
+const crew = (n: string[]) =>
+  n.length < 2 ? (n[0] ?? "dar renkama") : n.slice(0, -1).join(", ") + " ir " + n[n.length - 1];
 
 export default async function Story() {
   const f = await requireMember();
@@ -45,15 +47,15 @@ export default async function Story() {
               nieko nesugalvoja. Jų magija veikia tik tada, kai žmogus duoda gerą idėją ir tikslų prašymą.
             </p>
             <p>
-              Todėl elfai kviečia drąsius kūrėjus: <b>{crew(players(f.members).map((m) => m.name))}</b>. Kiekviena
-              įvertinta diena grąžina vieną laiško skiautę. Skiautės grįžta ne iš eilės, todėl spėliokite, kokių žodžių
-              trūksta. Dienos geriausias kūrėjas suka skanėstų ratą, o per Kūčias, kai laiškas bus vėl sveikas, jį
+              Todėl elfams reikia žmonių. Kūrėjų komanda: <b>{crew(players(f.members).map((m) => m.name))}</b>.
+              Kiekviena įvertinta diena grąžina vieną laiško skiautę. Skiautės grįžta ne iš eilės, todėl spėliokite,
+              kokių žodžių trūksta. Kas laimėjo dieną, suka skanėstų ratą. Per Kūčias, kai grįš visos skiautės, laišką
               perskaitysime visi kartu.
             </p>
           </div>
           <aside className="box letbox">
             <h3>Suplėšytas laiškas</h3>
-            <Letter pieces={pieces} revealed={f.evals.length} admin={f.me.is_admin} />
+            <Letter pieces={pieces} revealed={f.evals.length} admin={f.admin} />
           </aside>
         </div>
         <div className="cast">

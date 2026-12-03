@@ -1,4 +1,4 @@
-import { ELVES, ename } from "@/lib/content";
+import { ELVES } from "@/lib/content";
 import { RULES } from "@/lib/rules";
 import { ElfMini } from "@/components/ElfMini";
 import { SignInButton } from "@/components/SignInButton";
@@ -8,7 +8,7 @@ const STEPS: readonly { readonly t: string; readonly d: string }[] = [
   { t: "Atsidaro durelės", d: "Kiekvieną gruodžio dieną vidurnaktį atsidaro naujos durelės su nauja užduotimi." },
   {
     t: "Kuri su Gemini",
-    d: "Vienu mygtuku nukopijuoji užduotį ir atidarai Gemini. Ten budi dienos elfas: jis padeda, bet kuri tu.",
+    d: "Vienu mygtuku nukopijuoji dienos elfo užduotį ir atidarai Gemini programėlę. Gemini padeda, bet kuri tu.",
   },
   {
     t: "Pateiki darbą",
@@ -16,7 +16,7 @@ const STEPS: readonly { readonly t: string; readonly d: string }[] = [
   },
   {
     t: "Ratas ir laiškas",
-    d: "Įvertinus dieną, visi mato visų darbus. Dienos nugalėtojas suka skanėstų ratą, o grįžta viena suplėšyto laiško skiautė.",
+    d: "Įvertinus dieną, visi mato visų darbus. Kas laimėjo dieną, suka skanėstų ratą, o grįžta viena suplėšyto laiško skiautė.",
   },
 ];
 
@@ -29,7 +29,9 @@ export function Welcome() {
         <div className="wrap whero">
           <div className="wtext">
             <p className="kick">Gruodžio 1-24 · šeimos žaidimas</p>
-            <h1>Sveiki atvykę į AI advento kalendorių!</h1>
+            <h1>
+              Sveiki atvykę į <span className="ai">AI</span> advento kalendorių!
+            </h1>
             <p className="lead">
               24 dienos, 24 užduotys. Kartu su dirbtiniu intelektu (AI) kursi istorijas, paveikslėlius, dainas ir net
               žaidimus, o kas vakarą sužinosi, kas laimėjo dieną.
@@ -61,7 +63,7 @@ export function Welcome() {
             ))}
           </ol>
           <p className="note wkid">
-            Mažiausieji žaidžia kartu su suaugusiuoju: jis atlieka Gemini dalį savo paskyroje ir įrašo darbą.
+            Mažiausieji žaidžia kartu su tėvais ar seneliais: šie atlieka Gemini dalį savo paskyroje ir įrašo darbą.
           </p>
         </div>
       </section>
@@ -69,13 +71,16 @@ export function Welcome() {
       <section className="band alt" aria-label="Elfai">
         <div className="wrap">
           <h2>Susipažink su elfais</h2>
-          <p>Kiekvieną dieną budi vienas iš keturių elfų. Jis pasitiks tave Gemini pokalbyje.</p>
+          <p>Kiekvieną dieną budi vienas iš keturių elfų ir duoda dienos užduotį. Ją atliksi Gemini programėlėje.</p>
           <div className="cast">
             {ELVES.map((e, i) => (
               <div key={e.n} className="box">
                 <ElfMini i={i} />
                 <div>
-                  <h3>{ename(i)}</h3>
+                  <h3>
+                    <span className="ai">AI</span>
+                    {e.n}
+                  </h3>
                   <p className="note" style={{ margin: 0 }}>
                     {e.t}
                   </p>

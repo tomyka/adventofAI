@@ -16,13 +16,13 @@ export const metadata: Metadata = { title: "AI advento kalendorius" };
 async function HeaderUser() {
   const f = await getFamily();
   if (!f) return null;
-  const waiting = f.me?.is_admin
+  const waiting = f.admin
     ? new Set(f.status.map((s) => s.day).filter((d) => !f.evals.some((e) => e.day === d))).size
     : 0;
   return (
     <>
-      {f.me && <Nav admin={f.me.is_admin} waiting={waiting} />}
-      <UserMenu email={f.email} name={f.me?.name ?? null} admin={!!f.me?.is_admin} />
+      {f.me && <Nav admin={f.admin} waiting={waiting} />}
+      <UserMenu email={f.email} name={f.me?.name ?? null} admin={f.admin} />
     </>
   );
 }

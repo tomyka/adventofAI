@@ -46,4 +46,5 @@ used Gemini.
 
 ## Seed data
 
-Member "Senelis Algirdas", plays. Nothing handed in.
+Member "Senelis Algirdas", plays. Added on December 2, after day 1 was scored,
+so day 1 shows him as "prisijungė vėliau" (R-18). Nothing handed in.

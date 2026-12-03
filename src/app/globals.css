@@ -211,6 +211,7 @@ th.r {
 }
 input[type="text"],
 input[type="url"],
+input[type="email"],
 input[type="password"],
 textarea,
 select {
@@ -371,7 +372,7 @@ label.f {
 }
 .tr-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 76px 40px 44px;
+  grid-template-columns: minmax(0, 1fr) 64px 28px 44px;
   align-items: center;
   gap: 8px;
   margin-bottom: 8px;
@@ -777,8 +778,21 @@ label.f {
 .dots i.on {
   background: #e2a72a;
 }
+/* "AI" in a serif face: in Rubik and Nunito a capital I is a bare bar and "AI" reads as "Al" (#8) */
+.ai,
+.brand span {
+  font-family: Georgia, "Times New Roman", serif;
+}
+/* deep gold on light cards (#e2a72a on white is 2.1:1); the bright gold stays on the red bands */
 .ai {
-  color: #e2a72a;
+  color: var(--gold2);
+}
+.top .ai {
+  color: var(--gold);
+}
+/* the quote on the red today card is small bold text: needs 4.5:1, gold is 3.7:1 */
+.today .ai {
+  color: #f5cf6e;
 }
 .story {
   display: grid;
@@ -1081,6 +1095,9 @@ img.vw {
   font-weight: 800;
   font-size: 15px;
   padding: 8px 12px;
+  min-height: 44px;
+  /* the global min-width: 0 lets tabs shrink into each other on a phone; scroll instead */
+  flex: none;
   border-radius: 10px;
   white-space: nowrap;
   display: flex;
@@ -1102,6 +1119,11 @@ img.vw {
   outline: 3px solid var(--gold);
   outline-offset: 2px;
 }
+/* inside a scrolling strip an outside ring is cut off; draw it inside */
+.tabs a:focus-visible,
+.dl:focus-visible {
+  outline-offset: -3px;
+}
 .qn {
   background: var(--gold);
   color: #2a0c12;
@@ -1118,12 +1140,15 @@ img.vw {
   background: transparent;
   color: #fff;
   border-radius: 30px;
-  padding: 3px 14px 3px 3px;
+  padding: 5px 14px 5px 5px;
   font:
     800 15px var(--f-body),
     sans-serif;
   cursor: pointer;
-  min-height: 40px;
+  /* never squeezed by the tabs: the tabs scroll instead (#8) */
+  flex: none;
+  min-height: 44px;
+  min-width: 44px;
   white-space: nowrap;
 }
 .mebtn.none {
@@ -1289,9 +1314,9 @@ a.sd:hover {
 .sd.we {
   border-bottom: 4px solid var(--gold);
 }
+/* locked days stay readable (4.5:1): dimmed by colour, not by opacity */
 .sd.lock {
   background: var(--soft);
-  opacity: 0.65;
 }
 .sd.lock b {
   color: var(--mut);
@@ -1358,6 +1383,7 @@ a.sd:hover {
   font-weight: 700;
   line-height: 1.2;
   flex: none;
+  min-height: 44px;
 }
 .dl b {
   font:
@@ -1383,8 +1409,20 @@ a.dl:hover {
 .dl.t:not(.on) {
   box-shadow: inset 0 0 0 2px var(--gold);
 }
+/* --mut on --soft is 6.4:1 light, 8.8:1 dark; opacity 0.45 was below 3:1 */
 .dl.lock {
-  opacity: 0.45;
+  color: var(--mut);
+  font-weight: 600;
+}
+.dl.lock b {
+  color: var(--mut);
+}
+.dl.lock.on {
+  background: var(--mut);
+  color: var(--bg);
+}
+.dl.lock.on b {
+  color: var(--bg);
 }
 .dl i {
   width: 9px;
@@ -1507,14 +1545,19 @@ a.dl:hover {
 }
 .chk {
   display: flex;
-  gap: 6px;
+  gap: 8px;
   align-items: center;
   font-weight: 700;
-  font-size: 14.5px;
+  font-size: 16px;
+  min-height: 44px;
+  cursor: pointer;
 }
 .chk input {
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  flex: none;
+  cursor: pointer;
 }
 .pvst {
   font-size: 14px;
@@ -1653,6 +1696,8 @@ a.dl:hover {
   }
   .dl {
     grid-template-columns: auto;
+    min-width: 44px;
+    justify-items: center;
   }
   .dl span,
   .dl i {
@@ -1691,7 +1736,11 @@ a.dl:hover {
     display: none;
   }
   .mebtn {
-    padding: 3px;
+    padding: 5px;
+  }
+  /* the tabs scroll sideways on a phone; the fade shows there is more */
+  .tabs {
+    mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
   }
 }
 a.btn {
@@ -2021,5 +2070,123 @@ a.btn {
   .snow i {
     animation: none;
     top: var(--y);
+  }
+}
+/* follow-up to #8: own card, results, confirm steps, admin notes, locked days */
+.tag.you {
+  background: var(--gold);
+  color: #2a0c12;
+  vertical-align: 0.15em;
+}
+.box.own {
+  border: 2px solid var(--gold);
+  box-shadow: 0 0 0 4px light-dark(#e2a72a26, #e2a72a33);
+}
+.handin-done,
+.published {
+  background: light-dark(#e6f4ea, #12301d);
+  border-left: 5px solid var(--ok);
+  border-radius: 10px;
+  padding: 10px 14px;
+}
+.scorebox {
+  background: var(--soft);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+/* one row per criterion (name left, points right), two columns when there is room */
+dl.crit-scores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 2px 18px;
+  font-size: 15px;
+}
+dl.crit-scores > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--line);
+}
+dl.crit-scores dd {
+  margin: 0;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.confirm {
+  background: light-dark(#fff4d6, #3a2a08);
+  color: var(--ink);
+  border: 2px solid var(--gold);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+.admin-only.note {
+  max-width: none;
+  background: light-dark(#fff4d6, #3a2a08);
+  color: var(--ink);
+  border-left: 4px solid var(--gold);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 15px;
+}
+.box.locked {
+  margin: 16px;
+  border: 2px dashed var(--line);
+  background: var(--soft);
+}
+.howto h3 {
+  margin-bottom: 10px;
+}
+.howto ol {
+  margin: 0;
+  padding-left: 1.4em;
+  display: grid;
+  gap: 6px;
+}
+/* catch-up days on the red today card: real buttons, not tiny inline numbers */
+.catchup {
+  margin: 4px 0 0;
+}
+.catchup a {
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0 2px;
+  border-radius: 10px;
+  background: #ffffff26;
+  border: 2px solid #ffffff66;
+  color: #fff;
+  font:
+    800 18px/1 var(--f-head),
+    sans-serif;
+  text-decoration: none;
+  vertical-align: middle;
+}
+.catchup a:hover {
+  background: #ffffff40;
+}
+.catchup a:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+.cal a.sd:not(.t):hover {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+/* /admin?d=N#dN lands below the sticky 60px menu */
+.qd {
+  scroll-margin-top: 76px;
+}
+/* the treat list needs room for names: two columns wide on a big screen */
+@media (min-width: 1200px) {
+  .agrid > .adm:has(.tr-row) {
+    grid-column: span 2;
+  }
+}
+@media (max-width: 560px) {
+  .wide-only {
+    display: none;
   }
 }

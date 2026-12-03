@@ -1,6 +1,9 @@
 import { requireMember } from "@/lib/family";
-import { treatsLeft } from "@/lib/game";
+import { CR, D } from "@/lib/content";
+import { BONUS, bonusPoints, TEAM_DAY, treatsLeft } from "@/lib/game";
 import { RULES } from "@/lib/rules";
+
+const DOUBLE_DAY = D.findIndex((x) => x.dbl) + 1;
 
 export default async function Rules() {
   const f = await requireMember();
@@ -19,11 +22,39 @@ export default async function Rules() {
           </ol>
         </div>
       </section>
+      <section className="band" aria-label="Kaip skiriami taškai">
+        <div className="wrap">
+          <h2>Kaip skiriami taškai</h2>
+          <ol className="rules">
+            <li>
+              <b>{CR.length} dalykai, kiekvienas nuo 1 iki 5 taškų.</b> Tėvai kiekvieną pateiktą darbą vertina pagal:{" "}
+              {CR.map((c) => `„${c}“`).join(", ")}.
+            </li>
+            <li>
+              <b>Premija +{BONUS}.</b> Jei atlikai dienos premijos užduotį, gauni dar {BONUS} taškus.
+            </li>
+            <li>
+              <b>{DOUBLE_DAY} dieną taškai dvigubi.</b> Visi taškai dauginami iš 2, todėl premija tą dieną verta{" "}
+              {`+${bonusPoints(DOUBLE_DAY)}`}.
+            </li>
+            <li>
+              <b>Dieną laimi daugiausia taškų surinkęs dalyvis.</b> Jei keli surinko po lygiai, laimi visi jie. Kas
+              nepateikė darbo, tą dieną gauna 0 taškų.
+            </li>
+            <li>
+              <b>Komandos diena ({TEAM_DAY} d.).</b> Laimi visi, kas pateikė darbą, ir kiekvienas suka skanėstų ratą po
+              vieną kartą.
+            </li>
+          </ol>
+          <p className="note">Kalendoriuje aukso juosta po dienos skaičiumi reiškia savaitgalį.</p>
+        </div>
+      </section>
       <section className="band alt" aria-label="Skanėstai ir prizai">
         <div className="wrap">
           <h2>Skanėstai ir prizai</h2>
           <p>
-            Dienos nugalėtojas suka skanėstų ratą: jis parenka atsitiktinį skanėstą iš sąrašo, kuriame dar liko vienetų.
+            Kas laimėjo dieną, suka skanėstų ratą. Ratas parenka atsitiktinį skanėstą iš tų, kurių dar liko. Komandos
+            dieną ratą suka visi, kas pateikė darbą.
           </p>
           <div className="cols" style={{ alignItems: "start" }}>
             <div>
@@ -64,7 +95,7 @@ export default async function Rules() {
               <h3>Sezono prizai per Kūčias</h3>
               <div className="box">
                 <span className="tag">1 vieta</span>
-                <h3 style={{ marginTop: 8 }}>Sezono čempionas</h3>
+                <h3 style={{ marginTop: 8 }}>Didysis sezono prizas</h3>
                 <p>
                   Daugiausia taškų per 24 dienas. Renkasi Kalėdų dienos šeimos veiklą ir gauna didesnę kūrybinę dovaną
                   (pvz., micro:bit rinkinį, knygą apie programavimą ar piešimo planšetę).
@@ -72,23 +103,23 @@ export default async function Rules() {
               </div>
               <div className="box">
                 <span className="tag">2 vieta</span>
-                <h3 style={{ marginTop: 8 }}>Drąsiausias kūrėjas</h3>
+                <h3 style={{ marginTop: 8 }}>Drąsos prizas</h3>
                 <p>Taip pat gauna dovaną, tik mažesnę, ir diplomą. Varžybos turi būti smagios visiems.</p>
               </div>
               <div className="box">
                 <span className="tag">Suaugusieji</span>
                 <h3 style={{ marginTop: 8 }}>Dėl garbės</h3>
                 <p>
-                  Suaugę dalyviai varžosi dėl dienos skanėstų ir garbės. Sezono prizus gauna geriausi vaikai, bet jei
-                  suaugęs surinks daugiausia taškų, jis renkasi Kalėdų dienos šeimos veiklą.
+                  Suaugusieji varžosi dėl dienos skanėstų ir garbės. Sezono prizus gauna geriausi vaikai. Jei daugiausia
+                  taškų surinks kas nors iš suaugusiųjų, Kalėdų dienos šeimos veiklą renkasi šis žmogus.
                 </p>
               </div>
               <div className="box">
                 <span className="tag">Kartu</span>
                 <h3 style={{ marginTop: 8 }}>Komandos vakaras</h3>
                 <p>
-                  Jei abu vaikai pateikė bent 20 darbų, visa šeima turi picų ir žaidimų vakarą, kuriame žaidžiami tik
-                  vaikų sukurti žaidimai.
+                  Jei kiekvienas vaikas pateikė bent 20 darbų, visa šeima turi picų ir žaidimų vakarą, kuriame žaidžiami
+                  tik vaikų sukurti žaidimai.
                 </p>
               </div>
             </div>

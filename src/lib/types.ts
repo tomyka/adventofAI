@@ -1,12 +1,14 @@
+/* What every member may read about the family (#10): no emails, no roles. */
 export type Member = {
   id: string;
-  email: string;
   name: string;
   plays: boolean;
-  is_admin: boolean;
   hidden: boolean;
   sort: number;
+  created_at: string;
 };
+/* A full row, read only by an admin through admin_members(). */
+export type AdminMember = Member & { email: string; is_admin: boolean };
 export type Treat = { n: string; q: number };
 export type Settings = {
   season_year: number;
@@ -19,9 +21,17 @@ export type Evaluation = {
   scores: Record<string, number[]>;
   bonus: Record<string, boolean>;
   treats_won: Record<string, string>;
+  /* set by the database once a re-score follows a spin: nobody spins for this day again (R-14) */
+  treats_closed: boolean;
   evaluated_at: string;
 };
-export type Status = { day: number; member_id: string; submitted_at: string; bonus: boolean };
+export type Status = {
+  day: number;
+  member_id: string;
+  submitted_at: string;
+  edited_at: string | null;
+  bonus: boolean;
+};
 export type Submission = {
   day: number;
   member_id: string;
@@ -30,4 +40,5 @@ export type Submission = {
   prompt: string | null;
   bonus: boolean;
   submitted_at: string;
+  edited_at: string | null;
 };

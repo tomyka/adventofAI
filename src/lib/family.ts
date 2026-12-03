@@ -2,11 +2,13 @@ import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { supabaseServer } from "./supabase/server";
-import type { Evaluation, Member, Settings, Status } from "./types";
+import type { AdminMember, Evaluation, Member, Settings, Status } from "./types";
 
 export type Family = {
   email: string;
   me: Member | null;
+  /* the caller's role, from is_admin(): members cannot read anyone's role column (#10) */
+  admin: boolean;
   members: Member[];
   settings: Settings;
   evals: Evaluation[];
@@ -19,19 +21,24 @@ export const getFamily = cache(async (): Promise<Family | null> => {
   const { data: claims } = await sb.auth.getClaims();
   const email = String(claims?.claims?.email ?? "").toLowerCase();
   if (!email) return null;
-  const [m, s, e, st] = await Promise.all([
-    sb.from("members").select("id,email,name,plays,is_admin,hidden,sort").order("sort"),
+  const [m, s, e, st, id, adm] = await Promise.all([
+    sb.from("members").select("id,name,plays,hidden,sort,created_at").order("sort"),
     sb.from("settings").select("season_year,unlock_all,skill_url,treats").maybeSingle(),
-    sb.from("evaluations").select("day,scores,bonus,treats_won,evaluated_at"),
+    sb.from("evaluations").select("day,scores,bonus,treats_won,treats_closed,evaluated_at"),
     sb.rpc("submission_status"),
+    sb.rpc("my_member_id"),
+    sb.rpc("is_admin"),
   ]);
-  for (const r of [m, s, e, st]) if (r.error) throw new Error(r.error.message);
+  for (const r of [m, s, e, st, id, adm]) if (r.error) throw new Error(r.error.message);
   const members = (m.data ?? []) as Member[];
-  const me = members.find((x) => x.email === email && !x.hidden) ?? null;
-  if (!me || !s.data) return { email, me: null, members: [], settings: DEFAULT_SETTINGS, evals: [], status: [] };
+  /* my_member_id() is null for a stranger and for a member who left */
+  const me = members.find((x) => x.id === id.data) ?? null;
+  if (!me || !s.data)
+    return { email, me: null, admin: false, members: [], settings: DEFAULT_SETTINGS, evals: [], status: [] };
   return {
     email,
     me,
+    admin: adm.data === true,
     members,
     settings: s.data as Settings,
     evals: (e.data ?? []) as Evaluation[],
@@ -51,6 +58,15 @@ export async function requireMember() {
 
 export async function requireAdmin() {
   const f = await requireMember();
-  if (!f.me.is_admin) redirect("/");
+  if (!f.admin) redirect("/");
   return f;
+}
+
+/* full member rows with emails and roles, for the admin's member list only */
+export async function adminMembers(): Promise<AdminMember[]> {
+  await requireAdmin();
+  const sb = await supabaseServer();
+  const { data, error } = await sb.rpc("admin_members");
+  if (error) throw new Error("Nepavyko įkelti dalyvių.");
+  return (data ?? []) as AdminMember[];
 }

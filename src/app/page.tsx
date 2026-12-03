@@ -1,7 +1,19 @@
 import Link from "next/link";
 import { getFamily, requireMember } from "@/lib/family";
-import { CATS, D, ST, ename } from "@/lib/content";
-import { dayOpen, handedIn, players, score, todayDay, winners, vilniusDate } from "@/lib/game";
+import { CATS, D, ELVES, ST } from "@/lib/content";
+import {
+  catchUpDays,
+  dayOpen,
+  handedIn,
+  isPlayer,
+  joinedLater,
+  players,
+  score,
+  TEAM_DAY,
+  todayDay,
+  winners,
+  vilniusDate,
+} from "@/lib/game";
 import { WK, weekday } from "@/lib/dates";
 import { Avatar } from "@/components/Avatar";
 import { ElfMini } from "@/components/ElfMini";
@@ -58,15 +70,22 @@ export default async function Home() {
   const x = t ? D[t - 1] : null,
     e = t ? ev(t) : undefined,
     win = t ? winners(e, t, ps, f.status) : [];
-  const state = (id: string) =>
-    win.includes(id) ? (
+  const state = (m: (typeof ps)[number]) =>
+    win.includes(m.id) ? (
       <span className="w">laimėjo dieną</span>
-    ) : handedIn(f.status, t, id) ? (
+    ) : handedIn(f.status, t, m.id) ? (
       <span className="s">pateikė{e ? "" : ", laukia vertinimo"}</span>
+    ) : joinedLater(m, e, false) ? (
+      "prisijungė vėliau"
+    ) : e ? (
+      "nepateikė"
     ) : (
       "dar nepateikė"
     );
   const mine = t ? handedIn(f.status, t, f.me.id) : false;
+  const plays = isPlayer(f.me);
+  /* earlier days this person can still hand in: a day takes hand-ins until it is scored */
+  const catchUp = plays ? catchUpDays(s, now, f.evals, f.status, f.me.id).filter((d) => d !== t) : [];
 
   return (
     <section className="view home" aria-label="Šiandien">
@@ -87,10 +106,27 @@ export default async function Home() {
                 {x.dbl ? " · dvigubi taškai" : ""}
               </p>
               <h2>{x.t}</h2>
+              {/* the start button sits right under the title, so it stays above the fold on a small screen */}
+              <div className="acts">
+                {plays && (
+                  <Link className="btn fill big" href={`/diena/${t}`}>
+                    {mine ? "Peržiūrėti savo darbą" : "Pradėti kurti"}
+                  </Link>
+                )}
+                {last > 0 && (
+                  <span>
+                    Gruodžio {last} d. laimėjo: <b>{lastWin}</b>
+                  </span>
+                )}
+              </div>
               <div className="quote">
                 <ElfMini i={ST[t - 1][0]} />
                 <p>
-                  <b>{ename(ST[t - 1][0])}:</b> „{ST[t - 1][1]}“
+                  <b>
+                    <span className="ai">AI</span>
+                    {ELVES[ST[t - 1][0]].n}:
+                  </b>{" "}
+                  „{ST[t - 1][1]}“
                 </p>
               </div>
               <p>
@@ -99,18 +135,20 @@ export default async function Home() {
               <p>
                 <b>Pateik:</b> {x.r}
               </p>
-              <div className="acts">
-                {f.me.plays && (
-                  <Link className="btn fill big" href={`/diena/${t}`}>
-                    {mine ? "Peržiūrėti savo darbą" : "Pradėti kurti"}
-                  </Link>
-                )}
-                {last > 0 && (
-                  <span>
-                    {last} dienos nugalėtojas: <b>{lastWin}</b>
-                  </span>
-                )}
-              </div>
+              {catchUp.length > 0 && (
+                <p className="catchup">
+                  <b>Dar gali pateikti dienas:</b>{" "}
+                  {catchUp.map((d, i) => (
+                    <span key={d}>
+                      {i > 0 && ", "}
+                      <Link href={`/diena/${d}`} aria-label={`${d} diena`}>
+                        {d}
+                      </Link>
+                    </span>
+                  ))}
+                  . Dieną galima pateikti, kol tėvai jos neįvertino.
+                </p>
+              )}
             </>
           )}
         </div>
@@ -118,18 +156,26 @@ export default async function Home() {
           <Snow />
           <div className="shead">
             <h3>24 dienos</h3>
-            <span className="note">Žalia raidė: pateikė. Aukso raidė: laimėjo dieną.</span>
+            <span className="note">
+              Žalia raidė: pateikė. Aukso raidė: laimėjo dieną. Aukso juosta apačioje: savaitgalis.
+            </span>
           </div>
           <div className="strip">
             {D.map((d0, i) => {
               const d = i + 1,
                 w = weekday(s.season_year, d),
                 we = w === 0 || w === 6 ? " we" : "";
+              /* a locked day is a link too: its page says when it opens */
               if (!dayOpen(d, s, now))
                 return (
-                  <span key={d} className={"sd lock" + we} title={`${WK[w]}, gruodžio ${d}: dar užrakinta`}>
+                  <Link
+                    key={d}
+                    className={"sd lock" + we}
+                    href={`/diena/${d}`}
+                    title={`${WK[w]}, gruodžio ${d}: dar užrakinta`}
+                  >
                     <b>{d}</b>
-                  </span>
+                  </Link>
                 );
               const ww = winners(ev(d), d, ps, f.status);
               return (
@@ -169,9 +215,9 @@ export default async function Home() {
                         </>
                       )}
                       <small>
-                        {st.p} tšk. · {st.w} perg. · {st.tr} skan.
+                        {st.p} tšk. · pergalės: {st.w} · skanėstai: {st.tr}
                       </small>
-                      {x && <small>Šiandien: {state(m.id)}</small>}
+                      {x && <small>Šiandien: {state(m)}</small>}
                     </div>
                   </div>
                 );
@@ -182,9 +228,18 @@ export default async function Home() {
           )}
         </div>
       </div>
+      <aside className="box howto" aria-label="Kaip žaisti">
+        <h3>Kaip žaisti</h3>
+        <ol>
+          <li>Atlik dienos užduotį Gemini programėlėje.</li>
+          <li>Pateik nuorodą į darbą arba trumpai aprašyk, ką sukūrei.</li>
+          <li>Tėvai įvertina. Kas surenka daugiausia taškų, laimi dieną ir suka skanėstų ratą.</li>
+          <li>Komandos dieną ({TEAM_DAY} d.) laimi visi, kas pateikė darbą, ir kiekvienas suka ratą po vieną kartą.</li>
+        </ol>
+      </aside>
       <aside className="box letbox">
         <h3>Suplėšytas laiškas Kalėdų Seneliui</h3>
-        <Letter pieces={await getRevealed(f.evals.length)} revealed={f.evals.length} admin={f.me.is_admin} />
+        <Letter pieces={await getRevealed(f.evals.length)} revealed={f.evals.length} admin={f.admin} />
       </aside>
     </section>
   );

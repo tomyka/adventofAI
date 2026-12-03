@@ -1,4 +1,4 @@
-import { D } from "./content";
+import { CR, D } from "./content.ts";
 import type { Evaluation, Member, Settings, Status, Treat } from "./types";
 
 /* Calendar date in Lithuania, so a day opens at local midnight wherever the server runs. */
@@ -28,18 +28,30 @@ export function todayDay(s: Settings, now: Date): number {
   return Math.min(24, t.d);
 }
 
-export const players = (members: Member[]) =>
-  members.filter((m) => m.plays && !m.hidden).sort((a, b) => a.sort - b.sort);
+/* takes part in the game: does the tasks, is scored and can win */
+export const isPlayer = (m: Member) => m.plays && !m.hidden;
+
+export const players = (members: Member[]) => members.filter(isPlayer).sort((a, b) => a.sort - b.sort);
+
+/* R-22: the day on which everyone who handed in wins */
+export const TEAM_DAY = D.findIndex((x) => x.team) + 1;
 
 export function handedIn(status: Status[], day: number, memberId: string) {
   return status.some((x) => x.day === day && x.member_id === memberId);
 }
 
+/* points for the bonus task, before the day's multiplier */
+export const BONUS = 2;
+const mult = (day: number) => (D[day - 1].dbl ? 2 : 1);
+
+/* what the bonus task is worth on this day, as the scoring below counts it */
+export const bonusPoints = (day: number) => BONUS * mult(day);
+
 /* points only count for work that was handed in; day 24 counts double */
 export function score(e: Evaluation | undefined, day: number, memberId: string, status: Status[]): number {
   if (!e || !handedIn(status, day, memberId)) return 0;
-  const base = (e.scores[memberId] ?? []).reduce((a, b) => a + (+b || 0), 0) + (e.bonus[memberId] ? 2 : 0);
-  return D[day - 1].dbl ? base * 2 : base;
+  const base = (e.scores[memberId] ?? []).reduce((a, b) => a + (+b || 0), 0) + (e.bonus[memberId] ? BONUS : 0);
+  return base * mult(day);
 }
 
 export function winners(e: Evaluation | undefined, day: number, ps: Member[], status: Status[]): string[] {
@@ -59,3 +71,57 @@ export function treatsLeft(treats: Treat[], evals: Evaluation[]): (Treat & { lef
 
 export const seasonPoints = (memberId: string, evals: Evaluation[], status: Status[]) =>
   evals.reduce((a, e) => a + score(e, e.day, memberId, status), 0);
+
+/* rank on a scored day among those who handed in; equal points share a place */
+export function place(
+  e: Evaluation | undefined,
+  day: number,
+  memberId: string,
+  ps: Member[],
+  status: Status[],
+): number | null {
+  if (!e || !handedIn(status, day, memberId)) return null;
+  const mine = score(e, day, memberId, status);
+  return 1 + ps.filter((m) => handedIn(status, day, m.id) && score(e, day, m.id, status) > mine).length;
+}
+
+/* R-18: added after the day was scored, so she never could hand it in */
+export const joinedLater = (m: Member, e: Evaluation | undefined, handed: boolean) =>
+  !!e && !handed && Date.parse(m.created_at) > Date.parse(e.evaluated_at);
+
+export const notHandedIn = (day: number, ps: Member[], status: Status[]) =>
+  ps.filter((m) => !handedIn(status, day, m.id));
+
+/* one 1-5 score for every criterion */
+export const scoresComplete = (v: (number | null)[] | undefined) =>
+  !!v && v.length === CR.length && v.every((x) => Number.isInteger(x) && x! >= 1 && x! <= 5);
+
+/* players who handed in but are missing a 1-5 score for some criterion: a day is published only complete */
+export const missingScores = (
+  day: number,
+  ps: Member[],
+  status: Status[],
+  scores: Record<string, (number | null)[]>,
+): string[] => ps.filter((m) => handedIn(status, day, m.id) && !scoresComplete(scores[m.id])).map((m) => m.id);
+
+/* the one wording for an incomplete scoring, shown by the form and by the server action */
+export const missingScoresMessage = (names: string[]) =>
+  `Trūksta balų: ${names.join(", ")}. Įvertinkite visus kriterijus.`;
+
+/* R-4: a day takes hand-ins and edits from the day it opens until it is scored */
+export const handInOpen = (day: number, s: Settings, now: Date, evals: Evaluation[]) =>
+  dayOpen(day, s, now) && !evals.some((e) => e.day === day);
+
+export const catchUpDays = (s: Settings, now: Date, evals: Evaluation[], status: Status[], memberId: string) =>
+  D.map((_, i) => i + 1).filter((d) => handInOpen(d, s, now, evals) && !handedIn(status, d, memberId));
+
+/* R-5, R-14: one treat per winner, and no spin at all once a re-score closed the day's wheel */
+export const spinOpen = (e: Evaluation | undefined, memberId: string) =>
+  !!e && !e.treats_won[memberId] && !e.treats_closed;
+
+/* every treat the day gave out, also to someone a re-score took the win from (R-14) */
+export const treatsGiven = (e: Evaluation | undefined, members: Member[]) =>
+  [...members]
+    .sort((a, b) => a.sort - b.sort)
+    .filter((m) => e?.treats_won[m.id])
+    .map((m) => ({ id: m.id, name: m.name, treat: e!.treats_won[m.id] }));

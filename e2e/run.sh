@@ -7,5 +7,5 @@ supabase db reset >/dev/null
 supabase test db
 eval "$(supabase status -o env 2>/dev/null | grep -E '^(API_URL|SERVICE_ROLE_KEY|PUBLISHABLE_KEY)=')"
 OUT="$OUT_DIR/cookies.json" API_URL="$API_URL" SERVICE_ROLE_KEY="$SERVICE_ROLE_KEY" PK="$PUBLISHABLE_KEY" node e2e/seed.mjs
-COOKIES="$OUT_DIR/cookies.json" OUT_DIR="$OUT_DIR" node e2e/walk.mjs
+COOKIES="$OUT_DIR/cookies.json" OUT_DIR="$OUT_DIR" API_URL="$API_URL" PK="$PUBLISHABLE_KEY" node e2e/walk.mjs
 echo "screenshots in $OUT_DIR"
