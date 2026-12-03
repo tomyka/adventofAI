@@ -3,7 +3,7 @@
    IDEA: a Lithuanian advent door calendar hung with straw ornaments (siaudinukai), plus a scoreboard.
    PICTURE: the 24-door grid itself, each door showing who submitted and who won the day.
    COLOUR and TYPE: cranberry field, white doors, straw gold accent; Rubik headings, Nunito text.
-   LAYOUT: desktop-first app. Top bar with views: today (task card, scores, sodas, 24-day strip),
+   LAYOUT: desktop-first app. Top bar with views: today (task card, scores, torn letter, 24-day strip),
    create (days | Gemini panel | live preview), story, rules and treats, parents (scoring queue). */
 :root {
   color-scheme: light dark;
@@ -786,79 +786,75 @@ label.f {
   gap: 28px;
   align-items: center;
 }
-.sodas {
+/* the torn letter to Santa (#14): a 4x6 jigsaw on paper, words laid over the SVG pieces */
+.letter {
+  display: grid;
+  gap: 8px;
   width: 100%;
-  max-width: 330px;
+  max-width: 400px;
   justify-self: center;
+}
+.lsheet {
+  position: relative;
+}
+.lsheet svg {
   display: block;
-  touch-action: pan-y;
-  cursor: grab;
+  width: 100%;
+  height: auto;
 }
-.sodas line,
-.sodas path {
-  stroke-linecap: round;
-  fill: none;
+.lpiece {
+  fill: #f3e6c8;
+  stroke: #b89a6a;
+  stroke-width: 1.4;
+  transform-box: fill-box;
+  transform-origin: center;
 }
-.kg {
-  stroke: #c9adb2;
-  stroke-width: 1.3;
-  opacity: 0.5;
+.lhole {
+  fill: light-dark(#0000000d, #ffffff0a);
+  stroke: light-dark(#a08c8f, #8a7477);
+  stroke-width: 1.2;
+  stroke-dasharray: 5 4;
 }
-.kt {
-  stroke: #7d6150;
-  stroke-width: 1;
+/* the SVG has a 14-unit margin around the 400x600 grid: 14/428 and 14/628 of the sheet */
+.lwords {
+  position: absolute;
+  inset: 2.23% 3.27%;
+  display: grid;
+  grid-template-rows: repeat(6, 1fr);
+  pointer-events: none;
 }
-.kb {
-  stroke: #b07a0c;
-  stroke-width: 4.6;
+.lwords span {
+  display: grid;
+  place-items: center;
+  /* clear of the tab bites on every side */
+  padding: 6% 16%;
+  overflow: hidden;
+  color: #3a2a1a;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 13px;
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: anywhere;
 }
-.kh {
-  stroke: #f7dc86;
-  stroke-width: 1.3;
+.lpiece.nw,
+.lwords .nw {
+  animation: lsnap 0.7s ease-out backwards;
 }
-.kk {
-  stroke: #c8233c;
-  stroke-width: 2.2;
-}
-.nw {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: kgrow 0.9s ease-out forwards;
-}
-@keyframes kgrow {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-#kstar line {
-  stroke-width: 3;
-}
-.kon line {
-  stroke: #e2a72a;
-}
-#kstar path {
-  stroke: #7d6150;
-  stroke-width: 1.5;
-}
-.koff {
-  opacity: 0.45;
-}
-.koff line {
-  stroke: #c9adb2;
-}
-#kstar.nw {
-  stroke-dasharray: none;
-  animation: kpop 0.6s ease-out backwards;
-}
-@keyframes kpop {
+@keyframes lsnap {
   from {
     opacity: 0;
+    transform: translateY(-18px) rotate(-6deg);
   }
 }
+.lread {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+}
 @media (prefers-reduced-motion: reduce) {
-  .nw {
+  .lpiece.nw,
+  .lwords .nw {
     animation: none;
-    stroke-dashoffset: 0;
   }
 }
 .cast {
@@ -1255,21 +1251,10 @@ img.vw {
 .today .btn:not(.fill) {
   color: #fff;
 }
-.sodbox {
+.letbox {
   display: grid;
-  justify-items: center;
   align-content: start;
-  gap: 4px;
-  text-align: center;
-}
-.sodbox h3 {
-  justify-self: start;
-}
-.sodbox .sodas {
-  max-height: min(44vh, 420px);
-  width: auto;
-  max-width: 100%;
-  aspect-ratio: 300/410;
+  gap: 8px;
 }
 .strip {
   display: grid;
@@ -1713,4 +1698,328 @@ a.btn {
   text-decoration: none;
   display: inline-grid;
   place-items: center;
+}
+/* welcome (signed-out visitors) */
+.whero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 56px);
+  align-items: center;
+}
+.wtext {
+  display: grid;
+  gap: 16px;
+}
+.wtext h1,
+.wtext p {
+  margin: 0;
+}
+.wel .kick {
+  font:
+    800 14px var(--f-body),
+    sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.wel .lead {
+  color: #f6dfe2;
+  font-size: clamp(17px, 1.8vw, 21px);
+}
+.wnote {
+  color: #f6dfe2;
+  font-size: 15px;
+}
+.doors {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  max-width: 460px;
+  width: 100%;
+  justify-self: center;
+}
+.doors span {
+  aspect-ratio: 3/4;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: #ffffff14;
+  border: 2px solid #ffffff30;
+  color: #f6dfe2;
+  font:
+    800 clamp(16px, 2vw, 22px) var(--f-head),
+    sans-serif;
+}
+.doors span.open {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #2a0c12;
+  transform: rotate(-3deg);
+}
+.wkid {
+  margin-top: 14px;
+}
+.wend .wrap {
+  display: flex;
+  gap: 16px 24px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.wend h2 {
+  margin: 0;
+  color: #fff;
+}
+.wend .btn.fill,
+.wel .btn.fill {
+  font-size: 19px;
+  min-height: 52px;
+  padding: 10px 26px;
+}
+@media (max-width: 820px) {
+  .whero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .doors {
+    max-width: 340px;
+  }
+}
+/* snow on the welcome page: falling flakes, a bank along the hero's bottom edge, caps on the doors */
+.wel,
+.wend {
+  position: relative;
+  overflow: hidden;
+}
+.wel .wrap,
+.wend .wrap {
+  position: relative;
+  z-index: 1;
+}
+.wel {
+  padding-bottom: clamp(56px, 7vw, 96px);
+}
+.snow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.snow i {
+  position: absolute;
+  left: var(--x);
+  top: -12px;
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: #fff;
+  opacity: var(--o);
+  animation: snowfall var(--t) linear var(--d) infinite;
+}
+@keyframes snowfall {
+  to {
+    transform: translate3d(var(--dx), 900px, 0);
+  }
+}
+.drift {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 100%;
+  height: clamp(28px, 4vw, 56px);
+  fill: light-dark(#fbf8f5, #eee6e8);
+  z-index: 1;
+}
+.doors span {
+  position: relative;
+}
+.doors span::before {
+  content: "";
+  position: absolute;
+  left: -3px;
+  right: -3px;
+  top: -7px;
+  height: 12px;
+  border-radius: 8px 8px 5px 5px;
+  background: #fff;
+  opacity: 0.92;
+}
+.doors span.open::before {
+  opacity: 0;
+}
+/* snow across the app: a snowy edge under the top bar, snow in the today card, caps on the 24-day strip */
+.tb::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -7px;
+  height: 9px;
+  background: radial-gradient(circle at 7px 0, #fff 6px, transparent 6.5px) 0 0 / 14px 9px repeat-x;
+  filter: drop-shadow(0 1px 1px #2a0c1233);
+  pointer-events: none;
+}
+.today {
+  position: relative;
+  overflow: hidden;
+}
+.today > :not(.snow) {
+  position: relative;
+  z-index: 1;
+}
+.sd {
+  position: relative;
+}
+.sd::before {
+  content: "";
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  top: -5px;
+  height: 9px;
+  border-radius: 7px 7px 4px 4px;
+  background: #fff;
+  box-shadow: 0 1px 2px #6d4b5255;
+}
+.sd.lock::before {
+  opacity: 0.7;
+}
+/* home: today card left, festive door board right (option B layout) */
+@media (min-width: 901px) {
+  .hgrid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+.cal {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  padding: 44px clamp(16px, 2vw, 24px) clamp(16px, 2vw, 24px);
+  border-radius: 20px;
+  background: var(--red2);
+  color: #fff;
+}
+.cal > :not(.snow) {
+  position: relative;
+  z-index: 1;
+}
+/* a string of lights along the top edge */
+.cal::before,
+.cal::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 8px;
+  height: 22px;
+  z-index: 1;
+  pointer-events: none;
+}
+.cal::before {
+  background:
+    radial-gradient(circle at 12px 15px, var(--gold) 6px, transparent 6.5px) 0 0 / 72px 24px repeat-x,
+    radial-gradient(circle at 60px 15px, #5fd08a 6px, transparent 6.5px) 0 0 / 72px 24px repeat-x,
+    linear-gradient(#ffffff66, #ffffff66) 0 7px / 100% 1.5px no-repeat;
+}
+.cal::after {
+  background: radial-gradient(circle at 36px 15px, #ff6f86 6px, transparent 6.5px) 0 0 / 72px 24px repeat-x;
+  animation: twinkle 1.8s ease-in-out infinite alternate;
+}
+@keyframes twinkle {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.35;
+  }
+}
+.cal .shead h3 {
+  color: #fff;
+  font-size: 24px;
+}
+.cal .note {
+  color: #f6dfe2;
+}
+.cal .strip {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 14px 10px;
+  margin-top: 6px;
+}
+.cal .sd {
+  aspect-ratio: 4/5;
+  min-height: 0;
+  align-content: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 12px;
+  box-shadow: 0 3px 0 #0003;
+}
+.cal .sd b {
+  font-size: clamp(18px, 1.8vw, 26px);
+}
+.cal .sd i {
+  width: 18px;
+  height: 18px;
+  font-size: 11px;
+}
+.cal .sd.we {
+  border-bottom: 4px solid var(--gold);
+}
+.cal a.sd {
+  background: light-dark(#fff, #3b1a22);
+}
+.cal a.sd.won {
+  background: var(--gold);
+}
+.cal .sd.won b {
+  color: #2a0c12;
+}
+.cal .sd.won i {
+  border-color: #2a0c12;
+  color: #2a0c12;
+}
+.cal .sd.won i.w {
+  background: #fff;
+  border-color: #fff;
+}
+.cal .sd.t {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+  animation: glow 2.4s ease-in-out infinite alternate;
+}
+@keyframes glow {
+  from {
+    box-shadow: 0 0 10px #e2a72a66;
+  }
+  to {
+    box-shadow: 0 0 26px #e2a72acc;
+  }
+}
+/* a day not open yet is a wrapped present with a gold ribbon */
+.cal .sd.lock {
+  opacity: 1;
+  background:
+    linear-gradient(90deg, transparent 43%, #e2a72a99 43% 57%, transparent 57%),
+    linear-gradient(transparent 43%, #e2a72a99 43% 57%, transparent 57%), #ffffff1a;
+}
+.cal .sd.lock b {
+  color: #fff;
+  background: var(--red2);
+  border-radius: 8px;
+  padding: 0 7px;
+}
+.cal .pp {
+  background: #ffffff14;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cal::after,
+  .cal .sd.t {
+    animation: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .snow i {
+    animation: none;
+    top: var(--y);
+  }
 }

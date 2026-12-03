@@ -44,7 +44,7 @@ const DEFAULT_SETTINGS: Settings = { season_year: 2026, unlock_all: false, skill
 /* pages for family members: not signed in goes to the sign-in page, a signed-in stranger sees a "not added yet" page */
 export async function requireMember() {
   const f = await getFamily();
-  if (!f) redirect("/prisijungti");
+  if (!f) redirect("/");
   if (!f.me) redirect("/prisijungti?nepriskirta=1");
   return f as Family & { me: Member };
 }

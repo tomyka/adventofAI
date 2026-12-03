@@ -8,7 +8,7 @@ export function UserMenu({ email, name, admin }: { email: string; name: string |
   const router = useRouter();
   const signOut = async () => {
     await supabaseBrowser().auth.signOut();
-    router.push("/prisijungti");
+    router.push("/");
     router.refresh();
   };
   return (

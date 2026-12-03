@@ -35,14 +35,18 @@ const ok = (c, m) => {
     await pg.goto(BASE + path, { waitUntil: "networkidle0" });
   };
 
-  // anonymous: redirected to sign-in
+  // anonymous: the welcome page at / is the sign-in page
   {
     const { pg } = await as(null);
     await go(pg, "/");
-    ok(pg.url().includes("/prisijungti"), "anon goes to sign-in");
-    await go(pg, "/admin");
-    ok(pg.url().includes("/prisijungti"), "anon cannot open admin");
+    const t = await text(pg);
+    ok(t.includes("Sveiki atvykę") && t.includes("Prisijungti su Google"), "anon sees welcome page");
+    ok(!t.includes("Admin"), "welcome has no Admin");
     await shot(pg, "anon");
+    await go(pg, "/admin");
+    ok(new URL(pg.url()).pathname === "/", "anon cannot open admin");
+    await go(pg, "/prisijungti");
+    ok(new URL(pg.url()).pathname === "/", "anon sign-in goes to welcome");
   }
   // stranger
   {

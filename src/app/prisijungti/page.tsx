@@ -8,7 +8,8 @@ export default async function SignIn({
   searchParams: Promise<{ nepriskirta?: string; klaida?: string }>;
 }) {
   const [f, q] = await Promise.all([getFamily(), searchParams]);
-  if (f?.me) redirect("/");
+  /* the welcome page at / is the sign-in page; this one stays for a failed sign-in and a stranger */
+  if (f?.me || (!f && !q.klaida)) redirect("/");
   return (
     <section className="band">
       <div className="wrap" style={{ maxWidth: 560, display: "grid", gap: 16 }}>

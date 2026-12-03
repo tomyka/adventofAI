@@ -1,13 +1,18 @@
 import Link from "next/link";
-import { requireMember } from "@/lib/family";
+import { getFamily, requireMember } from "@/lib/family";
 import { CATS, D, ST, ename } from "@/lib/content";
 import { dayOpen, handedIn, players, score, todayDay, winners, vilniusDate } from "@/lib/game";
 import { WK, weekday } from "@/lib/dates";
 import { Avatar } from "@/components/Avatar";
 import { ElfMini } from "@/components/ElfMini";
-import { Sodas } from "@/components/Sodas";
+import { Snow } from "@/components/Snow";
+import { Letter } from "@/components/Letter";
+import { getRevealed } from "@/lib/letter-data";
+import { Welcome } from "@/components/Welcome";
 
 export default async function Home() {
+  /* signed-out visitors meet the calendar here before they sign in */
+  if (!(await getFamily())) return <Welcome />;
   const f = await requireMember();
   const now = new Date(),
     s = f.settings,
@@ -67,6 +72,7 @@ export default async function Home() {
     <section className="view home" aria-label="Šiandien">
       <div className="hgrid">
         <div className="today">
+          <Snow />
           {!x ? (
             <>
               <p className="kick">Netrukus</p>
@@ -93,33 +99,6 @@ export default async function Home() {
               <p>
                 <b>Pateik:</b> {x.r}
               </p>
-              {ps.length ? (
-                <div className="ppl">
-                  {ps.map((m, i) => {
-                    const st = stats.get(m.id)!;
-                    return (
-                      <div key={m.id} className={"pp" + (lead === m.id ? " lead" : "")}>
-                        <Avatar name={m.name} i={i} />
-                        <div>
-                          <b>{m.name}</b>
-                          {lead === m.id && (
-                            <>
-                              {" "}
-                              <span className="lb">Pirmauja</span>
-                            </>
-                          )}
-                          <small>
-                            {st.p} tšk. · {st.w} perg. · {st.tr} skan.
-                          </small>
-                          <small>Šiandien: {state(m.id)}</small>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              ) : (
-                <p>Dalyvių dar nėra.</p>
-              )}
               <div className="acts">
                 {f.me.plays && (
                   <Link className="btn fill big" href={`/diena/${t}`}>
@@ -135,43 +114,78 @@ export default async function Home() {
             </>
           )}
         </div>
-        <aside className="box sodbox">
-          <h3>Kabantis sodas</h3>
-          <Sodas n={f.evals.length} />
-        </aside>
+        <div className="cal">
+          <Snow />
+          <div className="shead">
+            <h3>24 dienos</h3>
+            <span className="note">Žalia raidė: pateikė. Aukso raidė: laimėjo dieną.</span>
+          </div>
+          <div className="strip">
+            {D.map((d0, i) => {
+              const d = i + 1,
+                w = weekday(s.season_year, d),
+                we = w === 0 || w === 6 ? " we" : "";
+              if (!dayOpen(d, s, now))
+                return (
+                  <span key={d} className={"sd lock" + we} title={`${WK[w]}, gruodžio ${d}: dar užrakinta`}>
+                    <b>{d}</b>
+                  </span>
+                );
+              const ww = winners(ev(d), d, ps, f.status);
+              return (
+                <Link
+                  key={d}
+                  className={"sd" + (d === t ? " t" : "") + (ww.length ? " won" : "") + we}
+                  href={`/diena/${d}`}
+                  title={`${d}. ${d0.t}`}
+                >
+                  <b>{d}</b>
+                  <span>
+                    {ps
+                      .filter((m) => handedIn(f.status, d, m.id))
+                      .map((m) => (
+                        <i key={m.id} className={ww.includes(m.id) ? "w" : ""} title={m.name}>
+                          {m.name.charAt(0).toUpperCase()}
+                        </i>
+                      ))}
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+          {ps.length ? (
+            <div className="ppl">
+              {ps.map((m, i) => {
+                const st = stats.get(m.id)!;
+                return (
+                  <div key={m.id} className={"pp" + (lead === m.id ? " lead" : "")}>
+                    <Avatar name={m.name} i={i} />
+                    <div>
+                      <b>{m.name}</b>
+                      {lead === m.id && (
+                        <>
+                          {" "}
+                          <span className="lb">Pirmauja</span>
+                        </>
+                      )}
+                      <small>
+                        {st.p} tšk. · {st.w} perg. · {st.tr} skan.
+                      </small>
+                      {x && <small>Šiandien: {state(m.id)}</small>}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <p>Dalyvių dar nėra.</p>
+          )}
+        </div>
       </div>
-      <div className="shead">
-        <h3>24 dienos</h3>
-        <span className="note">Žalia raidė: pateikė. Aukso raidė: laimėjo dieną.</span>
-      </div>
-      <div className="strip">
-        {D.map((d0, i) => {
-          const d = i + 1,
-            w = weekday(s.season_year, d),
-            we = w === 0 || w === 6 ? " we" : "";
-          if (!dayOpen(d, s, now))
-            return (
-              <span key={d} className={"sd lock" + we} title={`${WK[w]}, gruodžio ${d}: dar užrakinta`}>
-                <b>{d}</b>
-              </span>
-            );
-          const ww = winners(ev(d), d, ps, f.status);
-          return (
-            <Link key={d} className={"sd" + (d === t ? " t" : "") + we} href={`/diena/${d}`} title={`${d}. ${d0.t}`}>
-              <b>{d}</b>
-              <span>
-                {ps
-                  .filter((m) => handedIn(f.status, d, m.id))
-                  .map((m) => (
-                    <i key={m.id} className={ww.includes(m.id) ? "w" : ""} title={m.name}>
-                      {m.name.charAt(0).toUpperCase()}
-                    </i>
-                  ))}
-              </span>
-            </Link>
-          );
-        })}
-      </div>
+      <aside className="box letbox">
+        <h3>Suplėšytas laiškas Kalėdų Seneliui</h3>
+        <Letter pieces={await getRevealed(f.evals.length)} revealed={f.evals.length} admin={f.me.is_admin} />
+      </aside>
     </section>
   );
 }
