@@ -232,7 +232,7 @@ label.f{display:grid;gap:4px;font-weight:700;font-size:15px}
   <div class="box" id="pbox"><h3>Tėvų režimas</h3><p id="pmsg">PIN apsaugo vertinimą nuo mažųjų rankų. Tai ne slaptažodis, nenaudokite tikro PIN kodo.</p>
    <div id="pform" style="display:flex;gap:8px;flex-wrap:wrap"><input type="password" id="pin" inputmode="numeric" placeholder="PIN" style="max-width:140px" aria-label="Tėvų PIN"><button class="btn fill" id="pgo">Įjungti</button></div>
    <div id="ptools" hidden style="display:grid;gap:10px">
-    <label class="f">Dalyvių vardai<span style="display:flex;gap:8px;flex-wrap:wrap"><input type="text" id="n0" aria-label="Jaunesniojo vardas" style="flex:1 1 120px"><input type="text" id="n1" aria-label="Vyresniosios vardas" style="flex:1 1 120px"><input type="text" id="n2" aria-label="Mamos vardas" style="flex:1 1 120px"></span></label>
+    <label class="f">Dalyvių vardai<span style="display:flex;gap:8px;flex-wrap:wrap"><input type="text" id="n0" aria-label="Pauliaus vardas" style="flex:1 1 120px"><input type="text" id="n1" aria-label="Godos vardas" style="flex:1 1 120px"><input type="text" id="n2" aria-label="Žanetos vardas" style="flex:1 1 120px"></span></label>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="nsave">Išsaugoti vardus</button><button class="btn" id="unlock">Atrakinti visas dureles</button><button class="btn" id="pout">Išeiti</button></div>
    </div></div>
   <div class="box"><h3>Praleidote dieną?</h3><p>Pateikti galima ir vėliau, kol tėvai dar neįvertino. Kalendorius prasidėjo gruodžio 1, tad pirmas tris dienas patogu pasivyti savaitgalį.</p><p class="note" id="smode"></p></div>
@@ -377,17 +377,18 @@ const TREATS0=[
 {n:'Kuponas: 30 min. papildomų žaidimų',q:2},{n:'Kuponas: pusryčiai į lovą',q:2},{n:'Kuponas: 10 min. pečių masažas',q:2},{n:'Kuponas: kitas išplauna tavo indus',q:2},{n:'Kuponas: tu renkiesi muziką automobilyje savaitę',q:1}];
 const LK='aiadv26c';
 const KS=[0,1,2];
-let S={names:['Jaunesnysis','Vyresnioji','Mama'],treats:TREATS0,pin:'',all:false},SUB={},EV={};
+let S={names:['Paulius','Goda','Žaneta'],treats:TREATS0,pin:'',all:false},SUB={},EV={};
 let db=null,parent=false,cur=0,editing={};
 try{const x=JSON.parse(localStorage.getItem(LK));if(x){Object.assign(S,x.S||{});SUB=x.SUB||{};EV=x.EV||{}}}catch(e){}
-while(S.names.length<3)S.names.push(['Jaunesnysis','Vyresnioji','Mama'][S.names.length]);
+/* replace placeholder names saved by earlier versions */
+const OLDN=['Jaunesnysis','Vyresnioji','Mama'],NEWN=['Paulius','Goda','Žaneta'];S.names=NEWN.map((n,k)=>!S.names[k]||S.names[k]===OLDN[k]?n:S.names[k]);
 const saveLocal=()=>{try{localStorage.setItem(LK,JSON.stringify({S,SUB,EV}))}catch(e){}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hash=s=>{let h=5381;for(const ch of 'adv'+s)h=((h*33)^ch.charCodeAt(0))>>>0;return h.toString(36)};
 const now=new Date(),mo=now.getMonth(),dt=now.getDate();
 const open=d=>S.all||(mo===11&&dt>=d)||mo===0;
 const wk=['Sk','Pr','An','Tr','Kt','Pn','Št'],wd=d=>new Date(2026,11,d).getDay();
-const DEFN=['Jaunesnysis','Vyresnioji','Mama'],nm=k=>S.names[k]||DEFN[k];
+const DEFN=['Paulius','Goda','Žaneta'],nm=k=>S.names[k]||DEFN[k];
 /* scoring: 4 criteria 1-5, bonus +2, day 24 doubled; a missing submission scores 0 */
 const score=(d,k)=>{const e=EV[d];if(!e||!SUB[d+'_'+k])return 0;const s=(e.sc?.[k]||[]).reduce((a,b)=>a+(+b||0),0)+(e.bon?.[k]?2:0);return D[d-1].dbl?s*2:s};
 /* everyone with the top score wins (ties share); on the team day every submitter wins */
@@ -551,7 +552,7 @@ use.then(x=>{if(!x){setSync('Išsaugoma tik šiame įrenginyje');mode('Darbai ir
  db=x;let first=true;const timer=setTimeout(()=>setSync('Duomenys dar nepasiekiami, rodoma paskutinė kopija'),10000);
  const ok=m=>{if(!m.fromCache){clearTimeout(timer);setSync('Sinchronizuota');mode('Darbai ir vertinimai sinchronizuojami tarp jūsų įrenginių.')}};
  const err=()=>{clearTimeout(timer);setSync('Ryšys nutrūko, išsaugoma šiame įrenginyje')};
- db.doc('family/settings').onSnapshot(s=>{ok(s.metadata);if(s.exists){const v=s.data();S=Object.assign({},S,JSON.parse(JSON.stringify(v)));if(!Array.isArray(S.treats))S.treats=TREATS0;if(!Array.isArray(S.names))S.names=DEFN.slice();while(S.names.length<3)S.names.push(DEFN[S.names.length])}else if(first&&!s.metadata.fromCache){putS()}first=false;saveLocal();renderAll()},err);
+ db.doc('family/settings').onSnapshot(s=>{ok(s.metadata);if(s.exists){const v=s.data();S=Object.assign({},S,JSON.parse(JSON.stringify(v)));if(!Array.isArray(S.treats))S.treats=TREATS0;if(!Array.isArray(S.names))S.names=DEFN.slice();S.names=DEFN.map((n,k)=>!S.names[k]||S.names[k]===OLDN[k]?n:S.names[k])}else if(first&&!s.metadata.fromCache){putS()}first=false;saveLocal();renderAll()},err);
  db.collection('subs').onSnapshot(q=>{ok(q.metadata);const n={};q.docs.forEach(x=>{const v=x.data();if(v&&!v.gone)n[x.id.slice(1)]=JSON.parse(JSON.stringify(v))});SUB=n;saveLocal();renderAll()},err);
  db.collection('evals').onSnapshot(q=>{ok(q.metadata);const n={};q.docs.forEach(x=>{const v=x.data();if(v&&!v.gone)n[x.id.slice(1)]=JSON.parse(JSON.stringify(v))});EV=n;saveLocal();renderAll()},err);
 },()=>{setSync('Išsaugoma tik šiame įrenginyje')});
