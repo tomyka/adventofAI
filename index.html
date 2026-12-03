@@ -33,7 +33,7 @@ a{color:inherit}
 .hd{display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .hd p{color:#f6dfe2;margin:8px 0 0;font-size:18px}
 .hd svg{width:84px;height:84px;flex:none}
-.kids{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.kids{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .kid{background:var(--red2);border-radius:14px;padding:14px 16px;display:grid;gap:8px;position:relative}
 .kid.lead{box-shadow:inset 0 0 0 3px var(--gold)}
 .kid .nm{font:700 20px Rubik,sans-serif;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -47,7 +47,7 @@ a{color:inherit}
 .door .t{font-size:13.5px;font-weight:800;line-height:1.2}
 .door .c{font-size:13px;color:var(--mut);display:flex;align-items:center;gap:6px}
 .door .c i{width:9px;height:9px;border-radius:50%;flex:none}
-.door .st{position:absolute;top:10px;right:10px;display:flex;gap:4px}
+.door .st{position:absolute;top:10px;right:10px;display:flex;gap:3px}
 .pip{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:800 12px Rubik,sans-serif;border:2px solid var(--line);color:var(--mut);background:var(--door)}
 .pip.s{border-color:var(--ok);color:var(--ok)}
 .pip.w{background:var(--gold);border-color:var(--gold);color:#2a0c12}
@@ -86,7 +86,7 @@ label.f{display:grid;gap:4px;font-weight:700;font-size:15px}
 .card .ch{background:var(--red);color:#fff;padding:22px 24px;display:grid;gap:8px;position:relative}
 .card .ch .meta{display:flex;gap:8px 16px;flex-wrap:wrap;font-size:15px;color:#f6dfe2}
 .card .cb{padding:20px 24px 24px;display:grid;gap:18px}
-.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 .two .box{padding:16px;display:grid;gap:10px;align-content:start}
 .prompt{background:var(--soft);border-radius:12px;padding:14px 16px;font-size:16px;border-left:5px solid var(--gold)}
 .prompt p{margin:0 0 10px}
@@ -116,7 +116,7 @@ label.f{display:grid;gap:4px;font-weight:700;font-size:15px}
   <div class="hd">
    <div>
     <h1>AI advento kalendorius</h1>
-    <p>24 dienos, 24 vienodos užduotys, du kūrėjai. Kas sukurs geriau, tas suka skanėstų ratą.</p>
+    <p>24 dienos, 24 vienodos užduotys, trys kūrėjai: du vaikai ir mama. Kas sukurs geriau, tas suka skanėstų ratą.</p>
    </div>
    <svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#e2a72a" stroke-width="3.2" stroke-linecap="round">
     <path d="M50 4L92 50 50 96 8 50z"/><path d="M50 22L74 50 50 78 26 50z"/><path d="M50 4v92M8 50h84"/><path d="M29 27l42 46M71 27L29 73" stroke-width="2"/></g>
@@ -132,17 +132,17 @@ label.f{display:grid;gap:4px;font-weight:700;font-size:15px}
 <section class="band" id="tevams"><div class="wrap">
  <h2>Tėvams: kaip vyksta varžybos</h2>
  <div class="cols">
-  <div class="box"><h3>1. Ta pati užduotis abiem</h3><p>Kasdien atsidaro viena durelė. Abu vaikai daro tą pačią užduotį, kiekvienas savo pokalbyje su AI. Darbo dienomis 20-40 min., savaitgaliais iki valandos (auksinė juostelė).</p></div>
+  <div class="box"><h3>1. Ta pati užduotis visiems</h3><p>Kasdien atsidaro viena durelė. Abu vaikai ir mama daro tą pačią užduotį, kiekvienas savo projekte su AI. Mama gali praleisti dienas, kai nespėja: nepateikus tiesiog 0 taškų. Darbo dienomis 20-40 min., savaitgaliais iki valandos (auksinė juostelė).</p></div>
   <div class="box"><h3>2. Pateikimas</h3><p>Baigęs vaikas atidaro dienos dureles ir pateikia darbą: nuorodą (jei yra), ką sukūrė ir geriausią savo promptą. Pateikto darbo turinys paslėptas, kol tėvai įvertins, kad nebūtų kopijavimo.</p></div>
   <div class="box"><h3>3. Vertinimas</h3><p>Tėvai įjungia tėvų režimą (PIN) ir įvertina 4 kriterijus po 1-5 balus: idėja, veikimas, darbas su AI, pastangos ir pristatymas. Premijinė užduotis +2. Lygiosios? Abu laimi.</p></div>
-  <div class="box"><h3>4. Skanėstų ratas</h3><p>Dienos nugalėtojas paspaudžia „Sukti ratą“ ir gauna atsitiktinį skanėstą iš jūsų sąrašo. 20 diena (komandos) ir lygiosios - skanėstas abiem.</p></div>
+  <div class="box"><h3>4. Skanėstų ratas</h3><p>Dienos nugalėtojas paspaudžia „Sukti ratą“ ir gauna atsitiktinį skanėstą iš jūsų sąrašo. 20 diena (komandos) ir lygiosios - skanėstą gauna visi laimėtojai.</p></div>
  </div>
  <div class="cols" style="margin-top:18px">
-  <div class="box"><h3>Sąžiningumas su amžiaus skirtumu</h3><p>Kriterijus „Pastangos ir pristatymas“ vertinamas pagal amžių: 11-mečio pastangos lyginamos su tuo, ko galima tikėtis iš 11-mečio. Taip 3 metų skirtumas nenulemia viso sezono. Taip pat vertinamas <b>pristatymas</b>: kiekvienas per 1 minutę parodo savo darbą.</p></div>
+  <div class="box"><h3>Sąžiningumas su amžiaus skirtumu</h3><p>Kriterijus „Pastangos ir pristatymas“ vertinamas pagal amžių: 11-mečio pastangos lyginamos su tuo, ko galima tikėtis iš 11-mečio. Mamos darbai vertinami griežčiau, kaip suaugusiojo. Taip amžiaus skirtumas nenulemia viso sezono. Taip pat vertinamas <b>pristatymas</b>: kiekvienas per 1 minutę parodo savo darbą.</p></div>
   <div class="box" id="pbox"><h3>Tėvų režimas</h3><p id="pmsg">PIN apsaugo vertinimą nuo mažųjų rankų. Tai ne slaptažodis, nenaudokite tikro PIN kodo.</p>
    <div id="pform" style="display:flex;gap:8px;flex-wrap:wrap"><input type="password" id="pin" inputmode="numeric" placeholder="PIN" style="max-width:140px" aria-label="Tėvų PIN"><button class="btn fill" id="pgo">Įjungti</button></div>
    <div id="ptools" hidden style="display:grid;gap:10px">
-    <label class="f">Vaikų vardai<span style="display:flex;gap:8px"><input type="text" id="n0" aria-label="Jaunesniojo vardas"><input type="text" id="n1" aria-label="Vyresniosios vardas"></span></label>
+    <label class="f">Dalyvių vardai<span style="display:flex;gap:8px;flex-wrap:wrap"><input type="text" id="n0" aria-label="Jaunesniojo vardas" style="flex:1 1 120px"><input type="text" id="n1" aria-label="Vyresniosios vardas" style="flex:1 1 120px"><input type="text" id="n2" aria-label="Mamos vardas" style="flex:1 1 120px"></span></label>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="nsave">Išsaugoti vardus</button><button class="btn" id="unlock">Atrakinti visas dureles</button><button class="btn" id="pout">Išeiti</button></div>
    </div></div>
   <div class="box"><h3>Praleidote dieną?</h3><p>Pateikti galima ir vėliau, kol tėvai dar neįvertino. Kalendorius prasidėjo gruodžio 1, tad pirmas tris dienas patogu pasivyti savaitgalį.</p><p class="note" id="smode"></p></div>
@@ -150,21 +150,21 @@ label.f{display:grid;gap:4px;font-weight:700;font-size:15px}
 </div></section>
 
 <section class="band alt" id="irankis"><div class="wrap">
- <h2>Stipriausias nemokamas AI: Google AI Studio</h2>
- <p>Norime, kad vaikai pamatytų tikrąją AI galią, todėl naudojame ne paprastą pokalbių programėlę, o <b>Google AI Studio</b> (aistudio.google.com). Tai įrankis kūrėjams: jame nemokamai prieinami stipresni Gemini modeliai nei nemokamoje Gemini programėlėje, modelį galima pasirinkti tiksliai, o <b>Build</b> režimas iš aprašymo sukuria visą programėlę ar žaidimą su gyva peržiūra.</p>
+ <h2>Vienas galingas AI visiems: mamos ChatGPT Plus</h2>
+ <p>Norime, kad vaikai pamatytų tikrąją AI galią, todėl visi trys naudoja <b>mamos ChatGPT Plus paskyrą</b>. Ji turi stipriausius modelius iš visų mūsų turimų, Canvas su gyva kodo peržiūra, paveikslėlių kūrimą ir puikiai supranta lietuviškai. Kadangi paskyra viena, sąlygos visiems vienodos.</p>
  <div class="cols" style="margin:18px 0">
-  <div class="box pick"><span class="tag">Paskyra</span><h3 style="margin-top:8px">Tėvų Google paskyra</h3><p>AI Studio jungiamasi tėvų paskyra. Vaikai dirba šalia jūsų, kiekvienas savo projekte, pavadintame savo vardu ir dienos numeriu, pvz., „Ema 9“.</p></div>
-  <div class="box"><span class="tag">Modelis</span><h3 style="margin-top:8px">Vienas sezono modelis abiem</h3><p>Dešinėje esančiame modelių sąraše pasirinkite stipriausią nemokamai prieinamą Gemini Pro modelį (jei Pro reikalauja mokėjimo - naujausią Flash). Abu naudoja tą patį modelį visas 24 dienas.</p></div>
-  <div class="box"><span class="tag">Kur ką daryti</span><h3 style="margin-top:8px">Chat ir Build</h3><p><b>Chat</b> - pokalbiams, pasakoms, faktams, mokymuisi. <b>Build</b> - tinklalapiams, žaidimams ir programėlėms. Paveikslėliams naudokite Gemini programėlę (gemini.google.com) ta pačia paskyra.</p></div>
+  <div class="box pick"><span class="tag">Projektai</span><h3 style="margin-top:8px">Kiekvienam savas projektas</h3><p>Šoniniame meniu sukurkite 3 projektus su dalyvių vardais ir nustatykite „Project-only memory“. Kiekvienos dienos darbas - naujas pokalbis savo projekte, pavadintas dienos numeriu.</p></div>
+  <div class="box pick"><span class="tag">Būtina</span><h3 style="margin-top:8px">Išjunkite atmintį</h3><p>Nustatymuose, skiltyje „Personalization“, išjunkite „Memory“ ir „Reference chat history“. Kitaip ChatGPT gali „prisiminti“ brolio ar sesės idėjas ir pasiūlyti jas kitam - tai būtų nesąžininga.</p></div>
+  <div class="box"><span class="tag">Modelis</span><h3 style="margin-top:8px">Tas pats modelis visiems</h3><p>Modelių sąraše pasirinkite vieną modelį visam sezonui ir kiekvieną pokalbį pradėkite su juo. Kodo dienomis rašykite „Naudok canvas“ - pamatysite veikiantį rezultatą.</p></div>
  </div>
  <div class="scroll"><table class="stack">
   <thead><tr><th>Įrankis</th><th>Kada naudoti</th><th>Pastaba</th></tr></thead>
   <tbody>
-   <tr><td><b>AI Studio: Build</b></td><td>Visos kodo dienos: 5-7, 9-12, 16-23</td><td>Peržiūra rodoma iškart, kodą galima atidaryti ir keisti ranka</td></tr>
-   <tr><td><b>AI Studio: Chat</b></td><td>1-4, 13, 14, 20 dienų pokalbiai</td><td>Modelio nustatymuose galima sumažinti „temperatūrą“, kad atsakymai būtų tikslesni - gera pamoka 4 dienai</td></tr>
-   <tr><td><b>Gemini programėlė</b></td><td>8 ir 15 dienos (paveikslėliai)</td><td>Ta pati tėvų paskyra, tas pats režimas abiem</td></tr>
+   <tr><td><b>ChatGPT Plus</b> (mamos paskyra)</td><td>Visos dienos</td><td>Pokalbiai, paveikslėliai, o kodui - Canvas su peržiūra ir mygtuku kodui pamatyti</td></tr>
+   <tr><td><b>Kimi</b> (kimi.com)</td><td>21 diena: AI mūšis</td><td>Nemokamas antras AI palyginimui, prisijungiama tėvų paskyra</td></tr>
+   <tr><td><b>Google AI Studio</b></td><td>Atsarginis variantas</td><td>Nemokamas, jei ChatGPT limitas baigiasi. Tą dieną visi dirba su tuo pačiu įrankiu</td></tr>
   </tbody></table></div>
- <p class="note" style="margin-top:12px">Nemokamo plano limitai atsinaujina kas kelias valandas. Ką vaikai rašo nemokamame AI Studio, Google gali naudoti savo modeliams tobulinti, todėl 1 taisyklė (jokios asmeninės informacijos) čia ypač svarbi.</p>
+ <p class="note" style="margin-top:12px">Dirbant trims vienu metu, Plus limitai bendri. Jei pasiekiate limitą, laikas sustabdomas visiems vienodai.</p>
 </div></section>
 
 <section class="band" id="taisykles"><div class="wrap">
@@ -173,7 +173,7 @@ label.f{display:grid;gap:4px;font-weight:700;font-size:15px}
   <li><b>Asmeninė info lieka namie.</b> AI nesakau savo pavardės, adreso, mokyklos, telefono ar slaptažodžių.</li>
   <li><b>AI gali klysti.</b> Svarbius faktus visada patikrinu kitur arba paklausiu suaugusiųjų.</li>
   <li><b>Keista? Rodau tėvams.</b> Jei AI pasako ką nors nemalonaus ar keisto, sustoju ir parodau.</li>
-  <li><b>Idėjos mano.</b> Nekopijuoju brolio ar sesės idėjos. Kas nusirašo, tą dieną negauna balų.</li>
+  <li><b>Idėjos mano.</b> Nekopijuoju kitų dalyvių idėjų. Kas nusirašo, tą dieną negauna balų.</li>
   <li><b>Sportiškai.</b> Pralaimėjus pasveikinu laimėtoją. Rytoj nauja diena ir naujas ratas.</li>
   <li><b>Dalinuosi protingai.</b> Savo kūrinių nuorodas siunčiu tik šeimai ir draugams, kuriuos pažįstu.</li>
  </ol>
@@ -181,7 +181,7 @@ label.f{display:grid;gap:4px;font-weight:700;font-size:15px}
 
 <section class="band alt" id="skanestai"><div class="wrap">
  <h2>Skanėstai ir prizai</h2>
- <p>Ratas parenka atsitiktinį skanėstą iš sąrašo, kuriame dar liko vienetų. Sąrašą galite keisti tėvų režime. Kiekiai suskaičiuoti apie 30 sukimų: 24 dienos, komandos diena ir lygiosios.</p>
+ <p>Ratas parenka atsitiktinį skanėstą iš sąrašo, kuriame dar liko vienetų. Sąrašą galite keisti tėvų režime. Kiekiai suskaičiuoti apie 40 sukimų: 24 dienos, komandos diena ir lygiosios tarp trijų dalyvių.</p>
  <div class="cols" style="align-items:start">
   <div><h3 style="margin-bottom:10px">Pirkinių sąrašas</h3><div class="scroll"><table id="ttab"><thead><tr><th>Skanėstas</th><th class="r">Nupirkti</th><th class="r">Liko</th></tr></thead><tbody></tbody></table></div>
    <div id="tedit" hidden style="margin-top:14px"><h3 style="margin-bottom:10px">Keisti sąrašą</h3><div id="trows"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="tadd">Pridėti eilutę</button><button class="btn fill" id="tsave">Išsaugoti sąrašą</button></div></div></div>
@@ -189,7 +189,8 @@ label.f{display:grid;gap:4px;font-weight:700;font-size:15px}
    <h3>Sezono prizai per Kūčias</h3>
    <div class="box"><span class="tag">1 vieta</span><h3 style="margin-top:8px">Sezono čempionas</h3><p>Daugiausia taškų per 24 dienas. Renkasi Kalėdų dienos šeimos veiklą ir gauna didesnę kūrybinę dovaną (pvz., micro:bit rinkinį, knygą apie programavimą ar piešimo planšetę).</p></div>
    <div class="box"><span class="tag">2 vieta</span><h3 style="margin-top:8px">Drąsiausias kūrėjas</h3><p>Taip pat gauna dovaną, tik mažesnę, ir diplomą. Varžybos turi būti smagios abiem.</p></div>
-   <div class="box"><span class="tag">Kartu</span><h3 style="margin-top:8px">Komandos vakaras</h3><p>Jei abu pateikė bent 20 darbų, visa šeima turi picų ir žaidimų vakarą, kuriame žaidžiami tik vaikų sukurti žaidimai.</p></div>
+   <div class="box"><span class="tag">Mama</span><h3 style="margin-top:8px">Dėl garbės</h3><p>Mama varžosi dėl dienos skanėstų ir garbės. Sezono prizus gauna du geriausi vaikai, bet jei mama surinks daugiausia taškų, ji renkasi Kalėdų dienos šeimos veiklą.</p></div>
+   <div class="box"><span class="tag">Kartu</span><h3 style="margin-top:8px">Komandos vakaras</h3><p>Jei abu vaikai pateikė bent 20 darbų, visa šeima turi picų ir žaidimų vakarą, kuriame žaidžiami tik vaikų sukurti žaidimai.</p></div>
   </div>
  </div>
 </div></section>
@@ -204,12 +205,12 @@ const D=[
 {t:'Burtažodžių mokykla',c:'pok',m:25,s:'Užklausa AI (promptas) yra kaip burtažodis: kuo tikslesnis, tuo geresnis stebuklas.',k:'Pradėk nuo „Parašyk eilėraštį apie sniegą“. Tada naudok formulę vaidmuo + užduotis + kontekstas + formatas ir sukurk 3 geresnius promptus. Pateik geriausią eilėraštį ir promptą, kuris jį sukūrė.',p:'Tu esi vaikų poetas. Parašyk 8 eilučių eilėraštį apie snaigę, kuri svajoja tapti sniego seniu. Eilėraštis turi rimuotis ir baigtis juokingai.',l:'Kaip parašyti gerą užklausą',b:'Eilėraštyje turi būti tavo paties sugalvotas naujas žodis.'},
 {t:'Pasirink savo nuotykį',c:'kur',m:30,s:'Pasaka, kurioje pagrindinis veikėjas esi tu. AI pasakoja, bet tu sprendi.',k:'Paprašyk AI interaktyvios pasakos apie pamestą Kalėdų Senelio maišą, kur kiekvienos dalies gale yra 3 pasirinkimai. Pasirink bent 5 kartus ir bent kartą pasuk siužetą savo idėja, kurios nebuvo tarp pasirinkimų. Pateik pasakos santrauką iki 10 sakinių.',p:'Sek man interaktyvią kalėdinę pasaką apie mane ir pamestą Kalėdų Senelio maišą. Kiekvieną dalį baik trimis pasirinkimais A, B ir C ir lauk mano atsakymo.',l:'AI kaip kūrybos partneris, ne autorius',b:'Popieriuje nupiešk mėgstamiausią pasakos sceną.'},
 {t:'Faktų detektyvas',c:'sau',m:25,s:'AI kartais labai užtikrintai sako netiesą. Tai vadinama haliucinacija. Šiandien tu jų medžiotojas.',k:'Užduok AI 10 klausimų apie Lietuvą ir patikrink kiekvieną atsakymą enciklopedijoje ar su tėvais. Pateik, kiek atsakymų buvo teisingi, ir aprašyk AI klaidą, jei radai. Tikra rasta klaida verta daugiausia.',p:'Kokia yra aukščiausia Lietuvos kalva ir koks jos aukštis? Kiek tu esi tikras dėl atsakymo nuo 1 iki 10?',l:'Netikėk aklai: visada patikrink',b:'Rask klausimą, kuriame AI buvo labai tikras, bet suklydo.'},
-{t:'Mano pirmas tinklalapis',c:'kod',m:45,s:'Šiandien AI rašo tikrą kodą, o tu esi vyriausias dizaineris. AI Studio pasirink „Build“.',k:'Sukurk tinklalapį apie savo mėgstamiausią dalyką. Jame turi būti mygtukas, kurį paspaudus pasirodo atsitiktinis faktas. Paprašyk bent 3 pakeitimų (spalvos, šriftas, judantis elementas). Pateik nuorodą arba parodyk tėvams. Jokių pavardžių ir adresų!',p:'Sukurk vieno puslapio tinklalapį apie dinozaurus vaikams. Tamsiai žalias fonas, dideli pavadinimai ir mygtukas, kurį paspaudus pasirodo atsitiktinis faktas apie dinozaurą.',l:'Kaip AI kuria kodą ir kaip prašyti pakeitimų',b:'Pridėk mygtuką, kuris perjungia šviesų ir tamsų režimą.'},
+{t:'Mano pirmas tinklalapis',c:'kod',m:45,s:'Šiandien AI rašo tikrą kodą, o tu esi vyriausias dizaineris. ChatGPT parašyk „Naudok canvas“.',k:'Sukurk tinklalapį apie savo mėgstamiausią dalyką. Jame turi būti mygtukas, kurį paspaudus pasirodo atsitiktinis faktas. Paprašyk bent 3 pakeitimų (spalvos, šriftas, judantis elementas). Pateik nuorodą arba parodyk tėvams. Jokių pavardžių ir adresų!',p:'Sukurk vieno puslapio tinklalapį apie dinozaurus vaikams. Tamsiai žalias fonas, dideli pavadinimai ir mygtukas, kurį paspaudus pasirodo atsitiktinis faktas apie dinozaurą.',l:'Kaip AI kuria kodą ir kaip prašyti pakeitimų',b:'Pridėk mygtuką, kuris perjungia šviesų ir tamsų režimą.'},
 {t:'Gyvas atvirukas',c:'kod',m:40,s:'Popierinis atvirukas guli stalčiuje, o gyvas atvirukas sninga, šviečia ir groja.',k:'Sukurk interaktyvų kalėdinį atviruką seneliams: krenta snaigės, paspaudus eglutę užsidega lemputės ir pasirodo tavo palinkėjimas. Pateik nuorodą ir nusiųsk ją seneliams.',p:'Sukurk interaktyvų kalėdinį atviruką: tamsiai mėlynas dangus, krentančios snaigės, žalia eglutė. Paspaudus eglutę, užsidega spalvotos lemputės ir pasirodo užrašas „Linksmų Kalėdų, seneliai!“',l:'Paspaudimai ir animacija',b:'Atvirukas rodo, kiek dienų liko iki Kūčių.'},
 {t:'Šeimos viktorina',c:'kod',m:40,s:'Viktorina yra paprasčiausias žaidimas, kurį galima suprogramuoti: klausimai, atsakymai ir taškai.',k:'Sukurk viktoriną su 10 klausimų apie Kalėdas ar savo mėgstamą temą. Bent 5 klausimus parašyk pats. Gale rodomas rezultatas ir juokingas įvertinimas. Vakare tėvai sužais abi viktorinas.',p:'Sukurk viktorinos žaidimą lietuvių kalba su 10 klausimų apie Kalėdas. Po kiekvieno atsakymo parodyk, ar teisinga, o gale - rezultatą ir juokingą įvertinimą.',l:'Duomenys + taisyklės = programa',b:'Kiekvienam klausimui skiriamas laikmatis.'},
 {t:'Neegzistuojantis žvėris',c:'kur',m:30,s:'Šiandien piešia AI, bet idėja tavo. Kuo tiksliau aprašysi, tuo labiau paveikslėlis panašės į tavo vaizduotę.',k:'Sugalvok naują Kalėdų žvėrį, pavyzdžiui, pusiau pingviną, pusiau drakoną. Sugeneruok jo paveikslėlį. Pateik jo vardą, supergalią, silpnybę ir nuorodą į pokalbį.',p:'Nupiešk mielą žvėrelį, kuris yra pusiau pingvinas, pusiau drakonas, su raudonu šaliku, stovintį snieguotame miške. Animacinio filmo stilius.',l:'Vaizdo aprašymas: kas, ką daro, kur, kokiu stiliumi',b:'Tas pats žvėris dviem skirtingais meno stiliais.'},
 {t:'Pagauk snaigę',c:'zai',m:40,s:'Tavo pirmas tikras žaidimas! Krentantys daiktai ir krepšelis yra klasika, nuo kurios pradeda daugelis programuotojų.',k:'Sukurk žaidimą: iš dangaus krenta snaigės, o tu rodyklėmis valdai krepšelį. Pagavai - taškas. Žaidimas turi pasibaigti ir rodyti rezultatą. Vakare visa šeima išbando abu žaidimus.',p:'Sukurk paprastą naršyklės žaidimą: iš viršaus krenta snaigės, apačioje krepšelis, valdomas rodyklėmis kairėn ir dešinėn. Už kiekvieną pagautą snaigę +1 taškas. Taškus rodyk ekrano viršuje.',l:'Žaidimo ciklas: judėjimas, susidūrimas, taškai',b:'3 gyvybės ir anglies gabaliukai, kurių negalima gaudyti.'},
-{t:'Kodo detektyvas',c:'kod',m:30,s:'Šiandien žvilgtelėsi po variklio dangčiu. Kodas nėra magija: jį galima skaityti ir keisti.',k:'Atsidaryk vakarykščio žaidimo kodą (Build režime skirtukas „Code“). Paprašyk AI parodyti, kur keičiasi spalvos ir greitis. Tada pakeisk 3 dalykus pats, ranka, be AI. Pateik, ką pakeitei ir kas nutiko.',p:'Paaiškink šį kodą 11 metų vaikui. Parodyk 3 vietas, kur galiu pakeisti skaičius, kad žaidimas pasikeistų.',l:'Kodo skaitymas ir rankiniai pakeitimai',b:'Paaiškink tėvams, ką daro viena kodo funkcija.'},
+{t:'Kodo detektyvas',c:'kod',m:30,s:'Šiandien žvilgtelėsi po variklio dangčiu. Kodas nėra magija: jį galima skaityti ir keisti.',k:'Atsidaryk vakarykščio žaidimo kodą (Canvas mygtukas kodui parodyti). Paprašyk AI parodyti, kur keičiasi spalvos ir greitis. Tada pakeisk 3 dalykus pats, ranka, be AI. Pateik, ką pakeitei ir kas nutiko.',p:'Paaiškink šį kodą 11 metų vaikui. Parodyk 3 vietas, kur galiu pakeisti skaičius, kad žaidimas pasikeistų.',l:'Kodo skaitymas ir rankiniai pakeitimai',b:'Paaiškink tėvams, ką daro viena kodo funkcija.'},
 {t:'Dovanų ruletė',c:'kod',m:35,s:'Programos geriausios tada, kai išsprendžia tikrą problemą. Pavyzdžiui: ką padovanoti?',k:'Sukurk spalvingą ruletę, į kurią įrašai dovanų idėjas, kurias gali pagaminti pats. Paspaudi „Suk!“ ir ratas išrenka vieną. Pateik nuorodą ir pasakyk, kokia dovana iškrito.',p:'Sukurk spalvingą ruletę, kurioje galiu įrašyti savo dovanų idėjas. Paspaudus mygtuką „Suk!“, ratas sukasi ir sustoja ties viena idėja.',l:'Programėlė, kuri padeda gyvenime',b:'Iki Kūčių tikrai pagamink išrinktą dovaną.'},
 {t:'Kalėdinis sintezatorius',c:'kod',m:45,s:'Kodas moka ne tik piešti, bet ir groti. Šiandien kuriate muzikos instrumentą.',k:'Sukurk pianiną, kurį galima groti kompiuterio klavišais, ir išmok juo sugroti „Jingle Bells“ arba „Eglutę“. Vertinimo metu sugrok melodiją tėvams.',p:'Sukurk pianino klaviatūrą naršyklėje, kurią galima groti pele ir klavišais A, S, D, F, G, H, J. Kiekvienas klavišas skamba kita nata ir paspaudus užsidega.',l:'Garsas ir klaviatūros valdymas kode',b:'Pridėk ritmo mašiną arba kito instrumento garsą.'},
 {t:'Stalo žaidimas',c:'kur',m:60,s:'Sekmadienis beveik be ekrano: AI padeda sugalvoti, bet žaidžia žmonės.',k:'Su AI sugalvok kalėdinį stalo žaidimą su kauliuku. Nupiešk lentą ant popieriaus, pasidaryk figūrėles ir taisykles. Pateik taisyklių santrauką. Vakare šeima sužais abu žaidimus.',p:'Padėk sugalvoti kalėdinį stalo žaidimą 2-4 žaidėjams su kauliuku. Tema: elfai skuba pristatyti dovanas. Pasiūlyk 3 skirtingas idėjas, aš išsirinksiu vieną.',l:'Idėjų generavimas ir taisyklių testavimas',b:'Paprašyk AI rasti spragų taisyklėse ir jas pataisyk.'},
@@ -219,34 +220,37 @@ const D=[
 {t:'Klaidų medžioklė',c:'kod',m:35,s:'Programuotojai daugiau laiko taiso klaidas nei rašo naują kodą. Gerai aprašyta klaida yra pusiau išspręsta.',k:'Tėvai slapta „sugadina“ po vieną kiekvieno žaidimą (vienodai sunkiai). Aprašyk AI klaidą pagal formulę: ką dariau, ko tikėjausi, kas nutiko. Suraskite ir pataisykite. Pateik savo klaidos aprašymą.',p:'Mano žaidime snaigės nebekrenta. Ką dariau: pakeičiau greitį. Ko tikėjausi: kad kristų greičiau. Kas nutiko: jos stovi vietoje. Padėk surasti klaidą ir paaiškink, kodėl taip nutiko.',l:'Klaidų paieška ir taisymas',b:'Atidaryk naršyklės konsolę (F12) ir perskaityk klaidos pranešimą.'},
 {t:'Kūčių burtai',c:'kod',m:35,s:'Kūčių naktį lietuviai burdavo: traukdavo šiaudą iš po staltiesės, skaičiuodavo tvoros statinius. Šiandien burtai skaitmeniniai.',k:'Sukurk šiaudo traukimo programėlę: paspaudi staltiesę, ištrauki atsitiktinį šiaudą, ir jis išpranašauja ką nors juokingo. Bent 10 spėjimų parašyk pats.',p:'Sukurk programėlę su balta staltiese ir šiaudais. Paspaudus vienas šiaudas ištraukiamas su animacija. Jei jis ilgas, parodyk „Ilgas ir laimingas gyvenimas!“, jei trumpas - juokingą spėjimą.',l:'Atsitiktinumas programose',b:'20 spėjimų ir dar vienas burtas programėlėje.'},
 {t:'Didysis žaidimas',c:'zai',m:60,s:'Savaitgalis - laikas didesniam projektui. Šiandien žaidimas su lygiais, kaip tikras.',k:'Prieš pradėdamas parašyk planą: veikėjai, taisyklės, kaip laimėti. Tada sukurk platformų žaidimą su 3 lygiais: elfas renka dovanas ir vengia sniego senių. Pateik nuorodą ir planą.',p:'Sukurk platformų žaidimą: elfas šokinėja per platformas ir renka dovanas. Rodyklės judėti, tarpas šokti. 3 lygiai, kiekvienas sunkesnis. Pradžios ekranas su mygtuku „Pradėti“.',l:'Didesnis projektas mažais žingsniais',b:'Pradžios ekranas ir rekordų lentelė.'},
-{t:'Komandos diena',c:'kom',m:60,team:1,s:'Šiandien jokios konkurencijos: brolis ir sesė yra viena žaidimų studija. Jei abu pateikia, skanėstą gauna abu.',k:'Sukurkite vieną žaidimą kartu: du elfai varžosi, kuris per 60 sekundžių surinks daugiau dovanų. Vienas būna dizaineris ir testuotojas, kitas rašo promptus, po pusės laiko pasikeiskite. Kiekvienas pateikia, ką padarė jis.',p:'Mes - brolis ir sesė, kuriame žaidimą kartu. Idėja: du elfai varžosi, kuris per 60 sekundžių surinks daugiau dovanų. Vienas valdomas klavišais W, A, S, D, kitas rodyklėmis.',l:'Bendradarbiavimas ir atsiliepimai',b:'Sugalvokite savo studijos pavadinimą ir logotipą.'},
-{t:'Išradėjų diena',c:'kur',m:40,s:'Kiekvienas produktas prasideda nuo problemos. Kokia problema yra jūsų namuose?',k:'Sugalvok išradimą, kuris padėtų namuose. Su AI sukurk jo pavadinimą, šūkį, paveikslėlį ir 30 sekundžių reklamą. Vertinimo metu reklamą suvaidink.',p:'Padėk man sugalvoti reklamą mano išradimui: robotui, kuris suranda dingusias kojines. Pasiūlyk 5 pavadinimus, 3 šūkius ir 30 sekundžių reklamos tekstą vaikams.',l:'Nuo idėjos iki produkto',b:'Build tinklalapis tavo produktui su mygtuku „Užsisakyk“.'},
+{t:'Komandos diena',c:'kom',m:60,team:1,s:'Šiandien jokios konkurencijos: visa šeima yra viena žaidimų studija. Skanėstą gauna visi, kas pateikia.',k:'Sukurkite vieną žaidimą kartu: du elfai varžosi, kuris per 60 sekundžių surinks daugiau dovanų. Vienas būna dizaineris ir testuotojas, kitas rašo promptus, po pusės laiko pasikeiskite. Kiekvienas pateikia, ką padarė jis.',p:'Mes - brolis ir sesė, kuriame žaidimą kartu. Idėja: du elfai varžosi, kuris per 60 sekundžių surinks daugiau dovanų. Vienas valdomas klavišais W, A, S, D, kitas rodyklėmis.',l:'Bendradarbiavimas ir atsiliepimai',b:'Sugalvokite savo studijos pavadinimą ir logotipą.'},
+{t:'AI mūšis',c:'kod',m:50,s:'Kuris AI stipresnis: ChatGPT ar Kimi? Šiandien tu esi teisėjas, o du AI varžosi tarpusavyje.',k:'Sugalvok tinklalapio temą. Tą patį promptą duok dviem AI: ChatGPT (su canvas) ir Kimi (kimi.com). Iš kiekvieno gauk 5 skirtingus dizaino variantus. Jei Kimi neparodo peržiūros, išsaugok kodą kaip failą su galūne .html ir atidaryk naršyklėje. Palygink visus 10 ir išrink geriausią. Pateik geriausio dizaino nuorodą ir verdiktą: kuris AI laimėjo ir kodėl.',p:'Sukurk tinklalapį apie šiaurės elnius vaikams. Padaryk 5 visiškai skirtingus dizaino variantus: 1) minimalistinis, 2) retro kompiuterinių žaidimų, 3) pasakų knygos, 4) kosmoso ateities, 5) lietuviškų tautinių raštų. Viršuje - mygtukai, kuriais galima perjungti variantus.',l:'Skirtingi AI modeliai ir kaip juos palyginti',b:'Palyginimo lentelė: grožis, ar viskas veikia, ar suprato lietuviškai, kiek pataisymų prireikė.'},
 {t:'Didžiojo projekto planas',c:'kom',m:40,s:'Paskutinės trys dienos skirtos didžiausiam tavo kūriniui. Šiandien planuoji ir pradedi.',k:'Išsirink, ką kursi: žaidimą, programėlę ar interaktyvią pasaką. Popieriuje nupiešk, kaip tai atrodys. Su AI sudaryk 5 žingsnių planą ir padaryk pirmus du. Pateik planą ir nuorodą.',p:'Noriu sukurti žaidimą, kuriame katinas gaudo pelę sniege. Padėk man suskaidyti darbą į 5 mažus žingsnius nuo paprasčiausio iki sunkiausio.',l:'Planavimas',b:'Paprašyk AI įvertinti tavo planą ir pataisyk jį.'},
 {t:'Gamyba ir šlifavimas',c:'kod',m:60,s:'Rytoj premjera! Šiandien baigiate ir tobulinate.',k:'Užbaik projektą. Duok jį išbandyti 2 žmonėms ir paklausk, kas buvo neaišku. Pataisyk bent 2 dalykus. Pateik nuorodą ir ką pataisei.',p:'Štai mano žaidimas. Būk griežtas, bet draugiškas testuotojas: kas gali būti neaišku naujam žaidėjui? Pasiūlyk 3 patobulinimus.',l:'Atsiliepimai ir tobulinimas',b:'Skiltis „Apie“, kur sąžiningai parašyta, kur padėjo AI.'},
 {t:'Kūčių premjera',c:'kom',m:30,dbl:1,s:'Šiandien Kūčios. Prieš vakarienę - jūsų studijų premjera. Šios dienos taškai dvigubi!',k:'Per 3 minutes pristatyk savo projektą šeimai: ką sukūrei, kas buvo sunkiausia, ko išmokai per 24 dienas. Leisk visiems išbandyti.',p:'Padėk man pasiruošti 3 minučių pristatymą apie mano projektą. Užduok man 5 klausimus, kuriuos gali užduoti šeima, kad galėčiau pasiruošti.',l:'Pristatymas ir pasididžiavimas savo darbu',b:'Atsakyk į 3 šeimos klausimus apie projektą.'}
 ];
 const CR=['Idėja ir kūrybiškumas','Veikia, užbaigta','Darbas su AI (promptai)','Pastangos ir pristatymas'];
 const TREATS0=[
-{n:'Varškės sūrelis „Magija“',q:3},{n:'Kinder Surprise kiaušinis',q:3},{n:'Šokoladinis Kalėdų Senelis',q:2},{n:'Ledinukų lazdelė',q:3},
-{n:'Guminukų pakelis',q:2},{n:'Rūtos saldainių saujelė',q:2},{n:'Karšto šokolado puodelis su zefyrais',q:2},{n:'Lipdukų lapas',q:2},
+{n:'Varškės sūrelis „Magija“',q:3},{n:'Kinder Surprise kiaušinis',q:3},{n:'Šokoladinis Kalėdų Senelis',q:2},{n:'Ledinukų lazdelė',q:4},
+{n:'Guminukų pakelis',q:3},{n:'Rūtos saldainių saujelė',q:2},{n:'Karšto šokolado puodelis su zefyrais',q:2},{n:'Lipdukų lapas',q:2},
 {n:'Linksmos kalėdinės kojinės',q:2},{n:'LEGO minifigūrėlė',q:2},{n:'Kolekcinių kortelių pakelis',q:1},{n:'Spalvotų žymeklių rinkinys',q:1},
 {n:'Antistresinis žaisliukas',q:1},{n:'Kuponas: 30 min. vėliau miegoti',q:2},{n:'Kuponas: tu renkiesi vakarienę',q:1},{n:'Kuponas: diena be buities darbų',q:2},
-{n:'Kuponas: 30 min. papildomų žaidimų',q:2},{n:'Kuponas: pusryčiai į lovą',q:1},{n:'Kuponas: tu renkiesi muziką automobilyje savaitę',q:1}];
+{n:'Kuponas: 30 min. papildomų žaidimų',q:2},{n:'Kuponas: pusryčiai į lovą',q:2},{n:'Kuponas: 10 min. pečių masažas',q:2},{n:'Kuponas: kitas išplauna tavo indus',q:2},{n:'Kuponas: tu renkiesi muziką automobilyje savaitę',q:1}];
 const LK='aiadv26c';
-let S={names:['Jaunesnysis','Vyresnioji'],treats:TREATS0,pin:'',all:false},SUB={},EV={};
+const KS=[0,1,2];
+let S={names:['Jaunesnysis','Vyresnioji','Mama'],treats:TREATS0,pin:'',all:false},SUB={},EV={};
 let db=null,parent=false,cur=0,editing={};
 try{const x=JSON.parse(localStorage.getItem(LK));if(x){Object.assign(S,x.S||{});SUB=x.SUB||{};EV=x.EV||{}}}catch(e){}
+while(S.names.length<3)S.names.push(['Jaunesnysis','Vyresnioji','Mama'][S.names.length]);
 const saveLocal=()=>{try{localStorage.setItem(LK,JSON.stringify({S,SUB,EV}))}catch(e){}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hash=s=>{let h=5381;for(const ch of 'adv'+s)h=((h*33)^ch.charCodeAt(0))>>>0;return h.toString(36)};
 const now=new Date(),mo=now.getMonth(),dt=now.getDate();
 const open=d=>S.all||(mo===11&&dt>=d)||mo===0;
 const wk=['Sk','Pr','An','Tr','Kt','Pn','Št'],wd=d=>new Date(2026,11,d).getDay();
-const nm=k=>S.names[k]||(k?'Vyresnioji':'Jaunesnysis');
+const DEFN=['Jaunesnysis','Vyresnioji','Mama'],nm=k=>S.names[k]||DEFN[k];
 /* scoring: 4 criteria 1-5, bonus +2, day 24 doubled; a missing submission scores 0 */
 const score=(d,k)=>{const e=EV[d];if(!e||!SUB[d+'_'+k])return 0;const s=(e.sc?.[k]||[]).reduce((a,b)=>a+(+b||0),0)+(e.bon?.[k]?2:0);return D[d-1].dbl?s*2:s};
-const winners=d=>{const e=EV[d];if(!e)return[];const has=[0,1].filter(k=>SUB[d+'_'+k]);if(!has.length)return[];
- if(D[d-1].team)return has;const a=score(d,0),b=score(d,1);if(!has.includes(1))return[0];if(!has.includes(0))return[1];return a===b?[0,1]:[a>b?0:1]};
+/* everyone with the top score wins (ties share); on the team day every submitter wins */
+const winners=d=>{const e=EV[d];if(!e)return[];const has=KS.filter(k=>SUB[d+'_'+k]);if(!has.length||D[d-1].team)return has;
+ const top=Math.max(...has.map(k=>score(d,k)));return has.filter(k=>score(d,k)===top)};
 const used=()=>{const u={};for(const d in EV)(EV[d].tr||[]).forEach(t=>{if(t)u[t]=(u[t]||0)+1});return u};
 const left=()=>{const u=used();return S.treats.map(t=>({n:t.n,q:+t.q||0,l:Math.max(0,(+t.q||0)-(u[t.n]||0))}))};
 /* persistence: db when available, localStorage always as mirror */
@@ -259,12 +263,12 @@ const putS=()=>put('family/settings',S);
 const setSync=t=>{document.getElementById('sync').textContent=t};
 const g=document.getElementById('grid'),ov=document.getElementById('ov'),card=document.getElementById('card');
 function stats(k){let w=0,p=0,n=0,t=0;for(let d=1;d<=24;d++){if(SUB[d+'_'+k])n++;if(EV[d]){p+=score(d,k);if(winners(d).includes(k))w++;if(EV[d].tr?.[k])t++}}return{w,p,n,t}}
-function renderKids(){const s=[stats(0),stats(1)],lead=s[0].p===s[1].p?-1:s[0].p>s[1].p?0:1;
- document.getElementById('kids').innerHTML=[0,1].map(k=>`<div class="kid${lead===k?' lead':''}"><div class="nm">${esc(nm(k))}${lead===k?'<span class="lb">Pirmauja</span>':''}</div>
+function renderKids(){const s=KS.map(stats),top=Math.max(...s.map(x=>x.p)),ld=KS.filter(k=>s[k].p===top),lead=top>0&&ld.length===1?ld[0]:-1;
+ document.getElementById('kids').innerHTML=KS.map(k=>`<div class="kid${lead===k?' lead':''}"><div class="nm">${esc(nm(k))}${lead===k?'<span class="lb">Pirmauja</span>':''}</div>
  <div class="nums"><div><b>${s[k].p}</b>taškai</div><div><b>${s[k].w}</b>pergalės</div><div><b>${s[k].t}</b>skanėstai</div></div></div>`).join('')}
 function renderGrid(){
  g.innerHTML=D.map((x,i)=>{const d=i+1,o=open(d),w=wd(d),we=w===0||w===6,win=winners(d);
-  const st=[0,1].map(k=>`<span class="pip${win.includes(k)?' w':SUB[d+'_'+k]?' s':''}" title="${esc(nm(k))}">${esc(nm(k).charAt(0).toUpperCase())}</span>`).join('');
+  const st=KS.map(k=>`<span class="pip${win.includes(k)?' w':SUB[d+'_'+k]?' s':''}" title="${esc(nm(k))}">${esc(nm(k).charAt(0).toUpperCase())}</span>`).join('');
   return o?`<button class="door${mo===11&&dt===d?' today':''}${we?' we':''}" data-d="${d}" aria-label="${d} diena: ${esc(x.t)}">
    <span class="st">${st}</span><span class="n">${d}</span><span><span class="t">${esc(x.t)}</span>
    <span class="c"><i style="background:${CATS[x.c][1]}"></i>${CATS[x.c][0]} · ${x.m} min</span></span></button>`
@@ -277,7 +281,7 @@ function renderTreats(){const L=left();
 function renderParent(){document.getElementById('pform').style.display=parent?'none':'flex';const pt=document.getElementById('ptools');pt.hidden=!parent;pt.style.display=parent?'grid':'none';
  document.getElementById('pmsg').textContent=parent?'Tėvų režimas įjungtas: galite vertinti darbus ir keisti skanėstų sąrašą.':S.pin?'Įveskite PIN, kad galėtumėte vertinti.':'Sukurkite PIN (bent 4 skaitmenys). Tai ne slaptažodis, nenaudokite tikro PIN kodo.';
  document.getElementById('pgo').textContent=S.pin?'Įjungti':'Sukurti PIN';
- document.getElementById('n0').value=S.names[0];document.getElementById('n1').value=S.names[1];
+ KS.forEach(k=>{document.getElementById('n'+k).value=nm(k)});
  document.getElementById('unlock').textContent=S.all?'Rakinti pagal datą':'Atrakinti visas dureles'}
 function renderAll(){renderKids();renderGrid();renderTreats();renderParent();if(ov.classList.contains('on'))show(cur,true)}
 function subBox(d,k){const s=SUB[d+'_'+k],e=EV[d],ed=editing[d+'_'+k];
@@ -292,27 +296,27 @@ function subBox(d,k){const s=SUB[d+'_'+k],e=EV[d],ed=editing[d+'_'+k];
  return `<div class="box"><h3>${esc(nm(k))}</h3><p class="ok" style="margin:0">Pateikta ${t.toLocaleDateString('lt-LT',{month:'short',day:'numeric'})} ${t.toLocaleTimeString('lt-LT',{hour:'2-digit',minute:'2-digit'})}${s.bonus?' · su premija':''}</p>
   ${reveal?`${link}<p style="margin:0">${esc(s.what)}</p>${s.prompt?`<p class="note" style="margin:0">Promptas: ${esc(s.prompt)}</p>`:''}`:'<p class="note" style="margin:0">Darbas paslėptas iki vertinimo.</p>'}
   ${e?'':`<button class="btn" data-edit="${k}">Taisyti</button>`}</div>`}
-function evalBox(d){const e=EV[d],has=[0,1].filter(k=>SUB[d+'_'+k]);
+function evalBox(d){const e=EV[d],has=KS.filter(k=>SUB[d+'_'+k]);
  if(e){const w=winners(d),L=left().filter(t=>t.l>0);
-  return `<div class="win"><div class="big">${w.length?(w.length===2?(D[d-1].team?'Komanda laimėjo!':'Lygiosios! Laimi abu'):'Dienos nugalėtojas: '+esc(nm(w[0]))):'Šiandien nugalėtojo nėra'}</div>
-   <div>${[0,1].map(k=>`${esc(nm(k))}: <b>${score(d,k)}</b> tšk.`).join(' · ')}${D[d-1].dbl?' (dvigubi)':''}</div>
+  return `<div class="win"><div class="big">${w.length?(w.length>1?(D[d-1].team?'Komanda laimėjo!':'Lygiosios! Laimi '+w.map(nm).map(esc).join(' ir ')):'Dienos nugalėtojas: '+esc(nm(w[0]))):'Šiandien nugalėtojo nėra'}</div>
+   <div>${KS.map(k=>`${esc(nm(k))}: <b>${score(d,k)}</b> tšk.`).join(' · ')}${D[d-1].dbl?' (dvigubi)':''}</div>
    ${w.map(k=>e.tr?.[k]?`<div>${esc(nm(k))} laimėjo: <b>${esc(e.tr[k])}</b></div>`:`<div style="display:grid;gap:6px;justify-items:center"><div class="wheel" id="wh${k}" aria-live="polite"></div><button class="btn" style="background:#2a0c12;color:#fff;border-color:#2a0c12" data-spin="${k}"${L.length?'':' disabled'}>${esc(nm(k))}: sukti skanėstų ratą</button>${L.length?'':'<span>Skanėstų sąraše nieko neliko. Tėvai, papildykite!</span>'}</div>`).join('')}
    ${parent?`<button class="btn" data-reeval="1">Vertinti iš naujo</button>`:''}</div>`}
- if(!parent)return `<p class="note" style="margin:0">${has.length<2?'Laukiama pateikimų. ':'Abu pateikė. '}Vertina tėvai tėvų režime.</p>`;
+ if(!parent)return `<p class="note" style="margin:0">${has.length<3?'Pateikė '+has.length+' iš 3. ':'Visi pateikė. '}Vertina tėvai tėvų režime.</p>`;
  if(!has.length)return '<p class="note" style="margin:0">Dar niekas nepateikė darbo.</p>';
- return `<div class="box" style="display:grid;gap:14px"><h3>Vertinimas</h3><div class="two">${[0,1].map(k=>SUB[d+'_'+k]?`<div style="display:grid;gap:8px"><b>${esc(nm(k))}</b>
+ return `<div class="box" style="display:grid;gap:14px"><h3>Vertinimas</h3><div class="two">${KS.map(k=>SUB[d+'_'+k]?`<div style="display:grid;gap:8px"><b>${esc(nm(k))}</b>
   ${CR.map((c,i)=>`<label class="crit">${c}<select data-k="${k}" data-c="${i}">${[1,2,3,4,5].map(v=>`<option${v===3?' selected':''}>${v}</option>`).join('')}</select></label>`).join('')}
   <label style="display:flex;gap:10px;align-items:center;font-size:15px"><input type="checkbox" data-bon="${k}" style="width:22px;height:22px"${SUB[d+'_'+k].bonus?' checked':''}>Premija +2</label></div>`:`<div><b>${esc(nm(k))}</b><p class="note">Nepateikė - 0 taškų.</p></div>`).join('')}</div>
   <button class="btn fill" data-done="1">Paskelbti dienos nugalėtoją</button></div>`}
 function show(d,keep){cur=d;const x=D[d-1],w=wd(d),sc=keep?ov.scrollTop:0;
  card.innerHTML=`<div class="ch"><button class="btn x" id="cx" aria-label="Uždaryti">×</button>
-  <span class="tag" style="justify-self:start">${CATS[x.c][0]}${x.team?' · abu laimi kartu':''}${x.dbl?' · dvigubi taškai':''}</span><h2 id="dt" style="margin:0">${d}. ${esc(x.t)}</h2>
+  <span class="tag" style="justify-self:start">${CATS[x.c][0]}${x.team?' · visi laimi kartu':''}${x.dbl?' · dvigubi taškai':''}</span><h2 id="dt" style="margin:0">${d}. ${esc(x.t)}</h2>
   <div class="meta"><span>${wk[w]}, gruodžio ${d}</span><span>apie ${x.m} min.</span><span>Išmoksi: ${esc(x.l)}</span></div></div>
   <div class="cb"><p style="margin:0">${esc(x.s)}</p>
-  <p class="sec">Užduotis abiem</p><p class="task">${esc(x.k)}</p>
+  <p class="sec">Užduotis visiems</p><p class="task">${esc(x.k)}</p>
   <p style="margin:0"><b>Premija (+2 taškai):</b> ${esc(x.b)}</p>
   <div class="prompt"><p><b>Pavyzdinis promptas</b> (pradėk nuo jo, tada keisk savaip):</p><p id="pt">${esc(x.p)}</p><button class="btn" id="cp">Kopijuoti</button></div>
-  <p class="sec">Pateikimai</p><div class="two">${subBox(d,0)}${subBox(d,1)}</div>
+  <p class="sec">Pateikimai</p><div class="two">${KS.map(k=>subBox(d,k)).join('')}</div>
   <p class="sec">Rezultatas</p>${evalBox(d)}
   <div class="foot"><button class="btn" id="pv"${d<2||!open(d-1)?' disabled':''}>Ankstesnė diena</button><button class="btn fill" id="nx"${d>23||!open(d+1)?' disabled':''}>Kita diena</button></div></div>`;
  if(!ov.classList.contains('on')){ov.classList.add('on');document.body.style.overflow='hidden';document.getElementById('cx').focus()}
@@ -324,13 +328,13 @@ card.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t||t.
   if(!v('l')&&!v('w')){t.textContent='Įrašyk nuorodą arba ką sukūrei';return}
   SUB[d+'_'+k]={link:v('l'),what:v('w'),prompt:v('q'),bonus:document.getElementById('b'+k).checked,at:Date.now()};delete editing[d+'_'+k];putSub(d,k);renderAll();return}
  if(t.dataset.edit){editing[d+'_'+t.dataset.edit]=1;show(d,true);return}
- if(t.dataset.done){const sc=[[],[]],bon=[false,false];card.querySelectorAll('select[data-k]').forEach(s=>{sc[s.dataset.k][s.dataset.c]=+s.value});
-  card.querySelectorAll('[data-bon]').forEach(c=>{bon[c.dataset.bon]=c.checked});EV[d]={sc,bon,tr:[null,null],at:Date.now()};putEv(d);renderAll();return}
+ if(t.dataset.done){const sc=KS.map(()=>[]),bon=KS.map(()=>false);card.querySelectorAll('select[data-k]').forEach(s=>{sc[s.dataset.k][s.dataset.c]=+s.value});
+  card.querySelectorAll('[data-bon]').forEach(c=>{bon[c.dataset.bon]=c.checked});EV[d]={sc,bon,tr:KS.map(()=>null),at:Date.now()};putEv(d);renderAll();return}
  if(t.dataset.reeval){if(t.dataset.sure){delete EV[d];putEv(d);renderAll()}else{t.dataset.sure=1;t.textContent='Tikrai? Skanėstai bus grąžinti į sąrašą'}return}
  if(t.dataset.spin){const k=+t.dataset.spin,L=left().filter(x=>x.l>0);if(!L.length)return;
   const pool=L.flatMap(x=>Array(x.l).fill(x.n)),pick=pool[Math.floor(Math.random()*pool.length)],wh=document.getElementById('wh'+k);
   t.disabled=true;let i=0;const red=matchMedia('(prefers-reduced-motion:reduce)').matches,steps=red?1:22;
-  const tick=()=>{wh.textContent=i<steps-1?L[i%L.length].n:pick;i++;if(i<steps)setTimeout(tick,40+i*i*0.6);else{EV[d].tr=EV[d].tr||[null,null];EV[d].tr[k]=pick;putEv(d);setTimeout(renderAll,900)}};tick()}});
+  const tick=()=>{wh.textContent=i<steps-1?L[i%L.length].n:pick;i++;if(i<steps)setTimeout(tick,40+i*i*0.6);else{EV[d].tr=EV[d].tr||KS.map(()=>null);EV[d].tr[k]=pick;putEv(d);setTimeout(renderAll,900)}};tick()}});
 function close(){ov.classList.remove('on');document.body.style.overflow='';const b=g.querySelector(`[data-d="${cur}"]`);if(b)b.focus()}
 g.addEventListener('click',e=>{const b=e.target.closest('.door[data-d]');if(b)show(+b.dataset.d)});
 ov.addEventListener('click',e=>{if(e.target===ov)close()});
@@ -343,7 +347,7 @@ document.getElementById('pgo').addEventListener('click',()=>{const v=document.ge
  document.getElementById('pin').value='';renderAll()});
 document.getElementById('pin').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('pgo').click()});
 document.getElementById('pout').addEventListener('click',()=>{parent=false;renderAll()});
-document.getElementById('nsave').addEventListener('click',()=>{S.names=[0,1].map(k=>document.getElementById('n'+k).value.trim()||nm(k));putS();renderAll()});
+document.getElementById('nsave').addEventListener('click',()=>{S.names=KS.map(k=>document.getElementById('n'+k).value.trim()||nm(k));putS();renderAll()});
 document.getElementById('unlock').addEventListener('click',()=>{S.all=!S.all;putS();renderAll()});
 document.getElementById('trows').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b){readRows();S.treats.splice(+b.dataset.del,1);renderTreats()}});
 const readRows=()=>{S.treats=[...document.querySelectorAll('#trows .tr-row')].map(r=>({n:r.querySelector('[data-f=n]').value.trim(),q:Math.max(0,parseInt(r.querySelector('[data-f=q]').value)||0)})).filter(t=>t.n)};
@@ -359,7 +363,7 @@ use.then(x=>{if(!x){setSync('Išsaugoma tik šiame įrenginyje');mode('Darbai ir
  db=x;let first=true;const timer=setTimeout(()=>setSync('Duomenys dar nepasiekiami, rodoma paskutinė kopija'),10000);
  const ok=m=>{if(!m.fromCache){clearTimeout(timer);setSync('Sinchronizuota');mode('Darbai ir vertinimai sinchronizuojami tarp jūsų įrenginių.')}};
  const err=()=>{clearTimeout(timer);setSync('Ryšys nutrūko, išsaugoma šiame įrenginyje')};
- db.doc('family/settings').onSnapshot(s=>{ok(s.metadata);if(s.exists){const v=s.data();S=Object.assign({},S,JSON.parse(JSON.stringify(v)));if(!Array.isArray(S.treats))S.treats=TREATS0}else if(first&&!s.metadata.fromCache){putS()}first=false;saveLocal();renderAll()},err);
+ db.doc('family/settings').onSnapshot(s=>{ok(s.metadata);if(s.exists){const v=s.data();S=Object.assign({},S,JSON.parse(JSON.stringify(v)));if(!Array.isArray(S.treats))S.treats=TREATS0;if(!Array.isArray(S.names))S.names=DEFN.slice();while(S.names.length<3)S.names.push(DEFN[S.names.length])}else if(first&&!s.metadata.fromCache){putS()}first=false;saveLocal();renderAll()},err);
  db.collection('subs').onSnapshot(q=>{ok(q.metadata);const n={};q.docs.forEach(x=>{const v=x.data();if(v&&!v.gone)n[x.id.slice(1)]=JSON.parse(JSON.stringify(v))});SUB=n;saveLocal();renderAll()},err);
  db.collection('evals').onSnapshot(q=>{ok(q.metadata);const n={};q.docs.forEach(x=>{const v=x.data();if(v&&!v.gone)n[x.id.slice(1)]=JSON.parse(JSON.stringify(v))});EV=n;saveLocal();renderAll()},err);
 },()=>{setSync('Išsaugoma tik šiame įrenginyje')});

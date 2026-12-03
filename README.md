@@ -1,8 +1,8 @@
 # AI advento kalendorius
 
-24-day advent calendar (in Lithuanian) that teaches kids aged 11-14 to create with AI: prompts, stories, pictures, websites and games, built with free Google AI Studio (Build mode) on a parent account.
+24-day advent calendar (in Lithuanian) that teaches kids aged 11-14 (and one parent) to create with AI: prompts, stories, pictures, websites and games, built with ChatGPT Plus (one family account, a project per person, memory off).
 
-Each day both kids get the same task, submit their work, a parent scores it (4 criteria, 1-5 each, +2 bonus), and the day's winner spins a wheel for a random treat from the parent's list.
+Each day all three contestants get the same task, submit their work, a parent scores it (4 criteria, 1-5 each, +2 bonus), and the day's winner spins a wheel for a random treat from the parent's list.
 
 ## Use
 
