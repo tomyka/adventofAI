@@ -61,12 +61,16 @@ create table public.letter_pieces (
 ## Admin
 
 - Server action `saveLetter(text)`: `admin()`, zod (string, trimmed),
-  `splitLetter`, `shuffleRanks`, one upsert of 24 rows (atomic; the deferred
-  unique constraint allows swapping ranks).
+  `splitLetter`, `ranksFor(existing ranks)`, one upsert of 24 rows (atomic;
+  the deferred unique constraint allows swapping ranks).
+- The first save picks a random order; later edits keep it (`ranksFor`).
+  Changed after the security review: reshuffling on every edit would let a
+  participant who remembers the old pieces see more than one new piece per
+  scored day.
 - A box "Slaptas laiškas Kalėdų Seneliui" in Admin: textarea with the current
   text (pieces joined), character counter, save button. When pieces have
-  already come back, a note says that saving shuffles the order again and the
-  same number of pieces stays open, but maybe different ones.
+  already come back, a note says the order stays the same, so a fix also
+  shows in pieces that are already back.
 
 ## Picture (`src/components/Letter.tsx`)
 
