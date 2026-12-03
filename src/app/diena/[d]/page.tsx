@@ -23,6 +23,7 @@ import {
 import { WK, weekday } from "@/lib/dates";
 import { dayText } from "@/lib/elf";
 import type { Member, Submission } from "@/lib/types";
+import { DayListScroll } from "@/components/DayListScroll";
 import { GeminiPanel } from "@/components/GeminiPanel";
 import { HandedIn } from "@/components/HandedIn";
 import { SubmitBox } from "@/components/SubmitBox";
@@ -85,6 +86,7 @@ export default async function DayPage({ params }: { params: Promise<{ d: string 
           </Link>
         );
       })}
+      <DayListScroll day={d} />
     </nav>
   );
 
