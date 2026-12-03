@@ -1,0 +1,43 @@
+// Role walkthrough of the Next.js app: screenshots plus asserts per role.
+const p = require('puppeteer-core'); const fs = require('fs');
+const SP = process.env.OUT_DIR || require('os').tmpdir(), BASE = 'http://localhost:3100', C = JSON.parse(fs.readFileSync(process.env.COOKIES));
+const fails = []; const ok = (c, m) => { if (!c) { fails.push(m); console.log('ASSERT FAILED:', m); } };
+(async () => {
+  const b = await p.launch({ executablePath: process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: 'new' });
+  const as = async (who) => { const ctx = await b.createBrowserContext(); const pg = await ctx.newPage(); await pg.setViewport({ width: 1440, height: 900 });
+    const errs = []; pg.on('pageerror', e => errs.push(e.message)); pg.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
+    if (who) await ctx.setCookie(...C[who].map(c => ({ ...c, domain: 'localhost' }))); return { pg, errs, ctx }; };
+  const text = pg => pg.evaluate(() => document.body.innerText);
+  const shot = (pg, n) => pg.screenshot({ path: `${SP}/shot-${n}.png` });
+  const go = async (pg, path) => { await pg.goto(BASE + path, { waitUntil: 'networkidle0' }); };
+
+  // anonymous: redirected to sign-in
+  { const { pg } = await as(null); await go(pg, '/'); ok(pg.url().includes('/prisijungti'), 'anon goes to sign-in'); await go(pg, '/admin'); ok(pg.url().includes('/prisijungti'), 'anon cannot open admin'); await shot(pg, 'anon'); }
+  // stranger
+  { const { pg } = await as('svetimas@x.lt'); await go(pg, '/'); ok(pg.url().includes('nepriskirta'), 'stranger sees not-added page'); await shot(pg, 'stranger'); }
+  // kid
+  { const { pg, errs } = await as('p@x.lt'); await go(pg, '/'); const t = await text(pg);
+    ok(!t.includes('Admin'), 'kid has no Admin link'); ok(t.includes('Paulius') && t.includes('Goda'), 'kid sees family'); await shot(pg, 'kid-home');
+    await go(pg, '/admin'); ok(!pg.url().includes('/admin'), 'kid bounced from admin');
+    await go(pg, '/diena/1'); await shot(pg, 'kid-day1');
+    await pg.type('form.box textarea', 'Paulius klausimai'); await pg.click('form.box button[type=submit]');
+    await pg.waitForFunction(() => document.body.innerText.includes('Pateikta'), { timeout: 10000 }); await shot(pg, 'kid-submitted');
+    console.log('kid errors', errs); }
+  // Goda cannot see Paulius work before scoring
+  { const { pg, errs } = await as('g@x.lt'); await go(pg, '/diena/1'); const t = await text(pg);
+    ok(t.includes('Darbas paslėptas iki vertinimo') && !t.includes('Paulius klausimai'), 'other kid work hidden'); await shot(pg, 'goda-day1'); console.log('goda errors', errs); }
+  // admin scores
+  { const { pg, errs } = await as('tata@x.lt'); await go(pg, '/'); ok((await text(pg)).includes('Admin'), 'admin sees Admin link');
+    await go(pg, '/admin'); await shot(pg, 'admin'); ok((await text(pg)).includes('Paulius klausimai'), 'admin sees work');
+    await pg.evaluate(() => [...document.querySelectorAll('button')].find(b => b.textContent.includes('Paskelbti')).click());
+    await pg.waitForFunction(() => document.body.innerText.includes('Viskas įvertinta'), { timeout: 10000 });
+    console.log('admin errors', errs); }
+  // kid spins
+  { const { pg, errs } = await as('p@x.lt'); await go(pg, '/diena/1'); ok((await text(pg)).includes('Dienos nugalėtojas: Paulius'), 'kid sees win');
+    await pg.evaluate(() => [...document.querySelectorAll('button')].find(b => b.textContent.includes('sukti')).click());
+    await pg.waitForFunction(() => /laimėjo: (Šokoladas|Mandarinai)/.test(document.body.innerText), { timeout: 15000 }); await shot(pg, 'kid-won');
+    console.log('kid2 errors', errs); }
+  // Goda sees work after scoring
+  { const { pg } = await as('g@x.lt'); await go(pg, '/diena/1'); ok((await text(pg)).includes('Paulius klausimai'), 'work visible after scoring'); }
+  console.log('FAILS', fails.length); await b.close(); process.exit(fails.length ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });

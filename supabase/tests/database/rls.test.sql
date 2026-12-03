@@ -2,7 +2,9 @@
 begin;
 select plan(23);
 
--- fixtures (as the table owner)
+-- fixtures (as the table owner); start from an empty family, everything rolls back at the end
+delete from public.evaluations;
+delete from public.members;
 insert into public.members (id, email, name, plays, is_admin) values
   ('00000000-0000-0000-0000-00000000000a', 'tata@x.lt', 'Tėtis', false, true),
   ('00000000-0000-0000-0000-00000000000b', 'p@x.lt', 'Paulius', true, false),

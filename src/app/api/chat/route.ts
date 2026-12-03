@@ -57,8 +57,14 @@ export async function POST(req: Request) {
       stream: result.stream,
       originalMessages: messages,
       generateMessageId: createIdGenerator({ prefix: "elf", size: 16 }),
-      onError: () => "Elfas šiuo metu nepasiekiamas. Pabandyk dar kartą po minutės.",
-      onEnd: async ({ messages: all }) => {
+      /* the child gets a plain message; the real cause goes to the function log for the admin */
+      onError: (err) => {
+        console.error("elf stream failed", { day, model: modelFor(f.settings, day), err });
+        return "Elfas šiuo metu nepasiekiamas. Pabandyk dar kartą po minutės.";
+      },
+      onEnd: async ({ messages: all, responseMessage }) => {
+        /* a failed turn is not kept: the child's text goes back into the box and can be sent again */
+        if (!responseMessage.parts.some((p) => p.type === "text" && p.text.trim())) return;
         const { error: e } = await sb.from("chats").upsert({ day, member_id: memberId, messages: all, updated_at: new Date().toISOString() });
         if (e) throw new Error(`chat not saved: ${e.message}`);
       },

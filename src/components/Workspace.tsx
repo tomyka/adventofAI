@@ -42,8 +42,10 @@ export function Workspace(p: Props) {
   /* a failed message goes back into the box, so nothing typed is lost */
   useEffect(() => {
     if (!error) return;
-    const last = messages[messages.length - 1];
-    if (last?.role === "user") { setInput(textOf(last)); setMessages(messages.slice(0, -1)); } // eslint-disable-line react-hooks/set-state-in-effect -- restoring the draft after a failed send
+    /* a turn with no answer text is dropped, as on the server; a partial answer stays on both sides */
+    const at = messages.map((m) => m.role).lastIndexOf("user");
+    const answered = messages.slice(at + 1).some((m) => textOf(m).trim());
+    if (at >= 0 && !answered && !isEdit(messages[at])) { setInput(textOf(messages[at])); setMessages(messages.slice(0, at)); } // eslint-disable-line react-hooks/set-state-in-effect -- restoring the draft after a failed send
     setNote(errText(error));
     clearError();
   }, [error, messages, setMessages, clearError]);
@@ -60,7 +62,7 @@ export function Workspace(p: Props) {
 
   const send = (text: string) => {
     const t = text.trim();
-    if (!t || thinking) return;
+    if (!t || thinking || p.evaluated) return;
     setNote(""); setInput("");
     void sendMessage({ text: t });
   };
@@ -113,7 +115,7 @@ export function Workspace(p: Props) {
   ) : (
     <>
       <div className="msgs" ref={msgs} aria-live="polite">
-        {messages.length ? messages.map(bubble) : (
+        {messages.length ? messages.map(bubble) : p.evaluated ? <p className="note">Ši diena jau įvertinta.</p> : (
           <div className="msg bot"><b>{p.elf}:</b> {p.greeting} Nežinai, nuo ko pradėti? Paspausk:<br />
             <button className="btn sm sug" type="button" onClick={() => send(p.firstPrompt)}>{p.firstPrompt}</button></div>
         )}

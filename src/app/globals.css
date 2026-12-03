@@ -241,3 +241,4 @@ a.dl:hover{background:var(--door)}.dl.on{background:var(--red);color:#fff}.dl.on
  .dmain{border-right:0}.taskd{max-height:none}.chat .msgs{max-height:60vh}.pvbody{height:70vh}}
 @media(max-width:900px){.hgrid{grid-template-columns:minmax(0,1fr)}.tb{gap:10px;padding:0 10px}.brand{display:none}}
 @media(max-width:560px){.strip{grid-template-columns:repeat(6,minmax(0,1fr))}.mebtn span:not(.av){display:none}.mebtn{padding:3px}}
+a.btn{text-decoration:none;display:inline-grid;place-items:center}
