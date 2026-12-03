@@ -14,7 +14,9 @@ export function Nav({ admin, waiting }: { admin: boolean; waiting: number }) {
   return (
     <nav className="tabs" aria-label="Skiltys">
       {LINKS.map((l) => (
-        <Link key={l.href} href={l.href} aria-current={l.on(p) ? "page" : undefined}>{l.label}</Link>
+        <Link key={l.href} href={l.href} aria-current={l.on(p) ? "page" : undefined}>
+          {l.label}
+        </Link>
       ))}
       {admin && (
         <Link href="/admin" aria-current={p.startsWith("/admin") ? "page" : undefined}>

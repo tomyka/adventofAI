@@ -7,5 +7,9 @@ export function SignInButton() {
       provider: "google",
       options: { redirectTo: `${location.origin}/auth/callback`, queryParams: { prompt: "select_account" } },
     });
-  return <button className="btn fill" type="button" onClick={go}>Prisijungti su Google</button>;
+  return (
+    <button className="btn fill" type="button" onClick={go}>
+      Prisijungti su Google
+    </button>
+  );
 }

@@ -1,0 +1,9 @@
+pnpm-lock.yaml
+*.md
+legacy/
+.next
+next-env.d.ts
+node_modules
+.agents/
+ux-review.html
+supabase/.temp/

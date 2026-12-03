@@ -9,7 +9,9 @@
     "lint": "eslint",
     "e2e": "e2e/run.sh",
     "personas": "e2e/personas.sh",
-    "test": "node --test src/lib/content.test.ts"
+    "test": "node --test src/lib/content.test.ts",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
@@ -26,6 +28,7 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.0",
+    "prettier": "^3.10.1",
     "puppeteer-core": "^26.0.0",
     "typescript": "^5"
   },

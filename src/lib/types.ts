@@ -1,4 +1,12 @@
-export type Member = { id: string; email: string; name: string; plays: boolean; is_admin: boolean; hidden: boolean; sort: number };
+export type Member = {
+  id: string;
+  email: string;
+  name: string;
+  plays: boolean;
+  is_admin: boolean;
+  hidden: boolean;
+  sort: number;
+};
 export type Treat = { n: string; q: number };
 export type Settings = {
   season_year: number;
@@ -15,6 +23,11 @@ export type Evaluation = {
 };
 export type Status = { day: number; member_id: string; submitted_at: string; bonus: boolean };
 export type Submission = {
-  day: number; member_id: string; link: string | null; what: string | null; prompt: string | null;
-  bonus: boolean; submitted_at: string;
+  day: number;
+  member_id: string;
+  link: string | null;
+  what: string | null;
+  prompt: string | null;
+  bonus: boolean;
+  submitted_at: string;
 };

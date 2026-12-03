@@ -16,7 +16,9 @@ export const metadata: Metadata = { title: "AI advento kalendorius" };
 async function HeaderUser() {
   const f = await getFamily();
   if (!f) return null;
-  const waiting = f.me?.is_admin ? new Set(f.status.map((s) => s.day).filter((d) => !f.evals.some((e) => e.day === d))).size : 0;
+  const waiting = f.me?.is_admin
+    ? new Set(f.status.map((s) => s.day).filter((d) => !f.evals.some((e) => e.day === d))).size
+    : 0;
   return (
     <>
       {f.me && <Nav admin={f.me.is_admin} waiting={waiting} />}
@@ -30,8 +32,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="lt" className={`${body.variable} ${head.variable}`}>
       <body>
         <header className="tb">
-          <Link className="brand" href="/"><span>AI</span> adventas</Link>
-          <Suspense fallback={null}><HeaderUser /></Suspense>
+          <Link className="brand" href="/">
+            <span>AI</span> adventas
+          </Link>
+          <Suspense fallback={null}>
+            <HeaderUser />
+          </Suspense>
         </header>
         <main>{children}</main>
       </body>

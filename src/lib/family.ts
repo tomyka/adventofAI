@@ -29,7 +29,14 @@ export const getFamily = cache(async (): Promise<Family | null> => {
   const members = (m.data ?? []) as Member[];
   const me = members.find((x) => x.email === email && !x.hidden) ?? null;
   if (!me || !s.data) return { email, me: null, members: [], settings: DEFAULT_SETTINGS, evals: [], status: [] };
-  return { email, me, members, settings: s.data as Settings, evals: (e.data ?? []) as Evaluation[], status: (st.data ?? []) as Status[] };
+  return {
+    email,
+    me,
+    members,
+    settings: s.data as Settings,
+    evals: (e.data ?? []) as Evaluation[],
+    status: (st.data ?? []) as Status[],
+  };
 });
 
 const DEFAULT_SETTINGS: Settings = { season_year: 2026, unlock_all: false, skill_url: null, treats: [] };

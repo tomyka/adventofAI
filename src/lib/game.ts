@@ -3,8 +3,14 @@ import type { Evaluation, Member, Settings, Status, Treat } from "./types";
 
 /* Calendar date in Lithuania, so a day opens at local midnight wherever the server runs. */
 export function vilniusDate(now: Date): { y: number; m: number; d: number } {
-  const p = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Vilnius", year: "numeric", month: "2-digit", day: "2-digit" })
-    .formatToParts(now).reduce<Record<string, string>>((a, x) => ({ ...a, [x.type]: x.value }), {});
+  const p = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Vilnius",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  })
+    .formatToParts(now)
+    .reduce<Record<string, string>>((a, x) => ({ ...a, [x.type]: x.value }), {});
   return { y: +p.year, m: +p.month, d: +p.day };
 }
 
@@ -22,7 +28,8 @@ export function todayDay(s: Settings, now: Date): number {
   return Math.min(24, t.d);
 }
 
-export const players = (members: Member[]) => members.filter((m) => m.plays && !m.hidden).sort((a, b) => a.sort - b.sort);
+export const players = (members: Member[]) =>
+  members.filter((m) => m.plays && !m.hidden).sort((a, b) => a.sort - b.sort);
 
 export function handedIn(status: Status[], day: number, memberId: string) {
   return status.some((x) => x.day === day && x.member_id === memberId);
@@ -40,7 +47,9 @@ export function winners(e: Evaluation | undefined, day: number, ps: Member[], st
   const pts = ps.map((m) => [m.id, score(e, day, m.id, status)] as const);
   const best = Math.max(0, ...pts.map(([, p]) => p));
   if (best === 0) return [];
-  return D[day - 1].team ? pts.filter(([id]) => handedIn(status, day, id)).map(([id]) => id) : pts.filter(([, p]) => p === best).map(([id]) => id);
+  return D[day - 1].team
+    ? pts.filter(([id]) => handedIn(status, day, id)).map(([id]) => id)
+    : pts.filter(([, p]) => p === best).map(([id]) => id);
 }
 
 export function treatsLeft(treats: Treat[], evals: Evaluation[]): (Treat & { left: number })[] {

@@ -9,30 +9,58 @@ import { Sodas } from "@/components/Sodas";
 
 export default async function Home() {
   const f = await requireMember();
-  const now = new Date(), s = f.settings, t = todayDay(s, now), ps = players(f.members);
+  const now = new Date(),
+    s = f.settings,
+    t = todayDay(s, now),
+    ps = players(f.members);
   const ev = (d: number) => f.evals.find((e) => e.day === d);
-  const stats = new Map(ps.map((m) => {
-    let p = 0, w = 0, tr = 0;
-    for (const e of f.evals) { p += score(e, e.day, m.id, f.status); if (winners(e, e.day, ps, f.status).includes(m.id)) w++; if (e.treats_won[m.id]) tr++; }
-    return [m.id, { p, w, tr }];
-  }));
+  const stats = new Map(
+    ps.map((m) => {
+      let p = 0,
+        w = 0,
+        tr = 0;
+      for (const e of f.evals) {
+        p += score(e, e.day, m.id, f.status);
+        if (winners(e, e.day, ps, f.status).includes(m.id)) w++;
+        if (e.treats_won[m.id]) tr++;
+      }
+      return [m.id, { p, w, tr }];
+    }),
+  );
   const top = Math.max(0, ...[...stats.values()].map((x) => x.p));
   const leaders = ps.filter((m) => stats.get(m.id)!.p === top);
   const lead = top > 0 && leaders.length === 1 ? leaders[0].id : null;
 
-  const vt = vilniusDate(now), isToday = vt.m === 12 && vt.d === t;
+  const vt = vilniusDate(now),
+    isToday = vt.m === 12 && vt.d === t;
 
   let last = 0;
-  for (let d = t; d >= 1; d--) if (winners(ev(d), d, ps, f.status).length) { last = d; break; }
-  const lastWin = last ? winners(ev(last), last, ps, f.status).map((id) => {
-    const m = ps.find((x) => x.id === id)!, tr = ev(last)!.treats_won[id];
-    return m.name + (tr ? ` (${tr})` : "");
-  }).join(", ") : "";
+  for (let d = t; d >= 1; d--)
+    if (winners(ev(d), d, ps, f.status).length) {
+      last = d;
+      break;
+    }
+  const lastWin = last
+    ? winners(ev(last), last, ps, f.status)
+        .map((id) => {
+          const m = ps.find((x) => x.id === id)!,
+            tr = ev(last)!.treats_won[id];
+          return m.name + (tr ? ` (${tr})` : "");
+        })
+        .join(", ")
+    : "";
 
-  const x = t ? D[t - 1] : null, e = t ? ev(t) : undefined, win = t ? winners(e, t, ps, f.status) : [];
-  const state = (id: string) => win.includes(id) ? <span className="w">laimėjo dieną</span>
-    : handedIn(f.status, t, id) ? <span className="s">pateikė{e ? "" : ", laukia vertinimo"}</span>
-    : "dar nepateikė";
+  const x = t ? D[t - 1] : null,
+    e = t ? ev(t) : undefined,
+    win = t ? winners(e, t, ps, f.status) : [];
+  const state = (id: string) =>
+    win.includes(id) ? (
+      <span className="w">laimėjo dieną</span>
+    ) : handedIn(f.status, t, id) ? (
+      <span className="s">pateikė{e ? "" : ", laukia vertinimo"}</span>
+    ) : (
+      "dar nepateikė"
+    );
   const mine = t ? handedIn(f.status, t, f.me.id) : false;
 
   return (
@@ -40,14 +68,31 @@ export default async function Home() {
       <div className="hgrid">
         <div className="today">
           {!x ? (
-            <><p className="kick">Netrukus</p><h2>Kalendorius prasidės gruodžio 1</h2><p>Pirmą dieną elfai lauks prie pirmosios užduoties.</p></>
+            <>
+              <p className="kick">Netrukus</p>
+              <h2>Kalendorius prasidės gruodžio 1</h2>
+              <p>Pirmą dieną elfai lauks prie pirmosios užduoties.</p>
+            </>
           ) : (
             <>
-              <p className="kick">{t} diena{isToday ? " · šiandien" : ""} · {CATS[x.c][0]} · apie {x.m} min.{x.team ? " · visi laimi kartu" : ""}{x.dbl ? " · dvigubi taškai" : ""}</p>
+              <p className="kick">
+                {t} diena{isToday ? " · šiandien" : ""} · {CATS[x.c][0]} · apie {x.m} min.
+                {x.team ? " · visi laimi kartu" : ""}
+                {x.dbl ? " · dvigubi taškai" : ""}
+              </p>
               <h2>{x.t}</h2>
-              <div className="quote"><ElfMini i={ST[t - 1][0]} /><p><b>{ename(ST[t - 1][0])}:</b> „{ST[t - 1][1]}“</p></div>
-              <p><b>Užduotis:</b> {x.k}</p>
-              <p><b>Pateik:</b> {x.r}</p>
+              <div className="quote">
+                <ElfMini i={ST[t - 1][0]} />
+                <p>
+                  <b>{ename(ST[t - 1][0])}:</b> „{ST[t - 1][1]}“
+                </p>
+              </div>
+              <p>
+                <b>Užduotis:</b> {x.k}
+              </p>
+              <p>
+                <b>Pateik:</b> {x.r}
+              </p>
               {ps.length ? (
                 <div className="ppl">
                   {ps.map((m, i) => {
@@ -56,34 +101,73 @@ export default async function Home() {
                       <div key={m.id} className={"pp" + (lead === m.id ? " lead" : "")}>
                         <Avatar name={m.name} i={i} />
                         <div>
-                          <b>{m.name}</b>{lead === m.id && <> <span className="lb">Pirmauja</span></>}
-                          <small>{st.p} tšk. · {st.w} perg. · {st.tr} skan.</small>
+                          <b>{m.name}</b>
+                          {lead === m.id && (
+                            <>
+                              {" "}
+                              <span className="lb">Pirmauja</span>
+                            </>
+                          )}
+                          <small>
+                            {st.p} tšk. · {st.w} perg. · {st.tr} skan.
+                          </small>
                           <small>Šiandien: {state(m.id)}</small>
                         </div>
                       </div>
                     );
                   })}
                 </div>
-              ) : <p>Dalyvių dar nėra.</p>}
+              ) : (
+                <p>Dalyvių dar nėra.</p>
+              )}
               <div className="acts">
-                {f.me.plays && <Link className="btn fill big" href={`/diena/${t}`}>{mine ? "Peržiūrėti savo darbą" : "Pradėti kurti"}</Link>}
-                {last > 0 && <span>{last} dienos nugalėtojas: <b>{lastWin}</b></span>}
+                {f.me.plays && (
+                  <Link className="btn fill big" href={`/diena/${t}`}>
+                    {mine ? "Peržiūrėti savo darbą" : "Pradėti kurti"}
+                  </Link>
+                )}
+                {last > 0 && (
+                  <span>
+                    {last} dienos nugalėtojas: <b>{lastWin}</b>
+                  </span>
+                )}
               </div>
             </>
           )}
         </div>
-        <aside className="box sodbox"><h3>Kabantis sodas</h3><Sodas n={f.evals.length} /></aside>
+        <aside className="box sodbox">
+          <h3>Kabantis sodas</h3>
+          <Sodas n={f.evals.length} />
+        </aside>
       </div>
-      <div className="shead"><h3>24 dienos</h3><span className="note">Žalia raidė: pateikė. Aukso raidė: laimėjo dieną.</span></div>
+      <div className="shead">
+        <h3>24 dienos</h3>
+        <span className="note">Žalia raidė: pateikė. Aukso raidė: laimėjo dieną.</span>
+      </div>
       <div className="strip">
         {D.map((d0, i) => {
-          const d = i + 1, w = weekday(s.season_year, d), we = w === 0 || w === 6 ? " we" : "";
-          if (!dayOpen(d, s, now)) return <span key={d} className={"sd lock" + we} title={`${WK[w]}, gruodžio ${d}: dar užrakinta`}><b>{d}</b></span>;
+          const d = i + 1,
+            w = weekday(s.season_year, d),
+            we = w === 0 || w === 6 ? " we" : "";
+          if (!dayOpen(d, s, now))
+            return (
+              <span key={d} className={"sd lock" + we} title={`${WK[w]}, gruodžio ${d}: dar užrakinta`}>
+                <b>{d}</b>
+              </span>
+            );
           const ww = winners(ev(d), d, ps, f.status);
           return (
             <Link key={d} className={"sd" + (d === t ? " t" : "") + we} href={`/diena/${d}`} title={`${d}. ${d0.t}`}>
               <b>{d}</b>
-              <span>{ps.filter((m) => handedIn(f.status, d, m.id)).map((m) => <i key={m.id} className={ww.includes(m.id) ? "w" : ""} title={m.name}>{m.name.charAt(0).toUpperCase()}</i>)}</span>
+              <span>
+                {ps
+                  .filter((m) => handedIn(f.status, d, m.id))
+                  .map((m) => (
+                    <i key={m.id} className={ww.includes(m.id) ? "w" : ""} title={m.name}>
+                      {m.name.charAt(0).toUpperCase()}
+                    </i>
+                  ))}
+              </span>
             </Link>
           );
         })}

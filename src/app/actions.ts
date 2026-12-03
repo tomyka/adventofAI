@@ -33,7 +33,11 @@ async function run(fn: () => Promise<Result>): Promise<Result> {
 }
 
 const Work = z.object({
-  link: z.string().trim().max(500).refine((v) => v === "" || /^https:\/\//.test(v), "Nuoroda turi prasidėti https://"),
+  link: z
+    .string()
+    .trim()
+    .max(500)
+    .refine((v) => v === "" || /^https:\/\//.test(v), "Nuoroda turi prasidėti https://"),
   what: z.string().trim().max(4000),
   prompt: z.string().trim().max(4000),
   bonus: z.boolean(),
@@ -49,10 +53,20 @@ export async function submitWork(day: number, input: z.input<typeof Work>) {
     if (!v.link && !v.what) return bad("Įrašyk, ką sukūrei, arba pridėk nuorodą.");
     const sb = await supabaseServer();
     const { error } = await sb.from("submissions").upsert({
-      day: d, member_id: f.me.id, link: v.link || null, what: v.what || null, prompt: v.prompt || null,
-      bonus: v.bonus, submitted_at: new Date().toISOString(),
+      day: d,
+      member_id: f.me.id,
+      link: v.link || null,
+      what: v.what || null,
+      prompt: v.prompt || null,
+      bonus: v.bonus,
+      submitted_at: new Date().toISOString(),
     });
-    if (error) return bad(error.code === "42501" ? "Šios dienos pateikti nebegalima: ji įvertinta arba dar užrakinta." : "Nepavyko pateikti.");
+    if (error)
+      return bad(
+        error.code === "42501"
+          ? "Šios dienos pateikti nebegalima: ji įvertinta arba dar užrakinta."
+          : "Nepavyko pateikti.",
+      );
     return { ok: true };
   });
 }
@@ -62,7 +76,8 @@ export async function spinWheel(day: number, winner: string) {
     await member();
     const sb = await supabaseServer();
     const { data, error } = await sb.rpc("spin_wheel", { d: Day.parse(day), winner: z.uuid().parse(winner) });
-    if (error) return bad(error.message === "no treats left" ? "Skanėstų sąraše nieko neliko." : "Nepavyko pasukti rato.");
+    if (error)
+      return bad(error.message === "no treats left" ? "Skanėstų sąraše nieko neliko." : "Nepavyko pasukti rato.");
     return { ok: true, value: String(data) };
   });
 }
@@ -80,7 +95,15 @@ export async function saveEvaluation(day: number, scores: Record<string, number[
     const sb = await supabaseServer();
     /* re-scoring keeps treats already won, so nobody spins twice */
     const { data: old } = await sb.from("evaluations").select("treats_won").eq("day", d).maybeSingle();
-    const { error } = await sb.from("evaluations").upsert({ day: d, scores: sc, bonus: bo, treats_won: old?.treats_won ?? {}, evaluated_at: new Date().toISOString() });
+    const { error } = await sb
+      .from("evaluations")
+      .upsert({
+        day: d,
+        scores: sc,
+        bonus: bo,
+        treats_won: old?.treats_won ?? {},
+        evaluated_at: new Date().toISOString(),
+      });
     return error ? bad("Nepavyko išsaugoti vertinimo.") : { ok: true };
   });
 }
@@ -100,12 +123,16 @@ export async function addMember(input: { email: string; name: string; plays: boo
   });
 }
 
-export async function updateMember(id: string, input: { name: string; plays: boolean; is_admin: boolean; hidden: boolean }) {
+export async function updateMember(
+  id: string,
+  input: { name: string; plays: boolean; is_admin: boolean; hidden: boolean },
+) {
   return run(async () => {
     const f = await admin();
     const v = z.object({ name: Name, plays: z.boolean(), is_admin: z.boolean(), hidden: z.boolean() }).safeParse(input);
     if (!v.success) return bad("Patikrinkite vardą.");
-    if (id === f.me.id && (!v.data.is_admin || v.data.hidden)) return bad("Savo administratoriaus teisių atimti negalima.");
+    if (id === f.me.id && (!v.data.is_admin || v.data.hidden))
+      return bad("Savo administratoriaus teisių atimti negalima.");
     const sb = await supabaseServer();
     const { error } = await sb.from("members").update(v.data).eq("id", z.uuid().parse(id));
     return error ? bad("Nepavyko išsaugoti.") : { ok: true };
@@ -115,10 +142,16 @@ export async function updateMember(id: string, input: { name: string; plays: boo
 export async function saveTreats(treats: { n: string; q: number }[]) {
   return run(async () => {
     await admin();
-    const t = z.array(z.object({ n: z.string().trim().min(1).max(60), q: z.number().int().min(0).max(99) })).max(60).safeParse(treats);
+    const t = z
+      .array(z.object({ n: z.string().trim().min(1).max(60), q: z.number().int().min(0).max(99) }))
+      .max(60)
+      .safeParse(treats);
     if (!t.success) return bad("Kiekvienas skanėstas turi pavadinimą ir kiekį 0-99.");
     const sb = await supabaseServer();
-    const { error } = await sb.from("settings").update({ treats: t.data, updated_at: new Date().toISOString() }).eq("id", 1);
+    const { error } = await sb
+      .from("settings")
+      .update({ treats: t.data, updated_at: new Date().toISOString() })
+      .eq("id", 1);
     return error ? bad("Nepavyko išsaugoti.") : { ok: true };
   });
 }
@@ -126,13 +159,28 @@ export async function saveTreats(treats: { n: string; q: number }[]) {
 export async function saveSettings(input: { skill_url: string; unlock_all: boolean }) {
   return run(async () => {
     await admin();
-    const v = z.object({
-      skill_url: z.string().trim().refine((u) => u === "" || /^https:\/\/(gemini\.google\.com|g\.co)\//.test(u), "Nuoroda turi būti iš gemini.google.com"),
-      unlock_all: z.boolean(),
-    }).safeParse(input);
+    const v = z
+      .object({
+        skill_url: z
+          .string()
+          .trim()
+          .refine(
+            (u) => u === "" || /^https:\/\/(gemini\.google\.com|g\.co)\//.test(u),
+            "Nuoroda turi būti iš gemini.google.com",
+          ),
+        unlock_all: z.boolean(),
+      })
+      .safeParse(input);
     if (!v.success) return bad(v.error.issues[0]?.message ?? "Netinkami nustatymai.");
     const sb = await supabaseServer();
-    const { error } = await sb.from("settings").update({ skill_url: v.data.skill_url || null, unlock_all: v.data.unlock_all, updated_at: new Date().toISOString() }).eq("id", 1);
+    const { error } = await sb
+      .from("settings")
+      .update({
+        skill_url: v.data.skill_url || null,
+        unlock_all: v.data.unlock_all,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", 1);
     return error ? bad("Nepavyko išsaugoti.") : { ok: true };
   });
 }

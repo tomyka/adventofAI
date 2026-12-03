@@ -29,42 +29,88 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
     const e = f.evals.find((v) => v.day === d);
     return (
       <div className="qd" id={`d${d}`} key={d}>
-        <h3><Link href={`/diena/${d}`}>{d}. {D[d - 1].t}</Link></h3>
+        <h3>
+          <Link href={`/diena/${d}`}>
+            {d}. {D[d - 1].t}
+          </Link>
+        </h3>
         <div className="two">
           {ps.map((m) => {
             const v = subs.find((x) => x.day === d && x.member_id === m.id);
             return (
               <div key={m.id} className="box mini">
                 <h3>{m.name}</h3>
-                {!v ? <p className="note" style={{ margin: 0 }}>Nepateikė</p> : <>
-                  <p className="ok" style={{ margin: 0 }}>Pateikta {fmtTime(v.submitted_at)}{v.bonus ? " · su premija" : ""}</p>
-                  {v.link && /^https:\/\//.test(v.link) && <a href={v.link} target="_blank" rel="noopener noreferrer">Atidaryti darbą</a>}
-                  {v.what && <p style={{ margin: 0, whiteSpace: "pre-wrap" }}>{v.what}</p>}
-                  {v.prompt && <p className="note" style={{ margin: 0 }}>Žinutė Gemini: {v.prompt}</p>}
-                </>}
+                {!v ? (
+                  <p className="note" style={{ margin: 0 }}>
+                    Nepateikė
+                  </p>
+                ) : (
+                  <>
+                    <p className="ok" style={{ margin: 0 }}>
+                      Pateikta {fmtTime(v.submitted_at)}
+                      {v.bonus ? " · su premija" : ""}
+                    </p>
+                    {v.link && /^https:\/\//.test(v.link) && (
+                      <a href={v.link} target="_blank" rel="noopener noreferrer">
+                        Atidaryti darbą
+                      </a>
+                    )}
+                    {v.what && <p style={{ margin: 0, whiteSpace: "pre-wrap" }}>{v.what}</p>}
+                    {v.prompt && (
+                      <p className="note" style={{ margin: 0 }}>
+                        Žinutė Gemini: {v.prompt}
+                      </p>
+                    )}
+                  </>
+                )}
               </div>
             );
           })}
         </div>
-        <EvalForm day={d} prev={e && { scores: e.scores, bonus: e.bonus }}
-          who={ps.map((m) => ({ id: m.id, name: m.name, handed: handedIn(f.status, d, m.id), bonus: subs.some((x) => x.day === d && x.member_id === m.id && x.bonus) }))} />
+        <EvalForm
+          day={d}
+          prev={e && { scores: e.scores, bonus: e.bonus }}
+          who={ps.map((m) => ({
+            id: m.id,
+            name: m.name,
+            handed: handedIn(f.status, d, m.id),
+            bonus: subs.some((x) => x.day === d && x.member_id === m.id && x.bonus),
+          }))}
+        />
       </div>
     );
   };
 
   return (
-    <section className="band" aria-label="Admin"><div className="wrap" style={{ display: "grid", gap: 18 }}>
-      <h2 style={{ margin: 0 }}>Admin</h2>
-      <section className="box adm"><div className="queue">
-        <h3>Vertinimo eilė{waiting.length ? ` (${waiting.length})` : ""}</h3>
-        {waiting.length ? waiting.map(dayBlock) : <p className="note">Viskas įvertinta. Nugalėtojai suka ratą dienos lange.</p>}
-        {scored.length > 0 && <details open={scored.includes(focus)}><summary><b>Įvertintos dienos ({scored.length})</b></summary><div className="queue" style={{ marginTop: 12 }}>{scored.map(dayBlock)}</div></details>}
-      </div></section>
-      <div className="agrid">
-        <Members members={f.members} meId={f.me.id} />
-        <Treats treats={f.settings.treats} left={left} />
-        <SettingsForm s={f.settings} skillText={gemText()} />
+    <section className="band" aria-label="Admin">
+      <div className="wrap" style={{ display: "grid", gap: 18 }}>
+        <h2 style={{ margin: 0 }}>Admin</h2>
+        <section className="box adm">
+          <div className="queue">
+            <h3>Vertinimo eilė{waiting.length ? ` (${waiting.length})` : ""}</h3>
+            {waiting.length ? (
+              waiting.map(dayBlock)
+            ) : (
+              <p className="note">Viskas įvertinta. Nugalėtojai suka ratą dienos lange.</p>
+            )}
+            {scored.length > 0 && (
+              <details open={scored.includes(focus)}>
+                <summary>
+                  <b>Įvertintos dienos ({scored.length})</b>
+                </summary>
+                <div className="queue" style={{ marginTop: 12 }}>
+                  {scored.map(dayBlock)}
+                </div>
+              </details>
+            )}
+          </div>
+        </section>
+        <div className="agrid">
+          <Members members={f.members} meId={f.me.id} />
+          <Treats treats={f.settings.treats} left={left} />
+          <SettingsForm s={f.settings} skillText={gemText()} />
+        </div>
       </div>
-    </div></section>
+    </section>
   );
 }
