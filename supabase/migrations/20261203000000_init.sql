@@ -17,7 +17,7 @@ create table public.settings (
   id int primary key default 1 check (id = 1),
   season_year int not null default 2026,
   unlock_all boolean not null default false,
-  model text not null default 'google/gemini-3.5-flash',
+  model text not null default 'google/gemini-3.8-flash',
   day_models jsonb not null default '{}'::jsonb,       -- {"21": "anthropic/claude-sonnet-5.5"}
   gemini_days int[] not null default '{}',             -- days done in the Gemini app instead
   skill_url text check (skill_url is null or skill_url ~ '^https://(gemini\.google\.com|g\.co)/'),
