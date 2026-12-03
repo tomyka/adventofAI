@@ -233,7 +233,9 @@ a.dl:hover{background:var(--door)}.dl.on{background:var(--red);color:#fff}.dl.on
 .pvbody{flex:none;height:calc(100dvh - 60px - 54px - 64px);min-height:320px;display:flex;flex-direction:column;padding:12px;gap:10px}
 .pvbody .pvf{flex:1;height:auto;min-height:0}
 .pvbody .code{flex:0 0 42%;display:flex;flex-direction:column;gap:8px;min-height:0}.code textarea{flex:1;min-height:0}
-.pvbody.mini{height:auto;min-height:0}.pvbody.mini .pvempty{padding:14px}
+.pvbody.mini{height:auto;min-height:0}
+#subs>.box{display:grid;gap:10px;align-content:start}
+.box.mini{padding:10px 14px;gap:4px}.box.mini h3{font-size:16px;margin:0}.pvbody.mini .pvempty{padding:14px}
 .pvempty{flex:1;display:grid;place-items:center;text-align:center;border:2px dashed var(--line);border-radius:14px;color:var(--mut);padding:24px;font-size:16px}
 .dres{padding:16px;display:grid;gap:14px;border-top:1px solid var(--line)}
 .day.big{grid-template-columns:210px minmax(0,1fr)}.day.big .dmain{display:none}
@@ -667,8 +669,9 @@ function renderGapp(){const g=document.getElementById('gdays');if(!g)return;
  g.innerHTML=D.map((x,i)=>`<button type="button" class="btn sm${inApp(i+1)?' on':''}" data-gday="${i+1}" aria-pressed="${inApp(i+1)}" title="${esc(x.t)}">${i+1}</button>`).join('');
  const u=document.getElementById('gemurl');if(document.activeElement!==u)u.value=S.gem||''}
 function renderAll(){renderStory();renderMe();renderHome();renderTreats();renderParent();renderOR();renderGapp();renderQueue();if(VIEW==='day')refreshDay();maybePick()}
-function subBox(d,k){const s=SUB[d+'_'+k],e=EV[d],ed=editing[d+'_'+k];
- if(!s||ed)return `<div class="box"><h3>${esc(nm(k))}</h3><p class="note" style="margin:0">Kai baigsi, užpildyk ir spausk „Pateikti vertinimui“.</p>
+function subBox(d,k){const s=SUB[d+'_'+k],e=EV[d],ed=editing[d+'_'+k],own=meOk()&&k===ME;
+ if(!s&&!own)return `<div class="box mini"><h3>${esc(nm(k))}</h3><p class="note" style="margin:0">Dar nepateikė</p></div>`;
+ if(own&&(!s||ed))return `<div class="box"><h3>${esc(nm(k))}</h3><p class="note" style="margin:0">Kai baigsi, užpildyk ir spausk „Pateikti vertinimui“.</p>
   <label class="f">Nuoroda į darbą (nebūtina)<input type="url" id="l${d}_${k}" value="${esc(s?.link)}" placeholder="https://..."></label>
   <label class="f">Ką sukūrei?<textarea id="w${d}_${k}" placeholder="${esc(D[d-1].r)}">${esc(s?.what)}</textarea></label>
   <label class="f">Tavo geriausia žinutė elfui<textarea id="q${d}_${k}">${esc(s?.prompt)}</textarea></label>
@@ -676,14 +679,14 @@ function subBox(d,k){const s=SUB[d+'_'+k],e=EV[d],ed=editing[d+'_'+k];
   <button class="btn fill" data-sub="${k}">Pateikti vertinimui</button></div>`;
  const t=new Date(s.at||Date.now()),reveal=e||parent;
  const link=/^https:\/\//.test(s.link||'')?`<a href="${esc(s.link)}" target="_blank" rel="noopener">Atidaryti darbą</a>`:'';
- return `<div class="box"><h3>${esc(nm(k))}</h3><p class="ok" style="margin:0">Pateikta ${t.toLocaleDateString('lt-LT',{month:'short',day:'numeric'})} ${t.toLocaleTimeString('lt-LT',{hour:'2-digit',minute:'2-digit'})}${s.bonus?' · su premija':''}</p>
+ return `<div class="box${own?'':' mini'}"><h3>${esc(nm(k))}</h3><p class="ok" style="margin:0">Pateikta ${t.toLocaleDateString('lt-LT',{month:'short',day:'numeric'})} ${t.toLocaleTimeString('lt-LT',{hour:'2-digit',minute:'2-digit'})}${s.bonus?' · su premija':''}</p>
   ${reveal?`${link}${s.html||s.img?`<button class="btn" data-view="${k}">Peržiūrėti darbą</button>`:''}<p style="margin:0">${esc(s.what)}</p>${s.prompt?`<p class="note" style="margin:0">Žinutė elfui: ${esc(s.prompt)}</p>`:''}`:'<p class="note" style="margin:0">Darbas paslėptas iki vertinimo.</p>'}
-  ${e?'':`<button class="btn" data-edit="${k}">Taisyti</button>`}</div>`}
+  ${own&&!e?`<button class="btn" data-edit="${k}">Taisyti</button>`:''}</div>`}
 function evalBox(d){const e=EV[d],has=ks().filter(k=>SUB[d+'_'+k]);
  if(e){const w=winners(d),L=left().filter(t=>t.l>0);
   return `<div class="win"><div class="big">${w.length?(w.length>1?(D[d-1].team?'Komanda laimėjo!':'Lygiosios! Laimi '+w.map(nm).map(esc).join(' ir ')):'Dienos nugalėtojas: '+esc(nm(w[0]))):'Šiandien nugalėtojo nėra'}</div>
    <div>${ks().map(k=>`${esc(nm(k))}: <b>${score(d,k)}</b> tšk.`).join(' · ')}${D[d-1].dbl?' (dvigubi)':''}</div>
-   ${w.map(k=>e.tr?.[k]?`<div>${esc(nm(k))} laimėjo: <b>${esc(e.tr[k])}</b></div>`:`<div style="display:grid;gap:6px;justify-items:center"><div class="wheel" id="wh${d}_${k}" aria-live="polite"></div><button class="btn" style="background:#2a0c12;color:#fff;border-color:#2a0c12" data-spin="${k}"${L.length?'':' disabled'}>${esc(nm(k))}: sukti skanėstų ratą</button>${L.length?'':'<span>Skanėstų sąraše nieko neliko. Tėvai, papildykite!</span>'}</div>`).join('')}
+   ${w.map(k=>e.tr?.[k]?`<div>${esc(nm(k))} laimėjo: <b>${esc(e.tr[k])}</b></div>`:`<div style="display:grid;gap:6px;justify-items:center"><div class="wheel" id="wh${d}_${k}" aria-live="polite"></div>${(meOk()&&ME===k)||parent?`<button class="btn" style="background:#2a0c12;color:#fff;border-color:#2a0c12" data-spin="${k}"${L.length?'':' disabled'}>${esc(nm(k))}: sukti skanėstų ratą</button>${L.length?'':'<span>Skanėstų sąraše nieko neliko. Tėvai, papildykite!</span>'}`:`<span>Laukiam, kol ${esc(nm(k))} pasuks skanėstų ratą.</span>`}</div>`).join('')}
    ${parent?`<button class="btn" data-reeval="1">Vertinti iš naujo</button>`:''}</div>`}
  if(!parent)return `<p class="note" style="margin:0">${has.length<ks().length?'Pateikė '+has.length+' iš '+ks().length+'. ':'Visi pateikė. '}Vertina tėvai tėvų režime.</p>`;
  if(!has.length)return '<p class="note" style="margin:0">Dar niekas nepateikė darbo.</p>';
@@ -871,8 +874,8 @@ function renderDayList(){const el=document.getElementById('dlist'),t=todayD();
   return `<a class="dl${d===cur?' on':''}${d===t?' t':''}" href="#/diena/${d}"${d===cur?' aria-current="page"':''} title="${d}. ${esc(x.t)}"><b>${d}</b><span>${esc(x.t)}</span><i class="${won?'w':mine?'s':''}"></i></a>`}).join('');
  el.querySelector('.on')?.scrollIntoView?.({block:'nearest'})}
 function refreshRes(){const el=document.getElementById('subs');if(!el)return;const d=cur;
- const who=parent?ks():meOk()?(EV[d]?[ME,...ks().filter(k=>k!==ME)]:[ME]):(EV[d]?ks():[]);
- keepSel(document.getElementById('dres'),()=>{el.innerHTML=who.map(k=>subBox(d,k)).join('')||'<p class="note">Pasirink, kas tu, kad galėtum pateikti darbą.</p>';document.getElementById('res').innerHTML=evalBox(d)})}
+ const others=ks().filter(k=>!(meOk()&&k===ME));
+ keepSel(document.getElementById('dres'),()=>{el.innerHTML=(meOk()?subBox(d,ME):'<p class="note" style="margin:0">Pasirink, kas tu, kad galėtum pateikti darbą.</p>')+(others.length?`<p class="sec">${meOk()?'Kiti':'Dalyviai'}</p><div class="two">${others.map(k=>subBox(d,k)).join('')}</div>`:'');document.getElementById('res').innerHTML=evalBox(d)})}
 function refreshDay(){renderDayList();refreshRes();renderPreview()}
 function openDay(d){cur=d;W.code=false;W.big=false;W.pv=null;const x=D[d-1],w=wd(d),day=document.getElementById('dayv');day.dataset.day=d;
  W.who=meOk()?ME:null;const fresh=!(meOk()&&(CH[d+'_'+ME]||[]).length);
@@ -882,7 +885,7 @@ function openDay(d){cur=d;W.code=false;W.big=false;W.pv=null;const x=D[d-1],w=wd
    <div class="goal"><p><b>Pateik dešinėje:</b> ${esc(x.r)}</p><p><b>Premija +2:</b> ${esc(x.b)}</p></div></div></div>
   <div class="chat" id="chat"></div>`;
  document.getElementById('dpv').innerHTML=`<div class="pvbar" id="pvbar"></div><div class="pvbody" id="pvbody"></div>
-  <div class="dres" id="dres"><p class="sec">Pateikimai</p><div class="two" id="subs"></div><p class="sec">Rezultatas</p><div id="res"></div>
+  <div class="dres" id="dres"><p class="sec">Pateikimai</p><div id="subs" style="display:grid;gap:12px"></div><p class="sec">Rezultatas</p><div id="res"></div>
   <div class="foot"><a class="btn" href="#/diena/${d-1}"${d<2||!open(d-1)?' hidden':''}>Ankstesnė diena</a><a class="btn" href="#/diena/${d+1}"${d>23||!open(d+1)?' hidden':''}>Kita diena</a></div></div>`;
  document.getElementById('dpv').scrollTop=0;renderDayList();renderChat();renderPreview();refreshRes()}
 /* views live in the address (#/siandien, #/diena/5, ...) so back/forward and bookmarks work */
@@ -908,14 +911,14 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||
  if(t.dataset.subimg){const m=CH[wkey()][+t.dataset.subimg];wsSubmit({img:safeImg(m.img),html:''});return}
  if(t.dataset.view){const b=t.closest('.box'),o=b.querySelector('.vw');if(o){o.remove();return}const sb=SUB[d+'_'+t.dataset.view];
   if(sb.html){const f=document.createElement('iframe');f.className='vw';f.setAttribute('sandbox','allow-scripts allow-modals');f.title='Darbo peržiūra';f.srcdoc=sb.html;t.after(f)}else if(safeImg(sb.img)){const im=document.createElement('img');im.className='vw';im.alt='Pateiktas paveikslėlis';im.src=safeImg(sb.img);t.after(im)}return}
- if(t.dataset.sub){const k=+t.dataset.sub,v=id=>document.getElementById(id+d+'_'+k).value.trim();
+ if(t.dataset.sub){const k=+t.dataset.sub;if(!meOk()||k!==ME)return;const v=id=>document.getElementById(id+d+'_'+k).value.trim();
   if(!v('l')&&!v('w')){t.textContent='Įrašyk nuorodą arba ką sukūrei';return}
   SUB[d+'_'+k]={...(SUB[d+'_'+k]||{}),link:v('l'),what:v('w'),prompt:v('q'),bonus:document.getElementById('b'+d+'_'+k).checked,at:Date.now()};delete editing[d+'_'+k];putSub(d,k);renderAll();return}
- if(t.dataset.edit){editing[d+'_'+t.dataset.edit]=1;renderAll();return}
- if(t.dataset.done){const sc=S.names.map(()=>[]),bon=S.names.map(()=>false),root=box||document;root.querySelectorAll('select[data-k]').forEach(s=>{sc[s.dataset.k][s.dataset.c]=+s.value});
+ if(t.dataset.edit){if(!meOk()||+t.dataset.edit!==ME)return;editing[d+'_'+t.dataset.edit]=1;renderAll();return}
+ if(t.dataset.done){if(!parent)return;const sc=S.names.map(()=>[]),bon=S.names.map(()=>false),root=box||document;root.querySelectorAll('select[data-k]').forEach(s=>{sc[s.dataset.k][s.dataset.c]=+s.value});
   root.querySelectorAll('[data-bon]').forEach(c=>{bon[c.dataset.bon]=c.checked});EV[d]={sc,bon,tr:S.names.map(()=>null),at:Date.now()};putEv(d);renderAll();return}
- if(t.dataset.reeval){if(t.dataset.sure){delete EV[d];putEv(d);renderAll()}else{t.dataset.sure=1;t.textContent='Tikrai? Skanėstai bus grąžinti į sąrašą'}return}
- if(t.dataset.spin){const k=+t.dataset.spin,L=left().filter(x=>x.l>0);if(!L.length)return;
+ if(t.dataset.reeval){if(!parent)return;if(t.dataset.sure){delete EV[d];putEv(d);renderAll()}else{t.dataset.sure=1;t.textContent='Tikrai? Skanėstai bus grąžinti į sąrašą'}return}
+ if(t.dataset.spin){const k=+t.dataset.spin;if(!parent&&!(meOk()&&ME===k))return;const L=left().filter(x=>x.l>0);if(!L.length)return;
   const pool=L.flatMap(x=>Array(x.l).fill(x.n)),pk=pool[Math.floor(Math.random()*pool.length)],wh=document.getElementById('wh'+d+'_'+k);
   t.disabled=true;let i=0;const red=!!window.matchMedia?.('(prefers-reduced-motion:reduce)').matches,steps=red?1:22;
   const tick=()=>{wh.textContent=i<steps-1?L[i%L.length].n:pk;i++;if(i<steps)setTimeout(tick,40+i*i*0.6);else{EV[d].tr=EV[d].tr||S.names.map(()=>null);EV[d].tr[k]=pk;putEv(d);setTimeout(renderAll,900)}};tick()}});
