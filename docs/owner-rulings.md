@@ -14,4 +14,11 @@ are appended with the date.
 | R-7 | 2026-12-03 | The calendar is used mainly on a desktop; the phone is secondary. |
 | R-8 | 2026-12-03 | Fewer, simpler features over options. A screen must be clear to an 11-year-old without help. |
 | R-9 | 2026-12-03 | First admin: the owner's Google account. Others are added in Admin. |
-| R-10 | 2026-12-03 | The repo is public: personas are fictional, and no real family names or emails go into code, seeds, tests or issues. |
+
+## Lead decisions waiting for the owner
+
+Applied for now; the owner confirms or overrules.
+
+| ID | Date | Decision |
+| --- | --- | --- |
+| L-1 | 2026-12-03 | The repo is public: personas are fictional, and no real family emails go into code, seeds, tests or issues. Open: whether the children's first names, already in older tests and history, should also be replaced. |

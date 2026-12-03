@@ -1,6 +1,6 @@
 # Personas
 
-Five fictional usability personas for the calendar (R-10: the repo is public,
+Five fictional usability personas for the calendar (L-1: the repo is public,
 so no real family members). They cover the age range the calendar serves, from
 a 6-year-old who cannot yet read well to a grandparent.
 
