@@ -21,7 +21,7 @@ export const getFamily = cache(async (): Promise<Family | null> => {
   if (!email) return null;
   const [m, s, e, st] = await Promise.all([
     sb.from("members").select("id,email,name,plays,is_admin,hidden,sort").order("sort"),
-    sb.from("settings").select("season_year,unlock_all,model,day_models,gemini_days,skill_url,treats").maybeSingle(),
+    sb.from("settings").select("season_year,unlock_all,skill_url,treats").maybeSingle(),
     sb.from("evaluations").select("day,scores,bonus,treats_won,evaluated_at"),
     sb.rpc("submission_status"),
   ]);
@@ -32,7 +32,7 @@ export const getFamily = cache(async (): Promise<Family | null> => {
   return { email, me, members, settings: s.data as Settings, evals: (e.data ?? []) as Evaluation[], status: (st.data ?? []) as Status[] };
 });
 
-const DEFAULT_SETTINGS: Settings = { season_year: 2026, unlock_all: false, model: "", day_models: {}, gemini_days: [], skill_url: null, treats: [] };
+const DEFAULT_SETTINGS: Settings = { season_year: 2026, unlock_all: false, skill_url: null, treats: [] };
 
 /* pages for family members: not signed in goes to the sign-in page, a signed-in stranger sees a "not added yet" page */
 export async function requireMember() {

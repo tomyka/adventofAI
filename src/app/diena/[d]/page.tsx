@@ -1,15 +1,13 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import type { UIMessage } from "ai";
 import { requireMember } from "@/lib/family";
 import { supabaseServer } from "@/lib/supabase/server";
-import { CATS, D, ST, ename } from "@/lib/content";
+import { CATS, D } from "@/lib/content";
 import { dayOpen, handedIn, players, score, todayDay, treatsLeft, winners } from "@/lib/game";
 import { WK, fmtTime, weekday } from "@/lib/dates";
 import { dayText } from "@/lib/elf";
-import { vok } from "@/lib/lt";
 import type { Submission } from "@/lib/types";
-import { Workspace } from "@/components/Workspace";
+import { GeminiPanel } from "@/components/GeminiPanel";
 import { SubmitBox } from "@/components/SubmitBox";
 import { Wheel } from "@/components/Wheel";
 
@@ -25,16 +23,12 @@ export default async function DayPage({ params }: { params: Promise<{ d: string 
   const x = D[d - 1], ps = players(f.members), e = f.evals.find((v) => v.day === d), t = todayDay(s, now);
   const me = f.me, plays = me.plays && !me.hidden;
 
-  /* the database returns only this person's chat, and other people's work only once the day is scored */
+  /* the database returns other people's work only once the day is scored */
   const sb = await supabaseServer();
-  const [chat, subs] = await Promise.all([
-    sb.from("chats").select("messages").eq("day", d).eq("member_id", me.id).maybeSingle(),
-    sb.from("submissions").select("day,member_id,link,what,prompt,bonus,html,img,submitted_at").eq("day", d),
-  ]);
-  if (chat.error || subs.error) throw new Error("Nepavyko įkelti dienos.");
+  const subs = await sb.from("submissions").select("day,member_id,link,what,prompt,bonus,submitted_at").eq("day", d);
+  if (subs.error) throw new Error("Nepavyko įkelti dienos.");
   const byId = new Map(((subs.data ?? []) as Submission[]).map((v) => [v.member_id, v]));
   const mine = byId.get(me.id) ?? null;
-  const gemini = s.gemini_days.includes(d) ? { text: dayText(d, me.name), url: s.skill_url || GEMAPP } : null;
   const w = weekday(s.season_year, d);
 
   const dayList = (
@@ -67,10 +61,9 @@ export default async function DayPage({ params }: { params: Promise<{ d: string 
     </div>
   );
 
-  const view = (v: Submission, own: boolean) => (
+  const view = (v: Submission) => (
     <>
       {v.link && /^https:\/\//.test(v.link) && <a href={v.link} target="_blank" rel="noopener noreferrer">Atidaryti darbą</a>}
-      {v.html && <details><summary>Peržiūrėti darbą</summary><iframe className="pvf" sandbox="allow-scripts allow-modals" title={own ? "Tavo darbas" : "Darbas"} srcDoc={v.html} /></details>}
       {v.what && <p style={{ margin: 0, whiteSpace: "pre-wrap" }}>{v.what}</p>}
       {v.prompt && <p className="note" style={{ margin: 0 }}>Žinutė elfui: {v.prompt}</p>}
     </>
@@ -83,10 +76,17 @@ export default async function DayPage({ params }: { params: Promise<{ d: string 
   const handed = ps.filter((m) => handedIn(f.status, d, m.id)).length;
 
   return (
-    <Workspace day={d} plays={plays} elf={ename(ST[d - 1][0])} greeting={`Labas, ${vok(me.name)}!`} firstPrompt={x.p}
-      initial={(chat.data?.messages ?? []) as UIMessage[]} evaluated={!!e} gemini={gemini}
-      mine={mine && { link: mine.link, what: mine.what, bonus: mine.bonus, submitted_at: mine.submitted_at }}
-      dayList={dayList} task={task}>
+    <section className="view day" aria-label="Kurti">
+      {dayList}
+      <div className="dmain">
+        {task}
+        <div className="chat">
+          {!plays ? <div className="cnote"><p>Tu šiame kalendoriuje nedalyvauji, tik vertini.</p></div>
+            : e ? <div className="cnote"><p>Ši diena jau įvertinta. Rezultatas dešinėje.</p></div>
+            : <GeminiPanel text={dayText(d, me.name)} url={s.skill_url || GEMAPP} />}
+        </div>
+      </div>
+      <div className="dpv">
       <div className="dres">
         <p className="sec">Pateikimai</p>
         <div style={{ display: "grid", gap: 12 }}>
@@ -94,7 +94,7 @@ export default async function DayPage({ params }: { params: Promise<{ d: string 
             <div className="box" style={{ display: "grid", gap: 8 }}>
               <h3>{me.name}</h3>
               <p className="ok" style={{ margin: 0 }}>Pateikta {fmtTime(mine.submitted_at)}{mine.bonus ? " · su premija" : ""}</p>
-              {view(mine, true)}
+              {view(mine)}
               {!e && <SubmitBox day={d} name={me.name} hint={x.r} mine={mine} editing={false} />}
             </div>
           ) : !e && <SubmitBox day={d} name={me.name} hint={x.r} mine={null} editing />)}
@@ -108,7 +108,7 @@ export default async function DayPage({ params }: { params: Promise<{ d: string 
                     <h3>{m.name}</h3>
                     {!st ? <p className="note" style={{ margin: 0 }}>Dar nepateikė</p> : <>
                       <p className="ok" style={{ margin: 0 }}>Pateikta {fmtTime(st.submitted_at)}{st.bonus ? " · su premija" : ""}</p>
-                      {v ? view(v, false) : <p className="note" style={{ margin: 0 }}>Darbas paslėptas iki vertinimo.</p>}
+                      {v ? view(v) : <p className="note" style={{ margin: 0 }}>Darbas paslėptas iki vertinimo.</p>}
                     </>}
                   </div>
                 );
@@ -139,6 +139,7 @@ export default async function DayPage({ params }: { params: Promise<{ d: string 
           {d < 24 && dayOpen(d + 1, s, now) && <Link className="btn" href={`/diena/${d + 1}`}>Kita diena</Link>}
         </div>
       </div>
-    </Workspace>
+      </div>
+    </section>
   );
 }

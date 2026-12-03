@@ -1,6 +1,6 @@
 -- Role checks for the family calendar, run with `supabase test db`.
 begin;
-select plan(23);
+select plan(21);
 
 -- fixtures (as the table owner); start from an empty family, everything rolls back at the end
 delete from public.evaluations;
@@ -31,13 +31,11 @@ select is((select count(*) from public.submissions where member_id = '00000000-0
 select is((select count(*) from public.submission_status() where day = 1)::int, 2, 'status of everyone is visible without content');
 select throws_ok($$insert into public.evaluations (day, scores) values (1, '{}')$$, '42501', null, 'participant cannot score');
 select is((select count(*) from public.settings)::int, 1, 'settings readable');
-update public.settings set model = 'hack/model';
+update public.settings set unlock_all = false;
 reset role;
-select isnt((select model from public.settings), 'hack/model', 'participant cannot change settings');
+select is((select unlock_all from public.settings), true, 'participant cannot change settings');
 set local role authenticated;
 select pg_temp.as_user('p@x.lt');
-select lives_ok($$insert into public.chats (day, member_id, messages) values (1, '00000000-0000-0000-0000-00000000000b', '[]')$$, 'participant saves own chat');
-select throws_ok($$insert into public.chats (day, member_id, messages) values (1, '00000000-0000-0000-0000-00000000000c', '[]')$$, '42501', null, 'participant cannot write someone else''s chat');
 update public.members set is_admin = true where email = 'p@x.lt';
 reset role;
 select is((select is_admin from public.members where email = 'p@x.lt'), false, 'participant cannot make themself admin');

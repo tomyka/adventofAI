@@ -1,6 +1,6 @@
 // Role walkthrough of the Next.js app: screenshots plus asserts per role.
-const p = require('puppeteer-core'); const fs = require('fs');
-const SP = process.env.OUT_DIR || require('os').tmpdir(), BASE = 'http://localhost:3100', C = JSON.parse(fs.readFileSync(process.env.COOKIES));
+import p from 'puppeteer-core'; import fs from 'fs'; import os from 'os';
+const SP = process.env.OUT_DIR || os.tmpdir(), BASE = 'http://localhost:3100', C = JSON.parse(fs.readFileSync(process.env.COOKIES));
 const fails = []; const ok = (c, m) => { if (!c) { fails.push(m); console.log('ASSERT FAILED:', m); } };
 (async () => {
   const b = await p.launch({ executablePath: process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: 'new' });
@@ -19,7 +19,7 @@ const fails = []; const ok = (c, m) => { if (!c) { fails.push(m); console.log('A
   { const { pg, errs } = await as('p@x.lt'); await go(pg, '/'); const t = await text(pg);
     ok(!t.includes('Admin'), 'kid has no Admin link'); ok(t.includes('Paulius') && t.includes('Goda'), 'kid sees family'); await shot(pg, 'kid-home');
     await go(pg, '/admin'); ok(!pg.url().includes('/admin'), 'kid bounced from admin');
-    await go(pg, '/diena/1'); await shot(pg, 'kid-day1');
+    await go(pg, '/diena/1'); await shot(pg, 'kid-day1'); ok((await text(pg)).includes('Kopijuoti užduotį ir atidaryti Gemini'), 'kid sees Gemini button');
     await pg.type('form.box textarea', 'Paulius klausimai'); await pg.click('form.box button[type=submit]');
     await pg.waitForFunction(() => document.body.innerText.includes('Pateikta'), { timeout: 10000 }); await shot(pg, 'kid-submitted');
     console.log('kid errors', errs); }

@@ -1,4 +1,5 @@
 -- AI advento kalendorius: family data with roles enforced by row level security.
+-- The work itself happens in the Gemini app (family Google AI plan); the calendar keeps hand-ins, scores and treats.
 -- Identity comes from the verified Google email in the Supabase JWT; the admin links
 -- each email to a member row, so nobody can act as somebody else.
 
@@ -17,9 +18,6 @@ create table public.settings (
   id int primary key default 1 check (id = 1),
   season_year int not null default 2026,
   unlock_all boolean not null default false,
-  model text not null default 'google/gemini-3.8-flash',
-  day_models jsonb not null default '{}'::jsonb,       -- {"21": "anthropic/claude-sonnet-5.5"}
-  gemini_days int[] not null default '{}',             -- days done in the Gemini app instead
   skill_url text check (skill_url is null or skill_url ~ '^https://(gemini\.google\.com|g\.co)/'),
   treats jsonb not null default '[]'::jsonb,           -- [{"n": "Šokoladas", "q": 3}]
   updated_at timestamptz not null default now()
@@ -33,11 +31,9 @@ create table public.submissions (
   what text check (length(what) <= 4000),
   prompt text check (length(prompt) <= 4000),
   bonus boolean not null default false,
-  html text check (length(html) <= 300000),
-  img text check (length(img) <= 400000),
   submitted_at timestamptz not null default now(),
   primary key (day, member_id),
-  check (coalesce(link, '') <> '' or coalesce(what, '') <> '' or coalesce(html, '') <> '' or coalesce(img, '') <> '')
+  check (coalesce(link, '') <> '' or coalesce(what, '') <> '')
 );
 
 create table public.evaluations (
@@ -46,14 +42,6 @@ create table public.evaluations (
   bonus jsonb not null default '{}'::jsonb,
   treats_won jsonb not null default '{}'::jsonb,
   evaluated_at timestamptz not null default now()
-);
-
-create table public.chats (
-  day int not null check (day between 1 and 24),
-  member_id uuid not null references public.members (id) on delete cascade,
-  messages jsonb not null default '[]'::jsonb,
-  updated_at timestamptz not null default now(),
-  primary key (day, member_id)
 );
 
 -- ---------- helpers (security definer so policies can read members without recursion) ----------
@@ -90,7 +78,6 @@ alter table public.members enable row level security;
 alter table public.settings enable row level security;
 alter table public.submissions enable row level security;
 alter table public.evaluations enable row level security;
-alter table public.chats enable row level security;
 
 create policy members_read on public.members for select to authenticated using (public.is_member());
 create policy members_admin_write on public.members for all to authenticated
@@ -112,10 +99,6 @@ create policy subs_update on public.submissions for update to authenticated
 create policy evals_read on public.evaluations for select to authenticated using (public.is_member());
 create policy evals_admin_write on public.evaluations for all to authenticated
   using (public.is_admin()) with check (public.is_admin());
-
-create policy chats_own on public.chats for all to authenticated
-  using (member_id = public.my_member_id())
-  with check (member_id = public.my_member_id() and public.day_open(day));
 
 -- who has handed in what day (no content), for the "Pateikta / Dar nepateikė" cards
 create function public.submission_status()

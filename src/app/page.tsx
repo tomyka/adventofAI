@@ -6,7 +6,6 @@ import { WK, weekday } from "@/lib/dates";
 import { Avatar } from "@/components/Avatar";
 import { ElfMini } from "@/components/ElfMini";
 import { Sodas } from "@/components/Sodas";
-import { supabaseServer } from "@/lib/supabase/server";
 
 export default async function Home() {
   const f = await requireMember();
@@ -21,9 +20,6 @@ export default async function Home() {
   const leaders = ps.filter((m) => stats.get(m.id)!.p === top);
   const lead = top > 0 && leaders.length === 1 ? leaders[0].id : null;
 
-  /* only "started" is needed from chats, and RLS only returns the reader's own */
-  const sb = await supabaseServer();
-  const { data: myChat } = t ? await sb.from("chats").select("day").eq("day", t).eq("member_id", f.me.id).maybeSingle() : { data: null };
   const vt = vilniusDate(now), isToday = vt.m === 12 && vt.d === t;
 
   let last = 0;
@@ -36,7 +32,7 @@ export default async function Home() {
   const x = t ? D[t - 1] : null, e = t ? ev(t) : undefined, win = t ? winners(e, t, ps, f.status) : [];
   const state = (id: string) => win.includes(id) ? <span className="w">laimėjo dieną</span>
     : handedIn(f.status, t, id) ? <span className="s">pateikė{e ? "" : ", laukia vertinimo"}</span>
-    : id === f.me.id && myChat ? "kuria" : "dar nepateikė";
+    : "dar nepateikė";
   const mine = t ? handedIn(f.status, t, f.me.id) : false;
 
   return (
@@ -70,7 +66,7 @@ export default async function Home() {
                 </div>
               ) : <p>Dalyvių dar nėra.</p>}
               <div className="acts">
-                {f.me.plays && <Link className="btn fill big" href={`/diena/${t}`}>{mine ? "Peržiūrėti savo darbą" : myChat ? "Tęsti kūrimą" : "Pradėti kurti"}</Link>}
+                {f.me.plays && <Link className="btn fill big" href={`/diena/${t}`}>{mine ? "Peržiūrėti savo darbą" : "Pradėti kurti"}</Link>}
                 {last > 0 && <span>{last} dienos nugalėtojas: <b>{lastWin}</b></span>}
               </div>
             </>

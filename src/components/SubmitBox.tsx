@@ -3,7 +3,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { submitWork } from "@/app/actions";
 
-type Mine = { link: string | null; what: string | null; prompt: string | null; bonus: boolean; html: string | null } | null;
+type Mine = { link: string | null; what: string | null; prompt: string | null; bonus: boolean } | null;
 
 /* Hand-in for days without code (or with a Gemini link). Only ever writes the signed-in participant's own work. */
 export function SubmitBox({ day, name, hint, mine, editing: startEditing }: { day: number; name: string; hint: string; mine: Mine; editing: boolean }) {
@@ -16,7 +16,7 @@ export function SubmitBox({ day, name, hint, mine, editing: startEditing }: { da
   if (!editing) return <button className="btn" type="button" onClick={() => setEditing(true)}>Taisyti</button>;
   const save = async () => {
     setBusy(true);
-    const r = await submitWork(day, { ...v, html: mine?.html ?? null });
+    const r = await submitWork(day, v);
     setBusy(false);
     if (!r.ok) { setMsg(r.error); return; }
     setMsg("");

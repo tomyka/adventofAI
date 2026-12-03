@@ -1,7 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import type { UIMessage } from "ai";
 import { getFamily } from "@/lib/family";
 import { supabaseServer } from "@/lib/supabase/server";
 import { CR } from "@/lib/content";
@@ -38,7 +37,6 @@ const Work = z.object({
   what: z.string().trim().max(4000),
   prompt: z.string().trim().max(4000),
   bonus: z.boolean(),
-  html: z.string().max(300000).nullable(),
 });
 
 export async function submitWork(day: number, input: z.input<typeof Work>) {
@@ -48,42 +46,14 @@ export async function submitWork(day: number, input: z.input<typeof Work>) {
     const w = Work.safeParse(input);
     if (!w.success) return bad(w.error.issues[0]?.message ?? "Netinkami duomenys.");
     const v = w.data;
-    if (!v.link && !v.what && !v.html) return bad("Įrašyk, ką sukūrei, arba pridėk nuorodą.");
+    if (!v.link && !v.what) return bad("Įrašyk, ką sukūrei, arba pridėk nuorodą.");
     const sb = await supabaseServer();
     const { error } = await sb.from("submissions").upsert({
       day: d, member_id: f.me.id, link: v.link || null, what: v.what || null, prompt: v.prompt || null,
-      bonus: v.bonus, html: v.html, submitted_at: new Date().toISOString(),
+      bonus: v.bonus, submitted_at: new Date().toISOString(),
     });
     if (error) return bad(error.code === "42501" ? "Šios dienos pateikti nebegalima: ji įvertinta arba dar užrakinta." : "Nepavyko pateikti.");
     return { ok: true };
-  });
-}
-
-/* a manual code change is kept in the chat, so the elf continues from the participant's version */
-export async function saveCodeEdit(day: number, html: string) {
-  return run(async () => {
-    const f = await member();
-    const d = Day.parse(day);
-    const code = z.string().min(1).max(300000).parse(html);
-    const sb = await supabaseServer();
-    const { data, error } = await sb.from("chats").select("messages").eq("day", d).eq("member_id", f.me.id).maybeSingle();
-    if (error) return bad("Nepavyko įkelti pokalbio.");
-    const msg: UIMessage = {
-      id: crypto.randomUUID(), role: "user", metadata: { edit: true },
-      parts: [{ type: "text", text: "Aš pats ranka pakeičiau kodą. Dabartinė versija:\n```html\n" + code + "\n```" }],
-    };
-    const { error: e } = await sb.from("chats").upsert({ day: d, member_id: f.me.id, messages: [...((data?.messages ?? []) as UIMessage[]), msg], updated_at: new Date().toISOString() });
-    if (e) return bad("Nepavyko išsaugoti kodo.");
-    return { ok: true, value: msg.id };
-  });
-}
-
-export async function clearChat(day: number) {
-  return run(async () => {
-    const f = await member();
-    const sb = await supabaseServer();
-    const { error } = await sb.from("chats").delete().eq("day", Day.parse(day)).eq("member_id", f.me.id);
-    return error ? bad("Nepavyko išvalyti pokalbio.") : { ok: true };
   });
 }
 
@@ -153,24 +123,16 @@ export async function saveTreats(treats: { n: string; q: number }[]) {
   });
 }
 
-const ModelId = z.string().regex(/^[a-z0-9-]+\/[a-z0-9.\-]+$/, "Netinkamas modelis");
-export async function saveSettings(input: {
-  model: string; day_models: Record<string, string>; gemini_days: number[]; skill_url: string; unlock_all: boolean;
-}) {
+export async function saveSettings(input: { skill_url: string; unlock_all: boolean }) {
   return run(async () => {
     await admin();
     const v = z.object({
-      model: ModelId,
-      day_models: z.record(z.string().regex(/^([1-9]|1\d|2[0-4])$/), ModelId),
-      gemini_days: z.array(Day).max(24),
       skill_url: z.string().trim().refine((u) => u === "" || /^https:\/\/(gemini\.google\.com|g\.co)\//.test(u), "Nuoroda turi būti iš gemini.google.com"),
       unlock_all: z.boolean(),
     }).safeParse(input);
     if (!v.success) return bad(v.error.issues[0]?.message ?? "Netinkami nustatymai.");
     const sb = await supabaseServer();
-    const { error } = await sb.from("settings").update({
-      ...v.data, gemini_days: [...new Set(v.data.gemini_days)].sort((a, b) => a - b), skill_url: v.data.skill_url || null, updated_at: new Date().toISOString(),
-    }).eq("id", 1);
+    const { error } = await sb.from("settings").update({ skill_url: v.data.skill_url || null, unlock_all: v.data.unlock_all, updated_at: new Date().toISOString() }).eq("id", 1);
     return error ? bad("Nepavyko išsaugoti.") : { ok: true };
   });
 }

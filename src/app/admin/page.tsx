@@ -5,7 +5,6 @@ import { D } from "@/lib/content";
 import { handedIn, players, treatsLeft } from "@/lib/game";
 import { fmtTime } from "@/lib/dates";
 import { gemText } from "@/lib/elf";
-import { gatewayModels, type ModelOption } from "@/lib/models";
 import type { Submission } from "@/lib/types";
 import { EvalForm } from "@/components/admin/EvalForm";
 import { Members } from "@/components/admin/Members";
@@ -17,11 +16,9 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
   const focus = Number((await searchParams).d);
   const ps = players(f.members);
   const sb = await supabaseServer();
-  const { data, error } = await sb.from("submissions").select("day,member_id,link,what,prompt,bonus,html,img,submitted_at");
+  const { data, error } = await sb.from("submissions").select("day,member_id,link,what,prompt,bonus,submitted_at");
   if (error) throw new Error("Nepavyko įkelti pateikimų.");
   const subs = (data ?? []) as Submission[];
-  let models: ModelOption[] = [], modelsError = "";
-  try { models = await gatewayModels(); } catch { modelsError = "Nepavyko gauti AI Gateway modelių sąrašo, rodomi tik dabartiniai."; }
 
   const days = [...new Set(subs.map((v) => v.day))].sort((a, b) => a - b);
   const waiting = days.filter((d) => !f.evals.some((e) => e.day === d));
@@ -42,7 +39,6 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
                 {!v ? <p className="note" style={{ margin: 0 }}>Nepateikė</p> : <>
                   <p className="ok" style={{ margin: 0 }}>Pateikta {fmtTime(v.submitted_at)}{v.bonus ? " · su premija" : ""}</p>
                   {v.link && /^https:\/\//.test(v.link) && <a href={v.link} target="_blank" rel="noopener noreferrer">Atidaryti darbą</a>}
-                  {v.html && <details><summary>Peržiūrėti darbą</summary><iframe className="pvf" sandbox="allow-scripts allow-modals" title={`${m.name} darbas`} srcDoc={v.html} /></details>}
                   {v.what && <p style={{ margin: 0, whiteSpace: "pre-wrap" }}>{v.what}</p>}
                   {v.prompt && <p className="note" style={{ margin: 0 }}>Žinutė elfui: {v.prompt}</p>}
                 </>}
@@ -67,7 +63,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
       <div className="agrid">
         <Members members={f.members} meId={f.me.id} />
         <Treats treats={f.settings.treats} left={left} />
-        <SettingsForm s={f.settings} models={models} modelsError={modelsError} skillText={gemText()} />
+        <SettingsForm s={f.settings} skillText={gemText()} />
       </div>
     </div></section>
   );
