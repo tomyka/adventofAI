@@ -550,6 +550,10 @@ const now=new Date(),mo=now.getMonth(),dt=now.getDate();
 const open=d=>S.all||(mo===11&&dt>=d)||mo===0;
 const wk=['Sk','Pr','An','Tr','Kt','Pn','Št'],wd=d=>new Date(2026,11,d).getDay();
 const nm=k=>S.names[k]||'Dalyvis '+(k+1);
+/* Lithuanian vocative for addressing someone: Paulius -> Pauliau, Tomas -> Tomai, Gytis -> Gyti, Austė -> Auste; -a and other endings stay */
+const VOC=[[/ius$/,'iau'],[/(?<=[^aeiouyąęėįųū])jus$/,'jau'],[/as$/,'ai'],[/is$/,'i'],[/ys$/,'y'],[/us$/,'au'],[/ė$/,'e']];
+const vok=n=>{const w=String(n).trim().split(/\s+/),last=w.pop(),c=VOC.find(([r])=>r.test(last.toLowerCase()));if(!c)return String(n);const low=last.toLowerCase().replace(c[0],c[1]);
+ return [...w,last.slice(0,1)+low.slice(1)].join(' ')};
 const ks=()=>S.names.map((_,i)=>i).filter(i=>!(S.off||[])[i]);
 const crew=()=>{const n=ks().map(nm);return n.length<2?(n[0]||''):n.slice(0,-1).join(', ')+' ir '+n[n.length-1]};
 /* scoring: 4 criteria 1-5, bonus +2, day 24 doubled; a missing submission scores 0 */
@@ -660,7 +664,7 @@ const saveAI=()=>{try{localStorage.setItem(AIK,JSON.stringify(AI))}catch(e){}};
 const saveCH=()=>{for(;;){try{localStorage.setItem(CHK,JSON.stringify(CH));return}catch(e){const o=Object.keys(CH);if(o.length<2)return;delete CH[o[0]]}}};
 const htmlOf=t=>{const m=[...String(t||'').matchAll(/```html\s*([\s\S]*?)```/gi)];if(m.length)return m[m.length-1][1].trim();const u=String(t||'').match(/```html\s*([\s\S]+)$/i);return u?u[1].trim():null};
 const safeImg=u=>/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u||'')?u:'';
-const sysText=(d,k)=>`Tu esi ${ename(ST[d-1][0])}, linksmas AI elfas iš šeimos AI advento kalendoriaus. Šiandien ${d} diena, tema „${D[d-1].t}“. Užduotis: ${D[d-1].k} Kalbiesi su dalyviu vardu ${nm(k)}. Kalbėk lietuviškai, trumpai, draugiškai ir tinkamai vaikams. Neklausk asmeninės informacijos. Skatink paties dalyvio idėjas ir kartais paklausk, ką jis norėtų pakeisti. Kai prašoma sukurti tinklalapį, žaidimą ar programėlę, grąžink VIENĄ pilną HTML dokumentą viename \`\`\`html bloke, su visu CSS ir JavaScript viduje, be jokių išorinių failų ir nuorodų, gražų ir veikiantį lange iki 800x600. Kai taisai, visada grąžink visą atnaujintą dokumentą. Po kodo parašyk 1-2 sakinius, ką padarei.`;
+const sysText=(d,k)=>`Tu esi ${ename(ST[d-1][0])}, linksmas AI elfas iš šeimos AI advento kalendoriaus. Šiandien ${d} diena, tema „${D[d-1].t}“. Užduotis: ${D[d-1].k} Kalbiesi su dalyviu vardu ${nm(k)}; kreipdamasis naudok šauksmininką: ${vok(nm(k))}. Kalbėk lietuviškai, trumpai, draugiškai ir tinkamai vaikams. Neklausk asmeninės informacijos. Skatink paties dalyvio idėjas ir kartais paklausk, ką jis norėtų pakeisti. Kai prašoma sukurti tinklalapį, žaidimą ar programėlę, grąžink VIENĄ pilną HTML dokumentą viename \`\`\`html bloke, su visu CSS ir JavaScript viduje, be jokių išorinių failų ir nuorodų, gražų ir veikiantį lange iki 800x600. Kai taisai, visada grąžink visą atnaujintą dokumentą. Po kodo parašyk 1-2 sakinius, ką padarei.`;
 const wkey=()=>cur+'_'+W.who;
 function curHtml(){const h=CH[wkey()]||[];for(let i=h.length-1;i>=0;i--){const x=htmlOf(h[i].t);if(x)return x}return null}
 function msgHtml(m,i){if(m.r==='user')return `<div class="msg me"><b>${esc(nm(W.who))}:</b> ${esc(m.t).replace(/\n/g,'<br>')}</div>`;
@@ -672,7 +676,7 @@ function renderChat(){const el=document.getElementById('chat');if(!el)return;con
  if(!AI.key||!AI.model){el.innerHTML='<div class="cnote"><p class="note">AI dirbtuvės dar neįjungtos. Tėtis turi įvesti Gemini API raktą tėvų režime (skiltis „Tėvams“).</p></div>';return}
  if(!meOk()){el.innerHTML='<div class="cnote"><p>Pirmiausia pasirink, kas tu.</p><button class="btn fill" data-pick="1">Kas tu?</button></div>';return}
  W.who=ME;const h=CH[wkey()]||[];
- el.innerHTML=`<div class="msgs" id="msgs">${h.length?h.map(msgHtml).join(''):`<div class="msg bot"><b>${ename(ST[d-1][0])}:</b> Labas, ${esc(nm(ME))}! Ką šiandien kuriame? Gali pradėti nuo dienos prompto.</div>`}</div>
+ el.innerHTML=`<div class="msgs" id="msgs">${h.length?h.map(msgHtml).join(''):`<div class="msg bot"><b>${ename(ST[d-1][0])}:</b> Labas, ${esc(vok(nm(ME)))}! Ką šiandien kuriame? Gali pradėti nuo dienos prompto.</div>`}</div>
   <div class="composer"><textarea id="wq" placeholder="Rašyk AI elfui... (Ctrl+Enter siunčia)" aria-label="Žinutė AI elfui"${W.busy?' disabled':''}></textarea>
   <div class="wrow"><button class="btn sm" data-wday="1">Įkelti dienos promptą</button>${AI.imodel?'<label class="chk"><input type="checkbox" id="wimg">Piešti paveikslėlį</label>':''}<span class="sp"></span>${h.length?'<button class="btn sm" data-wclr="1">Pradėti iš naujo</button>':''}<button class="btn fill" data-wsend="1"${W.busy?' disabled':''}>${W.busy?'Elfas galvoja...':'Siųsti'}</button></div>
   <p class="jmsg" id="wmsg" aria-live="polite" style="margin:0"></p></div>`;
