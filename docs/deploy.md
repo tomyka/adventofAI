@@ -13,7 +13,13 @@ Owned by `devops`. Every step that touches the cloud waits for the owner's yes.
 
 ## Release
 
-1. Checks pass locally: `npx tsc --noEmit -p . && pnpm lint && pnpm build && supabase test db`, and `pnpm e2e`.
+Vercel deploys every push to `main` to production through its Git integration;
+other branches get preview deployments (R-13). CI (`.github/workflows/ci.yml`)
+runs on every push but does not gate the Vercel deploy, so `main` is pushed
+only after the checks pass locally.
+
+1. Checks pass locally (`CLAUDE.md` > Checks), and `pnpm e2e`. A branch push
+   first runs CI green before it reaches `main`.
 2. New migrations go first:
    ```sh
    vercel env pull "$SCRATCH/prod.env" --environment production --yes
@@ -21,8 +27,9 @@ Owned by `devops`. Every step that touches the cloud waits for the owner's yes.
    supabase db push --db-url "${POSTGRES_URL_NON_POOLING%%\?*}?sslmode=require"
    rm "$SCRATCH/prod.env"
    ```
-3. `vercel deploy --prod --yes`.
-4. Smoke check: `/prisijungti` shows "Prisijungti su Google"; a signed-out `/` and `/admin` redirect to it.
+3. Push to `main` (`GH_HOST=github.com git push origin main`); `vercel ls adventofai` shows the Production deployment Ready.
+4. Smoke check: `/prisijungti` shows "Prisijungti su Google"; a signed-out `/` and `/admin` redirect to it (a streamed redirect: HTTP 200 with `NEXT_REDIRECT;replace;/prisijungti`).
+5. Rollback: `vercel rollback` to the previous production deployment, then revert the commit on `main`.
 
 ## Adding the first admin to a new database
 
