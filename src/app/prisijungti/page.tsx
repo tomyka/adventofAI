@@ -15,7 +15,7 @@ export default async function SignIn({ searchParams }: { searchParams: Promise<{
         </div>
       ) : (
         <div className="box" style={{ display: "grid", gap: 12 }}>
-          <p style={{ margin: 0 }}>Prisijunk su savo Google paskyra. Elfas žinos, su kuo kalbasi, o pateiktas darbas bus tavo.</p>
+          <p style={{ margin: 0 }}>Prisijunk su savo Google paskyra. Taip kalendorius žinos, kad pateiktas darbas yra tavo.</p>
           {q.klaida && <p className="note" style={{ margin: 0 }}>Prisijungti nepavyko. Bandyk dar kartą.</p>}
           <SignInButton />
         </div>
