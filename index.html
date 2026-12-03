@@ -158,7 +158,15 @@ label.f{display:grid;gap:4px;font-weight:700;font-size:15px}
 .dots{display:flex;gap:6px}.dots i{width:9px;height:9px;border-radius:50%;background:#ffffff40}.dots i.on{background:#e2a72a}
 .ai{color:#e2a72a}
 .story{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:center}
-.sodas{width:100%;max-width:340px;justify-self:center;display:block}
+.sodas{width:100%;max-width:330px;justify-self:center;display:block;touch-action:pan-y;cursor:grab}
+.sodas line,.sodas path{stroke-linecap:round;fill:none}
+.kg{stroke:#c9adb2;stroke-width:1.3;opacity:.5}.kt{stroke:#7d6150;stroke-width:1}
+.kb{stroke:#b07a0c;stroke-width:4.6}.kh{stroke:#f7dc86;stroke-width:1.3}.kk{stroke:#c8233c;stroke-width:2.2}
+.nw{stroke-dasharray:1;stroke-dashoffset:1;animation:kgrow .9s ease-out forwards}
+@keyframes kgrow{to{stroke-dashoffset:0}}
+#kstar line{stroke-width:3}.kon line{stroke:#e2a72a}#kstar path{stroke:#7d6150;stroke-width:1.5}.koff{opacity:.45}.koff line{stroke:#c9adb2}
+#kstar.nw{stroke-dasharray:none;animation:kpop .6s ease-out backwards}@keyframes kpop{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){.nw{animation:none;stroke-dashoffset:0}}
 .cast{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:18px}
 .cast .box{display:flex;gap:12px;align-items:center;padding:12px}
 .cast svg,.quote svg{width:44px;height:76px;flex:none}
@@ -225,10 +233,10 @@ img.vw{height:auto}
    <p>Kalėdų Senelio dirbtuvėse stovi <b>Svajonių staklės</b>. Jos audžia dovanas iš vaikų idėjų, o jų širdis yra didžiulis šiaudinis sodas iš 24 auksinių šiaudelių.</p>
    <p>Šiais metais į dirbtuves įsėlino <b>Pilkasis Nuobodis</b>. Jis išvogė visus 24 šiaudelius ir išbarstė juos po užduotis, kurias įveikti gali tik tikri kūrėjai. Staklės sustojo.</p>
    <p>Padėti atskubėjo keturi <b>AI elfai</b>: <b><span class="ai">AI</span>stė</b>, <b><span class="ai">AI</span>das</b>, <b><span class="ai">AI</span>varas</b> ir <b><span class="ai">AI</span>rida</b>. Jie moka programuoti, piešti ir rašyti greičiau už bet ką pasaulyje. Bet turi vieną paslaptį: patys nieko nesugalvoja. Jų magija veikia tik tada, kai žmogus duoda gerą idėją ir tikslų burtažodį.</p>
-   <p>Todėl elfai kviečia drąsius kūrėjus: <b data-crew="1"></b>. Prie jų gali prisijungti ir daugiau kūrėjų, net senelis. Kiekviena įveikta diena grąžina vieną šiaudelį. Dienos geriausias kūrėjas suka skanėstų ratą, o per Kūčias, kai sodas bus vėl sveikas, Svajonių staklės vėl pradės austi.</p>
+   <p>Todėl elfai kviečia drąsius kūrėjus: <b data-crew="1"></b>. Prie jų gali prisijungti ir daugiau kūrėjų, net senelis. Kiekviena įvertinta diena grąžina vieną sodo dalį, ir sodas vėl auga. Dienos geriausias kūrėjas suka skanėstų ratą, o per Kūčias, kai sodas bus vėl sveikas, Svajonių staklės vėl pradės austi.</p>
    <p><b id="sodn"></b></p>
   </div>
-  <svg class="sodas" id="sodas" viewBox="0 0 300 300" role="img" aria-label="Šiaudinis sodas: surinkti šiaudeliai"></svg>
+  <svg class="sodas" id="sodas" viewBox="0 0 300 410" role="img" aria-label="Kabantis šiaudinis sodas: surinktos dalys. Galima pasukti pele ar pirštu."></svg>
  </div>
  <div class="cast" id="cast"></div>
 </div></section>
@@ -253,6 +261,9 @@ img.vw{height:auto}
      <label class="f">Pokalbių ir kodo modelis<select id="aimod"></select></label>
      <label class="f">Paveikslėlių modelis<select id="aiimg"></select></label>
      <button class="btn fill" id="aisave" type="button">Išsaugoti AI nustatymus</button><p class="jmsg" id="aimsg" aria-live="polite"></p></div>
+    <div class="f" style="display:grid;gap:6px;border-top:1px solid var(--line);padding-top:10px"><b style="font-size:15px">Šeimos nuoroda (bendri duomenys)</b>
+     <p class="note" style="margin:0" id="fmsg"></p>
+     <div style="display:flex;gap:8px;flex-wrap:wrap"><input type="text" id="flink" readonly style="flex:1 1 200px" aria-label="Šeimos nuoroda"><button class="btn" id="fcopy" type="button">Kopijuoti</button><button class="btn" id="fnew" type="button">Sukurti šeimos nuorodą</button></div></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="nsave">Išsaugoti vardus</button><button class="btn" id="unlock">Atrakinti visas dureles</button><button class="btn" id="pout">Išeiti</button></div>
    </div></div>
   <div class="box"><h3>Praleidote dieną?</h3><p>Pateikti galima ir vėliau, kol tėvai dar neįvertino. Kalendorius prasidėjo gruodžio 1, tad pirmas tris dienas patogu pasivyti savaitgalį.</p><p class="note" id="smode"></p></div>
@@ -383,10 +394,54 @@ const mini=i=>`<svg viewBox="0 0 100 168" class="still" aria-hidden="true">${elf
 const SOD=(()=>{const T=[150,22],B=[150,200],L=[62,111],Rr=[238,111],F=[118,128],K=[182,94],E=[];
  [L,Rr,F,K].forEach(v=>{E.push([T,v]);E.push([B,v])});E.push([L,F],[F,Rr],[Rr,K],[K,L]);
  [[62,170],[238,170],[150,262]].forEach(([cx,cy])=>{const t=[cx,cy-22],r=[cx+15,cy],b=[cx,cy+22],l=[cx-15,cy];E.push([t,r],[r,b],[b,l],[l,t])});return E})();
-function renderStory(){const done=d=>!!EV[d];let n=0;
- document.getElementById('sodas').innerHTML=`<path d="M150 0V22M62 111V148M238 111V148M150 200V240" stroke="#c9adb2" stroke-width="1.2"/>`+SOD.map((e,i)=>{const on=done(i+1);if(on)n++;
-  return `<line x1="${e[0][0]}" y1="${e[0][1]}" x2="${e[1][0]}" y2="${e[1][1]}" stroke="${on?'#e2a72a':'#c9adb255'}" stroke-width="${on?5:3}" stroke-linecap="round"><title>${i+1} diena</title></line>`}).join('');
- document.getElementById('sodn').textContent=`Surinkta ${n} iš 24 šiaudelių.`;
+/* Kabantis sodas: 24 parts in 3D (y points down), one per evaluated day */
+const KAB=(()=>{const oct=(c,r)=>{const[x,y,z]=c;return{T:[x,y-r,z],B:[x,y+r,z],M:[[x+r,y,z],[x,y,z+r],[x-r,y,z],[x,y,z-r]]}},
+ ed=o=>o.M.flatMap((m,i)=>[[o.T,m],[o.B,m],[m,o.M[(i+1)%4]]]),
+ tas=b=>[...Array(5)].map((_,j)=>{const a=j*1.2566;return[b,[b[0]+Math.cos(a)*6,b[1]+20,b[2]+Math.sin(a)*6]]}),
+ G=oct([0,0,0],100),P=[];
+ G.M.forEach(m=>P.push({n:'viršutinis šiaudelis',s:[[G.T,m]]}));
+ G.M.forEach((m,i)=>P.push({n:'juosmens šiaudelis',s:[[m,G.M[(i+1)%4]]]}));
+ G.M.forEach(m=>P.push({n:'apatinis šiaudelis',s:[[G.B,m]]}));
+ const side=G.M.map(m=>oct([m[0],m[1]+52,m[2]],22));
+ side.forEach((o,i)=>P.push({n:'šoninis sodukas',s:ed(o),t:[[G.M[i],o.T]]}));
+ const inn=oct([0,-12,0],28),low=oct([0,154,0],34),sm=oct([0,216,0],16);
+ P.push({n:'vidinis sodukas',s:ed(inn),t:[[G.T,inn.T]]});
+ P.push({n:'apatinis sodas',s:ed(low),t:[[G.B,low.T]]});
+ P.push({n:'mažasis sodukas',s:ed(sm),t:[[low.B,sm.T]]});
+ side.forEach(o=>P.push({n:'kutas',k:tas(o.B)}));
+ P.push({n:'kabliukas ir žvaigždė',t:[[G.T,[0,-128,0]]],k:tas(sm.B),star:1});
+ return P})();
+const KRED=!!window.matchMedia?.('(prefers-reduced-motion:reduce)').matches,KV={a:.7,n:-1,L:[],star:null,on:false,raf:0,last:0,drag:null};
+function kabP(pt,a,sw){let[x,y,z]=pt;const ca=Math.cos(a),sa=Math.sin(a);[x,z]=[x*ca+z*sa,-x*sa+z*ca];
+ const dy=y+160,cs=Math.cos(sw),ss=Math.sin(sw);[x,y]=[x*cs-dy*ss,-160+x*ss+dy*cs];
+ [y,z]=[y*.985-z*.174,y*.174+z*.985];const k=560/(560+z)*.86;return[150+x*k,178+y*k,z]}
+function kabDraw(){const a=KV.a,sw=KRED?0:Math.sin(performance.now()/1000*.9)*.05,f=v=>v.toFixed(1);
+ for(const[l,sg,b]of KV.L){const p=kabP(sg[0],a,sw),q=kabP(sg[1],a,sw);
+  l.setAttribute('x1',f(p[0]));l.setAttribute('y1',f(p[1]));l.setAttribute('x2',f(q[0]));l.setAttribute('y2',f(q[1]));
+  if(b)l.style.opacity=(.6+.4*Math.min(1,Math.max(0,(80-(p[2]+q[2])/2)/160))).toFixed(2)}
+ const c=kabP([0,-140,0],a,sw);KV.star.setAttribute('transform',`translate(${f(c[0])} ${f(c[1])})`)}
+function kabBuild(n){const svg=document.getElementById('sodas');let seen=0;try{seen=+(localStorage.getItem('aiadv_sod')||0)}catch(e){}
+ seen=Math.min(seen,n);const it=[],add=(sg,c,st,b)=>it.push([sg,c,st,b]);
+ KAB.forEach(p=>[...(p.t||[]),...(p.s||[]),...(p.k||[])].forEach(sg=>add(sg,'kg')));
+ let d=0;KAB.slice(0,n).forEach((p,i)=>{const nw=i>=seen,c=nw?' nw':'',st=nw?`animation-delay:${(d++*.9).toFixed(1)}s`:'';
+  (p.t||[]).forEach(sg=>add(sg,'kt'+c,st));(p.s||[]).forEach(sg=>{add(sg,'kb'+c,st,1);add(sg,'kh'+c,st,1)});(p.k||[]).forEach(sg=>add(sg,'kk'+c,st))});
+ const rays=[...Array(8)].map((_,i)=>{const a=i*.7854,r=i%2?8:14;return`<line x1="0" y1="0" x2="${(Math.sin(a)*r).toFixed(1)}" y2="${(-Math.cos(a)*r).toFixed(1)}"/>`}).join('');
+ const stc=n>=24?(seen<24?'kon nw':'kon'):'koff',std=n>=24&&seen<24?` style="animation-delay:${(Math.max(0,d-1)*.9).toFixed(1)}s"`:'';
+ svg.innerHTML=it.map(([,c,st])=>`<line class="${c}" pathLength="1"${st?` style="${st}"`:''}/>`).join('')+`<g id="kstar" class="${stc}"${std}><path d="M0 -14V-26a5 5 0 1 1 5 -5"/>${rays}</g>`;
+ const ls=svg.querySelectorAll(':scope>line');KV.L=it.map((x,i)=>[ls[i],x[0],x[3]]);KV.star=svg.querySelector('#kstar');
+ try{localStorage.setItem('aiadv_sod',n)}catch(e){}
+ document.getElementById('sodn').textContent=`Surinkta ${n} iš 24 sodo dalių.`+(n<24?` Kita dalis: ${KAB[n].n}.`:' Sodas vėl sveikas!')+(n>seen?` Ką tik prisikabino: ${KAB[n-1].n}!`:'')}
+function kabLoop(ts){KV.raf=0;if(!KV.on||document.hidden)return;const dt=ts-KV.last;
+ if(dt>=30){KV.last=ts;if(!KV.drag)KV.a+=Math.min(dt,100)/1000*.25;kabDraw()}KV.raf=requestAnimationFrame(kabLoop)}
+function kabGo(){if(!KV.raf&&KV.on&&!KRED&&window.requestAnimationFrame){KV.last=performance.now();KV.raf=requestAnimationFrame(kabLoop)}}
+(()=>{const svg=document.getElementById('sodas');
+ svg.addEventListener('pointerdown',e=>{KV.drag={x:e.clientX,a:KV.a};svg.setPointerCapture?.(e.pointerId)});
+ svg.addEventListener('pointermove',e=>{if(!KV.drag)return;KV.a=KV.drag.a+(e.clientX-KV.drag.x)/60;if(KRED)kabDraw()});
+ ['pointerup','pointercancel'].forEach(t=>svg.addEventListener(t,()=>{KV.drag=null}));
+ document.addEventListener('visibilitychange',kabGo);
+ if(window.IntersectionObserver)new IntersectionObserver(es=>{KV.on=es[0].isIntersecting;kabGo()}).observe(svg);else{KV.on=true;kabGo()}})();
+function renderStory(){let n=0;for(let d=1;d<=24;d++)if(EV[d])n++;
+ if(n!==KV.n){KV.n=n;kabBuild(n);kabDraw()}
  document.querySelectorAll('[data-crew]').forEach(b=>{b.textContent=crew()||'tave'});
  document.getElementById('who').textContent=ks().length?'Kūrėjai: '+crew():'Dalyvius prideda tėtis tėvų režime.'}
 const CR=['Idėja ir kūrybiškumas','Veikia, užbaigta','Darbas su AI (promptai)','Pastangos ir pristatymas'];
@@ -397,6 +452,14 @@ const TREATS0=[
 {n:'Antistresinis žaisliukas',q:1},{n:'Kuponas: 30 min. vėliau miegoti',q:2},{n:'Kuponas: tu renkiesi vakarienę',q:1},{n:'Kuponas: diena be buities darbų',q:2},
 {n:'Kuponas: 30 min. papildomų žaidimų',q:2},{n:'Kuponas: pusryčiai į lovą',q:2},{n:'Kuponas: 10 min. pečių masažas',q:2},{n:'Kuponas: kitas išplauna tavo indus',q:2},{n:'Kuponas: tu renkiesi muziką automobilyje savaitę',q:1}];
 const LK='aiadv26c';
+/* Firebase web config (public by design; access is limited by Firestore rules and the unguessable family code). Empty = this device only. */
+const FB={apiKey:'',authDomain:'',projectId:'',appId:''};
+const FK='aiadv26f',MK='aiadv26m',FAMRE=/^[a-z0-9]{16,40}$/;
+const fam=(()=>{const q=new URLSearchParams(location.search).get('f');if(q&&FAMRE.test(q)){try{localStorage.setItem(FK,q)}catch(e){}return q}
+ let v='';try{v=localStorage.getItem(FK)||''}catch(e){}if(!FAMRE.test(v))return'';
+ const u=new URL(location.href);u.searchParams.set('f',v);history.replaceState(null,'',u);return v})();
+const famLink=c=>{const u=new URL(location.href);u.hash='';u.search='';u.searchParams.set('f',c);return u.toString()};
+const hasClaude=!!(window.claude&&window.claude.use);
 let S={names:[],off:[],treats:TREATS0,pin:'',all:false},SUB={},EV={};
 let db=null,parent=false,cur=0,editing={};
 try{const x=JSON.parse(localStorage.getItem(LK));if(x){Object.assign(S,x.S||{});SUB=x.SUB||{};EV=x.EV||{}}}catch(e){}
@@ -421,7 +484,7 @@ const left=()=>{const u=used();return S.treats.map(t=>({n:t.n,q:+t.q||0,l:Math.m
 /* persistence: db when available, localStorage always as mirror */
 const chains={};
 function put(path,obj){saveLocal();if(!db)return Promise.resolve();
- chains[path]=(chains[path]||Promise.resolve()).then(()=>db.doc(path).set(JSON.parse(JSON.stringify(obj)))).catch(e=>{setSync(e&&e.code==='quota_exceeded'?'Duomenų bazė pilna, išsaugota tik šiame įrenginyje':'Nepavyko išsaugoti, bandykite dar kartą')});return chains[path]}
+ chains[path]=(chains[path]||Promise.resolve()).then(()=>db.doc(path).set(JSON.parse(JSON.stringify(obj)))).catch(e=>{setSync(e&&(e.code==='quota_exceeded'||e.code==='resource-exhausted')?'Duomenų bazė pilna, išsaugota tik šiame įrenginyje':'Nepavyko išsaugoti, bandykite dar kartą')});return chains[path]}
 const putSub=(d,k)=>put('subs/d'+d+'_'+k,SUB[d+'_'+k]||{gone:true});
 const putEv=d=>put('evals/d'+d,EV[d]||{gone:true});
 const putS=()=>put('family/settings',S);
@@ -446,6 +509,9 @@ function renderTreats(){const L=left();
 function renderParent(){document.getElementById('pform').style.display=parent?'none':'flex';const pt=document.getElementById('ptools');pt.hidden=!parent;pt.style.display=parent?'grid':'none';
  document.getElementById('pmsg').textContent=parent?'Tėvų režimas įjungtas: galite vertinti darbus ir keisti skanėstų sąrašą.':S.pin?'Įveskite PIN, kad galėtumėte vertinti.':'Sukurkite PIN (bent 4 skaitmenys). Tai ne slaptažodis, nenaudokite tikro PIN kodo.';
  document.getElementById('pgo').textContent=S.pin?'Įjungti':'Sukurti PIN';
+ const fb=document.getElementById('flink').closest('.f');fb.hidden=hasClaude;fb.style.display=hasClaude?'none':'grid';
+ document.getElementById('flink').value=fam?famLink(fam):'';document.getElementById('fcopy').hidden=!fam;document.getElementById('fnew').hidden=!!fam;
+ document.getElementById('fmsg').textContent=!FB.projectId?'Bendra duomenų bazė dar nesukonfigūruota, duomenys saugomi tik šioje naršyklėje.':fam?'Atidarykite šią nuorodą telefone ir kituose įrenginiuose: visi matys tuos pačius dalyvius, darbus ir vertinimus. Nuorodos neviešinkite.':'Sukurkite šeimos nuorodą: šio įrenginio duomenys bus perkelti į bendrą duomenų bazę.';
  document.getElementById('plist').innerHTML=S.names.map((n,k)=>`<div style="display:flex;gap:8px"><input type="text" data-pn="${k}" value="${esc(n)}" aria-label="Dalyvio vardas"${S.off[k]?' disabled':''}><button class="btn" data-off="${k}">${S.off[k]?'Grąžinti':'Slėpti'}</button></div>`).join('')||'<p class="note">Dar niekas neprisijungė.</p>';
  if(parent&&AI.model&&!document.getElementById('aimod').options.length){document.getElementById('aimod').innerHTML=`<option>${esc(AI.model)}</option>`;document.getElementById('aiimg').innerHTML=`<option value="">Nenaudoti</option>${AI.imodel?`<option selected>${esc(AI.imodel)}</option>`:''}`;document.getElementById('aimsg').textContent='AI dirbtuvės įjungtos.'}
  document.getElementById('unlock').textContent=S.all?'Rakinti pagal datą':'Atrakinti visas dureles'}
@@ -603,6 +669,10 @@ document.getElementById('join').addEventListener('submit',e=>{e.preventDefault()
  const ex=S.names.findIndex(n=>n.toLowerCase()===v.toLowerCase());
  if(ex>=0){if(S.off[ex]){S.off[ex]=false;putS();renderAll();m.textContent=v+' vėl dalyvauja.'}else m.textContent=v+' jau dalyvauja.';i.value='';return}
  S.names.push(v);S.off[S.names.length-1]=false;putS();renderAll();i.value='';m.textContent=v+' pridėtas.'});
+document.getElementById('fnew').addEventListener('click',()=>{if(!FB.projectId)return;const b=new Uint8Array(16);crypto.getRandomValues(b);
+ const c=Array.from(b,x=>(x%36).toString(36)).join('')+Date.now().toString(36);location.href=famLink(c)});
+document.getElementById('fcopy').addEventListener('click',e=>{const i=document.getElementById('flink');i.select();
+ (navigator.clipboard?navigator.clipboard.writeText(i.value):Promise.reject()).then(()=>{e.target.textContent='Nukopijuota'},()=>{document.execCommand('copy');e.target.textContent='Nukopijuota'})});
 document.getElementById('unlock').addEventListener('click',()=>{S.all=!S.all;putS();renderAll()});
 document.getElementById('trows').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b){readRows();S.treats.splice(+b.dataset.del,1);renderTreats()}});
 const readRows=()=>{S.treats=[...document.querySelectorAll('#trows .tr-row')].map(r=>({n:r.querySelector('[data-f=n]').value.trim(),q:Math.max(0,parseInt(r.querySelector('[data-f=q]').value)||0)})).filter(t=>t.n)};
@@ -659,9 +729,23 @@ renderAll();
 /* shared storage: kids submit on one device, parent judges from another */
 const mode=t=>{document.getElementById('smode').textContent=t};
 setSync('Jungiamasi...');mode('');
-const use=window.claude&&window.claude.use?window.claude.use('db'):Promise.resolve(null);
-use.then(x=>{if(!x){setSync('Išsaugoma tik šiame įrenginyje');mode('Darbai ir vertinimai saugomi tik šioje naršyklėje. Naudokite vieną šeimos kompiuterį.');return}
- db=x;let first=true;const timer=setTimeout(()=>setSync('Duomenys dar nepasiekiami, rodoma paskutinė kopija'),10000);
+const loadJs=src=>new Promise((ok,no)=>{const t=document.createElement('script');t.src=src;t.onload=ok;t.onerror=no;document.head.appendChild(t)});
+/* Firestore under families/<code>/, exposed with the same doc/collection shape as the artifact db */
+async function firebaseDb(){const V='https://www.gstatic.com/firebasejs/10.14.1/';
+ await loadJs(V+'firebase-app-compat.js');await loadJs(V+'firebase-firestore-compat.js');
+ const fs=firebase.initializeApp(FB).firestore();await fs.enablePersistence({synchronizeTabs:true}).catch(()=>{});
+ const base='families/'+fam+'/',live=r=>({onSnapshot:(cb,err)=>r.onSnapshot({includeMetadataChanges:true},cb,err),set:o=>r.set(o),get:o=>r.get(o)});
+ return{doc:p=>live(fs.doc(base+p)),collection:p=>live(fs.collection(base+p))}}
+/* first connect from a device that already has data: copy what the family db lacks, once per family */
+async function migrate(){let m='';try{m=localStorage.getItem(MK)||''}catch(e){}if(m===fam||!(S.names.length||Object.keys(SUB).length||Object.keys(EV).length))return;
+ const src={source:'server'},cp=(p,v)=>db.doc(p).get(src).then(s=>s.exists?null:db.doc(p).set(JSON.parse(JSON.stringify(v))));
+ const st=await db.doc('family/settings').get(src);
+ await Promise.all([...(!st.exists||!(st.data().names||[]).length?[db.doc('family/settings').set(JSON.parse(JSON.stringify(S)))]:[]),
+  ...Object.keys(SUB).map(k=>cp('subs/d'+k,SUB[k])),...Object.keys(EV).map(d=>cp('evals/d'+d,EV[d]))]);
+ try{localStorage.setItem(MK,fam)}catch(e){}}
+const use=hasClaude?window.claude.use('db'):FB.projectId&&fam?firebaseDb():Promise.resolve(null);
+use.then(async x=>{if(!x){setSync('Išsaugoma tik šiame įrenginyje');mode(FB.projectId?'Darbai ir vertinimai saugomi tik šioje naršyklėje. Tėvų režime sukurkite šeimos nuorodą, kad jie būtų matomi ir kituose įrenginiuose.':'Darbai ir vertinimai saugomi tik šioje naršyklėje. Naudokite vieną šeimos kompiuterį.');return}
+ db=x;if(!hasClaude)await migrate().catch(()=>setSync('Nepavyko perkelti šio įrenginio duomenų, bandysime dar kartą'));let first=true;const timer=setTimeout(()=>setSync('Duomenys dar nepasiekiami, rodoma paskutinė kopija'),10000);
  const ok=m=>{if(!m.fromCache){clearTimeout(timer);setSync('Sinchronizuota');mode('Darbai ir vertinimai sinchronizuojami tarp jūsų įrenginių.')}};
  const err=()=>{clearTimeout(timer);setSync('Ryšys nutrūko, išsaugoma šiame įrenginyje')};
  db.doc('family/settings').onSnapshot(s=>{ok(s.metadata);if(s.exists){const v=s.data();S=Object.assign({},S,JSON.parse(JSON.stringify(v)));if(!Array.isArray(S.treats))S.treats=TREATS0;fixN()}else if(first&&!s.metadata.fromCache){putS()}first=false;saveLocal();renderAll()},err);
