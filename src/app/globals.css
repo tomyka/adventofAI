@@ -100,8 +100,15 @@ a {
     sans-serif;
 }
 .btn {
+  /* one box model for <button> and <a>, so neighbours share height and baseline */
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  text-align: center;
+  text-decoration: none;
+  line-height: 1.2;
   font:
-    700 16px var(--f-body),
+    700 16px/1.2 var(--f-body),
     sans-serif;
   min-height: 44px;
   padding: 8px 16px;
@@ -234,7 +241,7 @@ label.f {
   display: grid;
   gap: 4px;
   font-weight: 700;
-  font-size: 15px;
+  font-size: 16px;
 }
 .ov {
   position: fixed;
@@ -320,7 +327,7 @@ label.f {
   grid-template-columns: minmax(0, 1fr) 84px;
   gap: 8px;
   align-items: center;
-  font-size: 15px;
+  font-size: 16px;
 }
 .tot {
   font:
@@ -363,7 +370,7 @@ label.f {
   min-width: 44px;
 }
 .note {
-  font-size: 14px;
+  font-size: 16px;
   color: var(--mut);
 }
 .sync {
@@ -1531,9 +1538,10 @@ a.dl:hover {
   min-height: 54px;
 }
 .btn.sm {
-  min-height: 36px;
-  padding: 4px 12px;
-  font-size: 14.5px;
+  /* same size as every other button: a smaller one beside 44px controls looked off */
+  min-height: 44px;
+  padding: 8px 16px;
+  font-size: 16px;
 }
 .btn.sm.on {
   background: var(--gold);
@@ -1599,10 +1607,29 @@ a.dl:hover {
   align-content: start;
 }
 .agrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
-  gap: 18px;
-  align-items: start;
+  /* two balanced columns on a desktop, one on a phone; boxes never split */
+  columns: 2 440px;
+  column-gap: 18px;
+}
+.agrid > * {
+  break-inside: avoid;
+  margin-bottom: 18px;
+}
+/* member rows: a divider and room between people */
+.wrow:has(> .chk) {
+  gap: 8px 16px;
+}
+/* email on its own line, then the choices and the save button on one line;
+   !important only because Members.tsx still sets flex inline on the email */
+.wrow:has(> .chk) > .note {
+  flex: 1 1 100% !important;
+}
+.wrow:has(> .chk) > .btn {
+  margin-left: auto;
+}
+.adm .wrow:has(> .chk):not(:last-of-type) {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
 }
 .adm {
   display: grid;
@@ -1742,11 +1769,6 @@ a.dl:hover {
   .tabs {
     mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
   }
-}
-a.btn {
-  text-decoration: none;
-  display: inline-grid;
-  place-items: center;
 }
 /* welcome (signed-out visitors) */
 .whero {
@@ -2099,7 +2121,7 @@ dl.crit-scores {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 2px 18px;
-  font-size: 15px;
+  font-size: 16px;
 }
 dl.crit-scores > div {
   display: flex;
@@ -2178,12 +2200,6 @@ dl.crit-scores dd {
 /* /admin?d=N#dN lands below the sticky 60px menu */
 .qd {
   scroll-margin-top: 76px;
-}
-/* the treat list needs room for names: two columns wide on a big screen */
-@media (min-width: 1200px) {
-  .agrid > .adm:has(.tr-row) {
-    grid-column: span 2;
-  }
 }
 @media (max-width: 560px) {
   .wide-only {
