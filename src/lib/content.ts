@@ -254,7 +254,7 @@ export const ename = (i: number) => "AI" + ELVES[i].n;
 export const ST: [number, string][] = [
   [
     1,
-    "Pirmas šiaudelis paslėptas pokalbyje. Paklausk Gemini apie Kalėdas pasaulyje. Jis žino daug, bet ne visada teisingai.",
+    "Pirma laiško skiautė paslėpta pokalbyje. Paklausk Gemini apie Kalėdas pasaulyje. Jis žino daug, bet ne visada teisingai.",
   ],
   [1, "Pilkasis Nuobodis supainiojo mano burtažodžius, jie tapo miglotai neaiškūs. Išmokyk mane tikslių burtažodžių!"],
   [2, "Nuobodis tvirtina, kad niekas nebežino, ko nori. Parašyk savo norų laišką Kalėdų Seneliui!"],
@@ -270,15 +270,15 @@ export const ST: [number, string][] = [
   [1, "Aš moku mokyti! Išmok iš manęs ką nors naujo ir perduok kitiems."],
   [2, "Šiandien ekranai ilsisi. Nuobodis labiausiai bijo šeimos juoko prie stalo žaidimo."],
   [2, "Tavo sargas-žvėrelis tapo didvyriu. Dirbtuvės nori komikso apie jo žygdarbius!"],
-  [3, "Svajonių staklės sukasi tik skambant muzikai. Sukurk instrumentą ir pagrok!"],
+  [3, "Nuobodis nemėgsta muzikos. Sukurk instrumentą ir pagrok!"],
   [0, "Nuobodis prirašė ilgų ir painių raštų. Paversk juos trumpais ir aiškiais."],
   [0, "Šiandien meistras esi tu: pasakyk Gemini, ką pakeisti tavo žaidime."],
   [1, "Senoviniai Kūčių burtai saugo dirbtuves. Sukurk skaitmeninius burtus."],
   [2, "Vieni mes silpni, kartu nenugalimi. Šiandien kuriame visi kartu."],
   [0, "Prieš šventes visi ieško dovanų. Pasiųsk Gemini į didelę paiešką ir išsirink geriausią."],
-  [1, "Liko trys šiaudeliai. Didžiajam kūriniui reikia didelio plano."],
-  [3, "Staklės jau beveik sukasi! Nušlifuok savo kūrinį, kad blizgėtų."],
-  [2, "Paskutinis šiaudelis - tavo premjera. Šiandien Svajonių staklės vėl audžia!"],
+  [1, "Liko trys skiautės. Didžiajam kūriniui reikia didelio plano."],
+  [3, "Laiškas jau beveik sveikas! Nušlifuok savo kūrinį, kad blizgėtų."],
+  [2, "Paskutinė skiautė - tavo premjera. Šiandien laiškas vėl sveikas ir keliauja pas Kalėdų Senelį!"],
 ];
 export const CR = ["Idėja", "Padaryta, ką reikėjo pateikti", "Kaip kalbėjosi su Gemini", "Pastangos ir pristatymas"];
 export const TREATS0: { n: string; q: number }[] = [

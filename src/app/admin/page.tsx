@@ -10,6 +10,8 @@ import { EvalForm } from "@/components/admin/EvalForm";
 import { Members } from "@/components/admin/Members";
 import { Treats } from "@/components/admin/Treats";
 import { SettingsForm } from "@/components/admin/SettingsForm";
+import { LetterForm } from "@/components/admin/LetterForm";
+import { getLetterText } from "@/lib/letter-data";
 
 export default async function Admin({ searchParams }: { searchParams: Promise<{ d?: string }> }) {
   const f = await requireAdmin();
@@ -19,6 +21,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
   const { data, error } = await sb.from("submissions").select("day,member_id,link,what,prompt,bonus,submitted_at");
   if (error) throw new Error("Nepavyko įkelti pateikimų.");
   const subs = (data ?? []) as Submission[];
+  const letter = await getLetterText();
 
   const days = [...new Set(subs.map((v) => v.day))].sort((a, b) => a - b);
   const waiting = days.filter((d) => !f.evals.some((e) => e.day === d));
@@ -109,6 +112,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
           <Members members={f.members} meId={f.me.id} />
           <Treats treats={f.settings.treats} left={left} />
           <SettingsForm s={f.settings} skillText={gemText()} />
+          <LetterForm text={letter} revealed={f.evals.length} />
         </div>
       </div>
     </section>

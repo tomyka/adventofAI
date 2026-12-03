@@ -9,7 +9,7 @@
     "lint": "eslint",
     "e2e": "e2e/run.sh",
     "personas": "e2e/personas.sh",
-    "test": "node --test src/lib/content.test.ts",
+    "test": "node --test src/lib/*.test.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },

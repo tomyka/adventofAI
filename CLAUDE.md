@@ -3,7 +3,8 @@
 AI advento kalendorius: a Lithuanian family advent calendar. 24 daily tasks
 teach the family to create with AI; the work itself happens in the Gemini app
 (family Google AI plan), and the calendar keeps hand-ins, parent scoring, the
-treat wheel and the Kabantis sodas progress art. Desktop first, phone second.
+treat wheel and the torn letter puzzle (a secret letter to Santa, one piece back
+per scored day). Desktop first, phone second.
 
 @AGENTS.md
 

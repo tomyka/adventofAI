@@ -4,6 +4,7 @@ import { z } from "zod";
 import { getFamily } from "@/lib/family";
 import { supabaseServer } from "@/lib/supabase/server";
 import { CR } from "@/lib/content";
+import { LETTER_MAX, ranksFor, splitLetter } from "@/lib/letter";
 
 /* Server actions can be called by anyone with a direct POST, so each one checks who is calling.
    Row level security in the database is the second, independent check. */
@@ -103,6 +104,31 @@ export async function saveEvaluation(day: number, scores: Record<string, number[
       evaluated_at: new Date().toISOString(),
     });
     return error ? bad("Nepavyko išsaugoti vertinimo.") : { ok: true };
+  });
+}
+
+/* the secret letter: torn into 24 pieces; the first save picks a random order, later edits keep it (#14) */
+export async function saveLetter(text: string) {
+  return run(async () => {
+    await admin();
+    const v = z
+      .string()
+      .max(LETTER_MAX * 2)
+      .safeParse(text);
+    if (!v.success) return bad(`Laiškas per ilgas: daugiausia ${LETTER_MAX} ženklų.`);
+    const s = splitLetter(v.data);
+    if (!s.ok) return bad(s.error);
+    const sb = await supabaseServer();
+    const { data: old, error: readError } = await sb.from("letter_pieces").select("piece,rank").order("piece");
+    if (readError) return bad("Nepavyko išsaugoti laiško.");
+    const ranks = ranksFor(
+      old?.length ? old.map((r) => r.rank as number) : null,
+      () => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32,
+    );
+    const { error } = await sb
+      .from("letter_pieces")
+      .upsert(s.pieces.map((t, i) => ({ piece: i + 1, text: t, rank: ranks[i] })));
+    return error ? bad("Nepavyko išsaugoti laiško.") : { ok: true };
   });
 }
 

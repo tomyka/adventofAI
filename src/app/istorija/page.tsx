@@ -2,25 +2,27 @@ import { requireMember } from "@/lib/family";
 import { ELVES } from "@/lib/content";
 import { players } from "@/lib/game";
 import { ElfMini } from "@/components/ElfMini";
-import { Sodas } from "@/components/Sodas";
+import { Letter } from "@/components/Letter";
+import { getRevealed } from "@/lib/letter-data";
 
 const crew = (n: string[]) => (n.length < 2 ? (n[0] ?? "tave") : n.slice(0, -1).join(", ") + " ir " + n[n.length - 1]);
 
 export default async function Story() {
   const f = await requireMember();
+  const pieces = await getRevealed(f.evals.length);
   return (
     <section className="band" aria-label="Istorija">
       <div className="wrap">
         <div className="story">
           <div>
-            <h2>Istorija: Svajonių staklės</h2>
+            <h2>Istorija: Suplėšytas laiškas</h2>
             <p>
-              Kalėdų Senelio dirbtuvėse stovi <b>Svajonių staklės</b>. Jos audžia dovanas iš vaikų idėjų, o jų širdis
-              yra didžiulis šiaudinis sodas iš 24 auksinių šiaudelių.
+              Kažkas mūsų šeimoje parašė <b>slaptą laišką Kalėdų Seneliui</b>. Kas jame parašyta, kol kas nežino niekas,
+              išskyrus rašytoją.
             </p>
             <p>
-              Šiais metais į dirbtuves įsėlino <b>Pilkasis Nuobodis</b>. Jis išvogė visus 24 šiaudelius ir išbarstė juos
-              po užduotis, kurias įveikti gali tik tikri kūrėjai. Staklės sustojo.
+              Bet į namus įsėlino <b>Pilkasis Nuobodis</b>. Jis suplėšė laišką į 24 skiautes ir išbarstė jas po
+              užduotis, kurias įveikti gali tik tikri kūrėjai.
             </p>
             <p>
               Padėti atskubėjo keturi <b>AI elfai</b>:{" "}
@@ -40,17 +42,18 @@ export default async function Story() {
                 <span className="ai">AI</span>rida
               </b>
               . Jie moka programuoti, piešti ir rašyti greičiau už bet ką pasaulyje. Bet turi vieną paslaptį: patys
-              nieko nesugalvoja. Jų magija veikia tik tada, kai žmogus duoda gerą idėją ir tikslų burtažodį.
+              nieko nesugalvoja. Jų magija veikia tik tada, kai žmogus duoda gerą idėją ir tikslų prašymą.
             </p>
             <p>
               Todėl elfai kviečia drąsius kūrėjus: <b>{crew(players(f.members).map((m) => m.name))}</b>. Kiekviena
-              įvertinta diena grąžina vieną sodo dalį, ir sodas vėl auga. Dienos geriausias kūrėjas suka skanėstų ratą,
-              o per Kūčias, kai sodas bus vėl sveikas, Svajonių staklės vėl pradės austi.
+              įvertinta diena grąžina vieną laiško skiautę. Skiautės grįžta ne iš eilės, todėl spėliokite, kokių žodžių
+              trūksta. Dienos geriausias kūrėjas suka skanėstų ratą, o per Kūčias, kai laiškas bus vėl sveikas, jį
+              perskaitysime visi kartu.
             </p>
           </div>
-          <aside className="box sodbox">
-            <h3>Kabantis sodas</h3>
-            <Sodas n={f.evals.length} />
+          <aside className="box letbox">
+            <h3>Suplėšytas laiškas</h3>
+            <Letter pieces={pieces} revealed={f.evals.length} admin={f.me.is_admin} />
           </aside>
         </div>
         <div className="cast">

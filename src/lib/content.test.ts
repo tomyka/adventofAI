@@ -61,3 +61,7 @@ test("tasks speak about Gemini, not to an elf", () => {
   for (const x of D) for (const s of [x.k, x.r, x.b]) assert.doesNotMatch(s, /\belf(as|ui|u|o|ą)\b/i, x.t);
   assert.equal(CR[2], "Kaip kalbėjosi su Gemini");
 });
+
+test("story lines follow the torn letter, not the old straw loom", () => {
+  for (const [, s] of ST) assert.doesNotMatch(s, /šiaudel|stakl/i, s);
+});
