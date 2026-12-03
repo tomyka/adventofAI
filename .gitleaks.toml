@@ -1,0 +1,4 @@
+# gitleaks: the default rules (copied from tomyka/mychess). Add an allowlist entry only
+# for a value proven not to be a secret, and say why.
+[extend]
+useDefault = true

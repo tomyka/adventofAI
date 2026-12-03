@@ -95,15 +95,13 @@ export async function saveEvaluation(day: number, scores: Record<string, number[
     const sb = await supabaseServer();
     /* re-scoring keeps treats already won, so nobody spins twice */
     const { data: old } = await sb.from("evaluations").select("treats_won").eq("day", d).maybeSingle();
-    const { error } = await sb
-      .from("evaluations")
-      .upsert({
-        day: d,
-        scores: sc,
-        bonus: bo,
-        treats_won: old?.treats_won ?? {},
-        evaluated_at: new Date().toISOString(),
-      });
+    const { error } = await sb.from("evaluations").upsert({
+      day: d,
+      scores: sc,
+      bonus: bo,
+      treats_won: old?.treats_won ?? {},
+      evaluated_at: new Date().toISOString(),
+    });
     return error ? bad("Nepavyko išsaugoti vertinimo.") : { ok: true };
   });
 }

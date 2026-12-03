@@ -11,6 +11,20 @@ treat wheel and the Kabantis sodas progress art. Desktop first, phone second.
 `docs/agent-team.md` (roles, pipeline, working rules). Never invent a product
 rule: if the rulings do not state it, ask the owner.
 
+## Workflow
+
+Copied from `tomyka/mychess` (R-12).
+
+- Every substantive request becomes a GitHub issue in `tomyka/adventofAI`,
+  closed when its acceptance criteria are met (`docs/agents/issue-tracker.md`).
+- `size/large` work goes brainstorm -> spec -> plan before code; specs and
+  plans live in `docs/superpowers/{specs,plans}/`.
+- Trunk-based (R-13): work lands on `main`; only the lead commits. Every push
+  runs CI (`.github/workflows/ci.yml`); Vercel deploys `main` to production.
+- Agent team: roles in `.claude/agents/`; pipeline, working rules and which
+  team fits which change in `docs/agent-team.md`.
+- At the end of a larger piece of work the lead runs `retro` (vendored skill).
+
 ## Stack
 
 - Next.js 16 App Router (`src/app`), React 19, TypeScript, plain CSS
@@ -49,8 +63,16 @@ rule: if the rulings do not state it, ask the owner.
 Run before every commit, chained with `&&`, never piped:
 
 ```sh
-npx tsc --noEmit -p . && pnpm lint && pnpm build && supabase test db
+pnpm format:check && npx tsc --noEmit -p . && pnpm lint && pnpm test && pnpm build && supabase test db
 ```
+
+CI runs the same checks plus a gitleaks secret scan of the whole history on
+every push. Hooks in `.claude/settings.json` format and lint-fix every file an
+agent edits, refuse shell splices into `src/`, `supabase/` and `e2e/`, and
+protect the check configuration (`eslint.config.mjs`, `tsconfig.json`,
+`.prettierrc.json`, `.prettierignore`, `.gitleaks.toml`, `scripts/hooks/`,
+`.github/workflows/`, `.claude/settings.json`). If a check seems wrong, stop
+and tell the owner; never edit its configuration.
 
 With the dev server on port 3100 (`pnpm dev --port 3100`) and local Supabase
 running, `pnpm e2e` resets the local database, runs the pgTAP role tests and
@@ -59,8 +81,9 @@ seeds the persona stack for the persona testers.
 
 ## Deploy
 
-Production deploys come from `vercel deploy --prod` in this folder until
-`main` holds the Next.js app. A migration goes to production with
-`supabase db push --db-url <POSTGRES_URL_NON_POOLING>` before the deploy that
+Vercel deploys every push to `main` to production through its Git
+integration (R-13); `docs/deploy.md` is the runbook. Push to `main` only when
+the checks above pass. A migration goes to production with
+`supabase db push --db-url <POSTGRES_URL_NON_POOLING>` before the push that
 needs it. Cloud changes, secrets and anything that costs money wait for the
 owner's yes.

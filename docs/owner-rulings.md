@@ -16,3 +16,5 @@ are appended with the date.
 | R-9 | 2026-12-03 | First admin: the owner's Google account. Others are added in Admin. |
 | R-10 | 2026-12-03 | The repo is public: personas are fictional, and no real family names or emails go into code, seeds, tests, docs or issues. Real names stay only in the production database. |
 | R-11 | 2026-12-03 | A child too young for their own Gemini access does the task with a parent, who does the Gemini part on their own account and types the hand-in. |
+| R-12 | 2026-12-03 | Project setup and rules follow `tomyka/mychess` (#1): GitHub issues for every substantive request, epics with sub-issues, mychess-style labels, agent hooks, CI on every push, vendored `retro` and `writing-for-agents`. Scope: the process plus a light gate (format, typecheck, lint, unit tests, build, pgTAP, secret scan); no coverage thresholds, CRAP, knip, dependency-cruiser, mutation testing or unattended backlog runs. |
+| R-13 | 2026-12-03 | Trunk-based: `vercel` is merged into `main`, work lands on `main`, and Vercel deploys `main` to production. GitHub Pages and the legacy page are retired (R-1). |

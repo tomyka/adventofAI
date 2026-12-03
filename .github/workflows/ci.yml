@@ -1,0 +1,53 @@
+name: CI
+
+# Every push runs the checks CLAUDE.md lists (#1): format, typecheck, lint, unit tests,
+# build, the pgTAP role tests on a local Supabase, and a secret scan of the whole history.
+# Vercel deploys main to production through its Git integration; a red run here is the
+# signal not to promote it (R-13). Only actions from the `actions` org are used
+# (organisation rule); pnpm and the Supabase CLI come from npm.
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # Build-time placeholders: the build reads these, CI never talks to production.
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:55321
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-placeholder
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: pnpm
+        run: npm install -g "$(node -p "require('./package.json').packageManager")"
+      - run: pnpm install --frozen-lockfile
+      - name: Secret scan
+        run: docker run --rm -v "$GITHUB_WORKSPACE:/repo" zricethezav/gitleaks:v8.28.0 git /repo --no-banner --redact
+      - name: Format
+        run: pnpm format:check
+      - name: Typecheck
+        run: npx tsc --noEmit -p .
+      - name: Lint
+        run: pnpm lint
+      - name: Unit tests
+        run: pnpm test
+      - name: Build
+        run: pnpm build
+      - name: pgTAP role tests
+        run: |
+          npx --yes supabase@2.95.4 start -x studio,imgproxy,inbucket,edge-runtime,logflare,vector,realtime,storage-api,postgres-meta,supavisor
+          npx --yes supabase@2.95.4 test db
