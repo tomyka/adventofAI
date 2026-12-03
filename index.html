@@ -216,10 +216,9 @@ a.dl:hover{background:var(--door)}.dl.on{background:var(--red);color:#fff}.dl.on
 .dl i{width:9px;height:9px;border-radius:50%}.dl i.s{background:var(--ok)}.dl i.w{background:var(--gold)}
 .dmain{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line)}
 .taskd{border-bottom:1px solid var(--line);flex:none;max-height:58%;overflow-y:auto;background:var(--door)}
-.taskd summary{cursor:pointer;padding:14px 20px;display:grid;gap:4px;list-style:none}
-.taskd summary::-webkit-details-marker{display:none}
-.taskd summary h2{font-size:25px;margin:0}.taskd .meta{font-size:14px;color:var(--mut)}
-.taskd .more{font-size:13.5px;font-weight:800;color:var(--gold2)}.taskd[open] .more::after{content:" (slėpti)"}
+.dhead{padding:14px 20px 8px;display:grid;gap:4px}
+.dhead h2{font-size:25px;margin:0}.dhead .meta{font-size:14px;color:var(--mut)}
+.sug{text-align:left;font-weight:600;white-space:normal;margin-top:8px}
 .taskb{padding:2px 20px 18px;display:grid;gap:12px}
 .goal{background:light-dark(#fff6e0,#2c2010);border-radius:12px;padding:12px 16px;display:grid;gap:6px;border-left:5px solid var(--ok)}.goal p{margin:0}
 .chat{flex:1;display:flex;flex-direction:column;min-height:0}
@@ -234,6 +233,7 @@ a.dl:hover{background:var(--door)}.dl.on{background:var(--red);color:#fff}.dl.on
 .pvbody{flex:none;height:calc(100dvh - 60px - 54px - 64px);min-height:320px;display:flex;flex-direction:column;padding:12px;gap:10px}
 .pvbody .pvf{flex:1;height:auto;min-height:0}
 .pvbody .code{flex:0 0 42%;display:flex;flex-direction:column;gap:8px;min-height:0}.code textarea{flex:1;min-height:0}
+.pvbody.mini{height:auto;min-height:0}.pvbody.mini .pvempty{padding:14px}
 .pvempty{flex:1;display:grid;place-items:center;text-align:center;border:2px dashed var(--line);border-radius:14px;color:var(--mut);padding:24px;font-size:16px}
 .dres{padding:16px;display:grid;gap:14px;border-top:1px solid var(--line)}
 .day.big{grid-template-columns:210px minmax(0,1fr)}.day.big .dmain{display:none}
@@ -423,7 +423,7 @@ a.dl:hover{background:var(--door)}.dl.on{background:var(--red);color:#fff}.dl.on
 const CATS={pok:['Pokalbiai','#4fa3e0'],kur:['Kūryba','#e0609a'],kod:['Kodas','#e2a72a'],zai:['Žaidimai','#53b96a'],sau:['Saugumas','#9b7be0'],kom:['Komanda','#f07a3a']};
 /* one day = what to do (k), the concrete result to submit (r), bonus (b), first message to the elf (p) */
 const D=[
-{t:"Susipažink su AI elfu",c:"pok",m:20,k:"Pasikalbėk su AI elfu: užduok jam 5 klausimus apie Kalėdas.",r:"Tavo 5 klausimai ir smagiausias elfo atsakymas.",b:"Elfas parašo juokingą eilėraštį apie tavo mėgstamiausią maistą.",p:"Tu esi linksmas Kalėdų elfas Snaigius. Atsakinėk trumpai ir juokingai. Kodėl šiaurės elniai nebijo šalčio?"},
+{t:"Susipažink su AI elfu",c:"pok",m:20,k:"Pasikalbėk su AI elfu: užduok jam 5 klausimus apie Kalėdas.",r:"Tavo 5 klausimai ir smagiausias elfo atsakymas.",b:"Elfas parašo juokingą eilėraštį apie tavo mėgstamiausią maistą.",p:"Atsakinėk trumpai ir juokingai. Kodėl šiaurės elniai nebijo šalčio?"},
 {t:"Burtažodžių mokykla",c:"pok",m:25,k:"Paprašyk eilėraščio apie sniegą du kartus: pirmą kartą trumpai, antrą kartą labai tiksliai (kam, kiek eilučių, kokios nuotaikos).",r:"Abu eilėraščiai ir kuris geresnis.",b:"Eilėraštyje yra tavo paties sugalvotas naujas žodis.",p:"Parašyk 8 eilučių juokingą eilėraštį vaikams apie snaigę, kuri nori tapti sniego seniu. Eilutės turi rimuotis."},
 {t:"Pasirink savo nuotykį",c:"kur",m:30,k:"Elfas seka pasaką apie pamestą Kalėdų Senelio maišą, o tu renkiesi, kas bus toliau. Rinkis bent 5 kartus.",r:"Pasakos pabaiga ir 3 sakiniai, kas nutiko.",b:"Bent kartą sugalvok savo pasirinkimą, kurio elfas nesiūlė.",p:"Sek man pasaką apie mane ir pamestą Kalėdų Senelio maišą. Kiekvienos dalies gale duok man 3 pasirinkimus ir lauk mano atsakymo."},
 {t:"Faktų detektyvas",c:"sau",m:25,k:"Užduok elfui 5 klausimus apie Lietuvą ir patikrink atsakymus internete arba paklausk tėvų.",r:"Kiek elfo atsakymų buvo teisingi iš 5.",b:"Radai elfo klaidą: parodyk, kur jis suklydo.",p:"Kokia yra aukščiausia Lietuvos kalva ir koks jos aukštis?"},
@@ -668,10 +668,10 @@ function renderGapp(){const g=document.getElementById('gdays');if(!g)return;
  const u=document.getElementById('gemurl');if(document.activeElement!==u)u.value=S.gem||''}
 function renderAll(){renderStory();renderMe();renderHome();renderTreats();renderParent();renderOR();renderGapp();renderQueue();if(VIEW==='day')refreshDay();maybePick()}
 function subBox(d,k){const s=SUB[d+'_'+k],e=EV[d],ed=editing[d+'_'+k];
- if(!s||ed)return `<div class="box"><h3>${esc(nm(k))}</h3><p class="note" style="margin:0">Pateik aprašymu ar nuoroda, jei darbas ne AI dirbtuvėse.</p>
-  <label class="f">Nuoroda į darbą (jei yra)<input type="url" id="l${d}_${k}" value="${esc(s?.link)}" placeholder="https://..."></label>
-  <label class="f">Ką sukūriau<textarea id="w${d}_${k}">${esc(s?.what)}</textarea></label>
-  <label class="f">Geriausia mano žinutė elfui<textarea id="q${d}_${k}">${esc(s?.prompt)}</textarea></label>
+ if(!s||ed)return `<div class="box"><h3>${esc(nm(k))}</h3><p class="note" style="margin:0">Kai baigsi, užpildyk ir spausk „Pateikti vertinimui“.</p>
+  <label class="f">Nuoroda į darbą (nebūtina)<input type="url" id="l${d}_${k}" value="${esc(s?.link)}" placeholder="https://..."></label>
+  <label class="f">Ką sukūrei?<textarea id="w${d}_${k}" placeholder="${esc(D[d-1].r)}">${esc(s?.what)}</textarea></label>
+  <label class="f">Tavo geriausia žinutė elfui<textarea id="q${d}_${k}">${esc(s?.prompt)}</textarea></label>
   <label style="display:flex;gap:10px;align-items:center;font-weight:700;font-size:15px"><input type="checkbox" id="b${d}_${k}" style="width:22px;height:22px"${s?.bonus?' checked':''}>Atlikau premijinę užduotį</label>
   <button class="btn fill" data-sub="${k}">Pateikti vertinimui</button></div>`;
  const t=new Date(s.at||Date.now()),reveal=e||parent;
@@ -762,9 +762,9 @@ function renderChat(){const el=document.getElementById('chat');if(!el)return;con
  if(!aiReady()){el.innerHTML='<div class="cnote"><p class="note">AI dirbtuvės dar neįjungtos. Tėtis turi įvesti AI raktą tėvų režime (skiltis „Tėvams“).</p></div>';return}
  if(!meOk()){el.innerHTML='<div class="cnote"><p>Pirmiausia pasirink, kas tu.</p><button class="btn fill" data-pick="1">Kas tu?</button></div>';return}
  W.who=ME;const h=CH[wkey()]||[];
- el.innerHTML=`<div class="msgs" id="msgs">${h.length?h.map(msgHtml).join(''):`<div class="msg bot"><b>${ename(ST[d-1][0])}:</b> Labas, ${esc(vok(nm(ME)))}! Ką šiandien kuriame? Gali pradėti nuo dienos žinutės.</div>`}</div>
-  <div class="composer"><textarea id="wq" placeholder="Rašyk AI elfui... (Ctrl+Enter siunčia)" aria-label="Žinutė AI elfui"${W.busy?' disabled':''}></textarea>
-  <div class="wrow"><button class="btn sm" data-wday="1">Įkelti dienos žinutę</button>${OR.on&&orList(d).length>1?`<label class="chk">Modelis <select id="wmod" aria-label="AI modelis">${orList(d).map(id=>`<option value="${esc(id)}"${id===orNow(d)?' selected':''}>${esc(orName(id))}${id===(OR.days||{})[d]?' (šios dienos)':''}</option>`).join('')}</select></label>`:''}${AI.key&&AI.imodel?'<label class="chk"><input type="checkbox" id="wimg">Piešti paveikslėlį</label>':''}<span class="sp"></span>${h.length?'<button class="btn sm" data-wclr="1">Pradėti iš naujo</button>':''}<button class="btn fill" data-wsend="1"${W.busy?' disabled':''}>${W.busy?'Elfas galvoja...':'Siųsti'}</button></div>
+ el.innerHTML=`<div class="msgs" id="msgs">${h.length?h.map(msgHtml).join(''):`<div class="msg bot"><b>${ename(ST[d-1][0])}:</b> Labas, ${esc(vok(nm(ME)))}! Nežinai, nuo ko pradėti? Paspausk:<br><button class="btn sm sug" data-wday="1">${esc(D[d-1].p)}</button></div>`}</div>
+  <div class="composer"><textarea id="wq" placeholder="Rašyk elfui ir spausk Enter (nauja eilutė: Shift+Enter)" aria-label="Žinutė AI elfui"${W.busy?' disabled':''}></textarea>
+  <div class="wrow">${OR.on&&orList(d).length>1?`<label class="chk">Modelis <select id="wmod" aria-label="AI modelis">${orList(d).map(id=>`<option value="${esc(id)}"${id===orNow(d)?' selected':''}>${esc(orName(id))}${id===(OR.days||{})[d]?' (šios dienos)':''}</option>`).join('')}</select></label>`:''}${AI.key&&AI.imodel?'<label class="chk"><input type="checkbox" id="wimg">Piešti paveikslėlį</label>':''}<span class="sp"></span>${h.length?'<button class="btn sm" data-wclr="1">Pradėti iš naujo</button>':''}<button class="btn fill" data-wsend="1"${W.busy?' disabled':''}>${W.busy?'Elfas galvoja...':'Siųsti'}</button></div>
   <p class="jmsg" id="wmsg" aria-live="polite" style="margin:0"></p></div>`;
  const ms=document.getElementById('msgs');ms.scrollTop=ms.scrollHeight}
 /* the preview frame is rebuilt only when the code or the code panel changes, so data refreshes do not restart a running game */
@@ -774,14 +774,14 @@ function renderPreview(){const bar=document.getElementById('pvbar'),body=documen
  bar.innerHTML=`<b>Peržiūra</b>${code?`<button class="btn sm${W.code?' on':''}" data-wcode="1">Kodas</button><button class="btn sm" data-wbig="1">${W.big?'Rodyti pokalbį':'Per visą plotį'}</button>`:''}<span class="sp"></span>
   ${mine?`<span class="pvst">Pateikta ${new Date(mine.at||Date.now()).toLocaleTimeString('lt-LT',{hour:'2-digit',minute:'2-digit'})}${done?'':', laukia vertinimo'}</span>`:''}
   ${code&&!done?`<label class="chk"><input type="checkbox" id="wbon"${mine?.bonus?' checked':''}>Premija</label><button class="btn fill sm" data-wsub="1">${mine?'Pateikti iš naujo':'Pateikti šį darbą'}</button>`:''}${done?'<span class="note">Diena įvertinta</span>':''}`;
- const key=(code||'')+'|'+W.code+'|'+meOk();if(W.pv===key)return;W.pv=key;
+ const key=(code||'')+'|'+W.code+'|'+meOk();if(W.pv===key)return;W.pv=key;body.classList.toggle('mini',!code);
  body.innerHTML=code?`<iframe class="pvf" id="pvf" sandbox="allow-scripts allow-modals" title="Peržiūra"></iframe>${W.code?'<div class="code"><textarea id="wsrc" spellcheck="false" aria-label="Kodas"></textarea><div class="wrow"><button class="btn fill sm" data-wrun="1">Paleisti pakeistą kodą</button></div></div>':''}`
-  :`<div class="pvempty"><div>${meOk()?'Čia atsiras elfo sukurtas puslapis ar žaidimas.<br>Parašyk elfui, ką nori sukurti.<br><br>Darbą be kodo pateik žemiau: aprašymu ar nuoroda.':'Pasirink, kas tu, ir pradėk kurti.'}</div></div>`;
+  :`<div class="pvempty"><div>${meOk()?'Kai elfas sukurs puslapį ar žaidimą, jis atsiras čia.':'Pasirink, kas tu, ir pradėk kurti.'}</div></div>`;
  if(code){document.getElementById('pvf').srcdoc=code;const src=document.getElementById('wsrc');if(src)src.value=code}}
 function renderWs(){renderChat();renderPreview()}
 async function toJpeg(mime,b64){const im=new Image();im.src=`data:${mime};base64,${b64}`;await im.decode();const sc=Math.min(1,640/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.82)}
 async function wsSend(){const q=document.getElementById('wq'),text=q.value.trim(),wm=document.getElementById('wmsg');if(!text||W.busy)return;
- document.querySelector('.taskd')?.removeAttribute('open');const key=wkey(),d=cur,img=!!document.getElementById('wimg')?.checked;CH[key]=CH[key]||[];CH[key].push({r:'user',t:text});W.busy=true;renderWs();
+ const key=wkey(),d=cur,img=!!document.getElementById('wimg')?.checked;CH[key]=CH[key]||[];CH[key].push({r:'user',t:text});W.busy=true;renderWs();
  const h=CH[key],lastCode=h.map(m=>!!htmlOf(m.t)).lastIndexOf(true);
  /* send the last 16 turns; older code versions are replaced so the request stays small */
  const contents=h.slice(-16).map((m,i,a)=>{const idx=h.length-a.length+i;let t=m.r==='edit'?'Aš pats ranka pakeičiau kodą. Dabartinė versija:\n```html\n'+htmlOf(m.t)+'\n```':m.t;if(idx!==lastCode&&htmlOf(t))t=t.replace(/```html[\s\S]*?(```|$)/gi,'[ankstesnė kodo versija praleista]');return{role:m.r==='model'?'model':'user',parts:[{text:t||'...'}]}}).reduce((a,c)=>{const l=a[a.length-1];if(l&&l.role===c.role)l.parts.push(...c.parts);else a.push(c);return a},[]);
@@ -809,7 +809,7 @@ function wsSubmit(extra){const d=cur,k=W.who,key=d+'_'+k,wm=document.getElementB
  SUB[key]={link:prev.link||'',what:prev.what||'Sukurta AI dirbtuvėse',prompt:(lastQ?.t||prev.prompt||'').slice(0,400),bonus:document.getElementById('wbon')?.checked??!!prev.bonus,at:Date.now(),...extra};
  if(JSON.stringify(SUB[key]).length>200000){delete SUB[key].html;wm.textContent='Darbas per didelis išsaugoti. Paprašyk elfo jį sutrumpinti.';return}
  putSub(d,k);refreshDay();const wm2=document.getElementById('wmsg');if(wm2)wm2.textContent='Pateikta! '+nm(k)+' darbas laukia vertinimo.'}
-document.addEventListener('keydown',e=>{if(e.target.id==='wq'&&e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();wsSend()}});
+document.addEventListener('keydown',e=>{if(e.target.id==='wq'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();wsSend()}});
 document.getElementById('aichk').addEventListener('click',async()=>{const k=document.getElementById('aikey').value.trim()||AI.key,m=document.getElementById('aimsg');if(!k){m.textContent='Įklijuokite raktą.';return}
  m.textContent='Tikrinama...';try{const r=await fetch(API+'models?pageSize=200',{headers:{'x-goog-api-key':k}});if(!r.ok)throw new Error();const j=await r.json();
   const all=(j.models||[]).filter(x=>(x.supportedGenerationMethods||[]).includes('generateContent')&&/gemini/i.test(x.name)).map(x=>x.name).sort().reverse();
@@ -876,11 +876,10 @@ function refreshRes(){const el=document.getElementById('subs');if(!el)return;con
 function refreshDay(){renderDayList();refreshRes();renderPreview()}
 function openDay(d){cur=d;W.code=false;W.big=false;W.pv=null;const x=D[d-1],w=wd(d),day=document.getElementById('dayv');day.dataset.day=d;
  W.who=meOk()?ME:null;const fresh=!(meOk()&&(CH[d+'_'+ME]||[]).length);
- document.getElementById('dmain').innerHTML=`<details class="taskd"${fresh?' open':''}><summary><span class="tag" style="justify-self:start">${CATS[x.c][0]}${x.team?' · visi laimi kartu':''}${x.dbl?' · dvigubi taškai':''}</span><h2 id="dt">${d}. ${esc(x.t)}</h2>
-   <span class="meta">${wk[w]}, gruodžio ${d} · apie ${x.m} min.</span><span class="more">Užduotis</span></summary>
-  <div class="taskb"><div class="quote">${mini(ST[d-1][0])}<p><b>${ename(ST[d-1][0])}:</b> „${esc(ST[d-1][1])}“</p></div><p class="task" style="margin:0">${esc(x.k)}</p>
-   <div class="goal"><p><b>Pateik:</b> ${esc(x.r)}</p><p><b>Premija +2:</b> ${esc(x.b)}</p></div>
-   <div class="prompt"><p><b>Pradžiai parašyk elfui</b> (gali keisti savaip):</p><p id="pt">${esc(x.p)}</p><div class="wrow"><button class="btn sm" data-wday="1">Įkelti į pokalbį</button><button class="btn sm" data-cp="1">Kopijuoti</button></div></div></div></details>
+ document.getElementById('dmain').innerHTML=`<div class="taskd"><div class="dhead"><span class="tag" style="justify-self:start">${CATS[x.c][0]}${x.team?' · visi laimi kartu':''}${x.dbl?' · dvigubi taškai':''}</span><h2 id="dt">${d}. ${esc(x.t)}</h2>
+   <span class="meta">${wk[w]}, gruodžio ${d} · apie ${x.m} min.</span></div>
+  <div class="taskb"><p class="task" style="margin:0"><b>Užduotis:</b> ${esc(x.k)}</p>
+   <div class="goal"><p><b>Pateik dešinėje:</b> ${esc(x.r)}</p><p><b>Premija +2:</b> ${esc(x.b)}</p></div></div></div>
   <div class="chat" id="chat"></div>`;
  document.getElementById('dpv').innerHTML=`<div class="pvbar" id="pvbar"></div><div class="pvbody" id="pvbody"></div>
   <div class="dres" id="dres"><p class="sec">Pateikimai</p><div class="two" id="subs"></div><p class="sec">Rezultatas</p><div id="res"></div>
@@ -899,8 +898,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||
  if(t.id==='kasx')return unpick();
  if(t.dataset.me){unpick();if(t.dataset.me==='parent'){location.hash='#/tevams';return}ME=+t.dataset.me;try{localStorage.setItem(MEK,ME)}catch(e){}W.who=ME;renderAll();if(VIEW==='day')openDay(cur);return}
  if(t.dataset.pick)return pick();
- if(t.dataset.cp){navigator.clipboard.writeText(D[d-1].p).then(()=>{t.textContent='Nukopijuota'},()=>{const r=document.createRange();r.selectNodeContents(document.getElementById('pt'));const s=getSelection();s.removeAllRanges();s.addRange(r);t.textContent='Pažymėta, spausk Ctrl+C'});return}
- if(t.dataset.wday){const q=document.getElementById('wq');if(!q)return pick();q.value=D[d-1].p;q.focus();return}
+ if(t.dataset.wday){const q=document.getElementById('wq');if(!q)return pick();q.value=D[d-1].p;wsSend();return}
  if(t.dataset.wsend){wsSend();return}
  if(t.dataset.wclr){if(t.dataset.sure){delete CH[wkey()];saveCH();renderWs()}else{t.dataset.sure=1;t.textContent='Tikrai ištrinti pokalbį?'}return}
  if(t.dataset.wbig){W.big=!W.big;renderPreview();return}
