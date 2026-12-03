@@ -1,28 +1,28 @@
 # AI advento kalendorius
 
-24-day advent calendar (in Lithuanian) that teaches kids aged 11-14 (and one parent) to create with AI: prompts, stories, pictures, websites and games, with a built-in AI workshop: Gemini runs inside each day, the generated pages preview in a sandboxed frame and can be submitted directly.
+A Lithuanian family advent calendar: 24 daily tasks that teach the family to
+create with AI. The work happens in the Gemini app with the family Google AI
+plan; the calendar keeps hand-ins, parent scoring, a treat wheel for each day's
+winner and the Kabantis sodas, which grows with every scored day.
 
-Each day all three contestants get the same task, submit their work, a parent scores it (4 criteria, 1-5 each, +2 bonus), and the day's winner spins a wheel for a random treat from the parent's list.
+Production: https://adventofai-kappa.vercel.app (Google sign-in; only members
+the admin added).
 
-## Use
+## Stack
 
-Open the site: https://tomyka.github.io/adventofAI/
-
-- Doors unlock by date (December 1-24). Parents can unlock all in "Tėvams".
-- Parent mode is protected by a simple PIN (kid-proofing only, not security).
-- Progress is stored in the browser's localStorage, so use one family device.
+Next.js 16 (App Router) on Vercel, Supabase (Postgres with row level security,
+Google sign-in). See `CLAUDE.md` for the code rules and `docs/agent-team.md`
+for how the agent team works on it.
 
 ## Run locally
 
-Single static file, no build:
-
 ```sh
-open index.html
+pnpm install
+supabase start          # local Postgres and auth on ports 553xx
+cp .env.example .env.local   # then fill in the values `supabase status` prints
+pnpm dev --port 3100
+pnpm e2e                # role tests and browser walkthrough
+pnpm personas           # seed the persona stack for persona testing
 ```
 
-## AI workshop setup
-
-1. Get a free API key at https://aistudio.google.com ("Get API key").
-2. Open the site, go to "Tėvams", enter parent mode (PIN), paste the key, press "Patikrinti", pick a model and save.
-
-The key is stored only in that browser's localStorage and is sent only to Google. Generated pages run in an iframe with `sandbox="allow-scripts allow-modals"`, so they cannot read the key or the calendar data.
+`legacy/index.html` is the original single-file version, kept for reference.
