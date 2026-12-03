@@ -33,7 +33,7 @@ a{color:inherit}
 .hd{display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .hd p{color:#f6dfe2;margin:8px 0 0;font-size:18px}
 .hd svg{width:84px;height:84px;flex:none}
-.kids{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.kids{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
 .kid{background:var(--red2);border-radius:14px;padding:14px 16px;display:grid;gap:8px;position:relative}
 .kid.lead{box-shadow:inset 0 0 0 3px var(--gold)}
 .kid .nm{font:700 20px Rubik,sans-serif;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -47,7 +47,7 @@ a{color:inherit}
 .door .t{font-size:13.5px;font-weight:800;line-height:1.2}
 .door .c{font-size:13px;color:var(--mut);display:flex;align-items:center;gap:6px}
 .door .c i{width:9px;height:9px;border-radius:50%;flex:none}
-.door .st{position:absolute;top:10px;right:10px;display:flex;gap:3px}
+.door .st{position:absolute;top:10px;right:10px;display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-end;max-width:62%}
 .pip{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:800 12px Rubik,sans-serif;border:2px solid var(--line);color:var(--mut);background:var(--door)}
 .pip.s{border-color:var(--ok);color:var(--ok)}
 .pip.w{background:var(--gold);border-color:var(--gold);color:#2a0c12}
@@ -106,7 +106,7 @@ label.f{display:grid;gap:4px;font-weight:700;font-size:15px}
 
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:clamp(20px,4vw,48px);align-items:center}
 .hero .lead{color:#f6dfe2;font-size:clamp(17px,1.8vw,20px);margin:14px 0 10px}
-.hero .who{color:#f6dfe2;margin:0}.hero .who b{color:var(--gold)}
+.hero .who{color:#f6dfe2;margin:0 0 12px}.join{display:flex;gap:8px;flex-wrap:wrap;max-width:460px}.join input{flex:1 1 160px}.jmsg{color:var(--gold2);margin:8px 0 0;min-height:1.4em;font-weight:700}.hero .who b{color:var(--gold)}
 .hr{display:grid;gap:12px;justify-items:center}
 .stage{position:relative;width:100%;max-width:460px;aspect-ratio:1;border:0;background:transparent;padding:0;cursor:pointer;container-type:inline-size;border-radius:24px;color:#2a0c12}
 .stage:focus-visible,.pill:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
@@ -168,7 +168,7 @@ label.f{display:grid;gap:4px;font-weight:700;font-size:15px}
 @media(max-width:700px){.story{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.hop,.al,.ar,.lg,.flake{animation:none!important}}
 @media(max-width:900px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(max-width:600px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.kids,.two{grid-template-columns:minmax(0,1fr)}.hd svg{display:none}.pip{width:20px;height:20px;font-size:11px}
+@media(max-width:600px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.two{grid-template-columns:minmax(0,1fr)}.hd svg{display:none}.pip{width:20px;height:20px;font-size:11px}
  table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;font-weight:800}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -190,7 +190,7 @@ label.f{display:grid;gap:4px;font-weight:700;font-size:15px}
    <div class="hl">
     <h1>AI advento kalendorius</h1>
     <p class="lead">Pilkasis Nuobodis išmėtė 24 auksinius šiaudelius. Kasdien viena užduotis, vienas susigrąžintas šiaudelis ir vienas skanėstų rato sukimas geriausiam kūrėjui.</p>
-    <p class="who">Kūrėjai: <b data-nm="0"></b>, <b data-nm="1"></b> ir <b data-nm="2"></b></p>
+    <p class="who" id="who"></p>
    </div>
    <div class="hr">
     <button type="button" class="stage" id="stage" aria-label="Chaosas. Spustelėk, kad sutvarkytum"><span class="ping" aria-hidden="true"></span></button>
@@ -211,7 +211,7 @@ label.f{display:grid;gap:4px;font-weight:700;font-size:15px}
    <p>Kalėdų Senelio dirbtuvėse stovi <b>Svajonių staklės</b>. Jos audžia dovanas iš vaikų idėjų, o jų širdis yra didžiulis šiaudinis sodas iš 24 auksinių šiaudelių.</p>
    <p>Šiais metais į dirbtuves įsėlino <b>Pilkasis Nuobodis</b>. Jis išvogė visus 24 šiaudelius ir išbarstė juos po užduotis, kurias įveikti gali tik tikri kūrėjai. Staklės sustojo.</p>
    <p>Padėti atskubėjo keturi <b>AI elfai</b>: <b><span class="ai">AI</span>stė</b>, <b><span class="ai">AI</span>das</b>, <b><span class="ai">AI</span>varas</b> ir <b><span class="ai">AI</span>rida</b>. Jie moka programuoti, piešti ir rašyti greičiau už bet ką pasaulyje. Bet turi vieną paslaptį: patys nieko nesugalvoja. Jų magija veikia tik tada, kai žmogus duoda gerą idėją ir tikslų burtažodį.</p>
-   <p>Todėl elfai pasikvietė tris drąsius kūrėjus: <b data-nm="0"></b>, <b data-nm="1"></b> ir <b data-nm="2"></b>. Kiekviena įveikta diena grąžina vieną šiaudelį. Dienos geriausias kūrėjas suka skanėstų ratą, o per Kūčias, kai sodas bus vėl sveikas, Svajonių staklės vėl pradės austi.</p>
+   <p>Todėl elfai kviečia drąsius kūrėjus: <b data-crew="1"></b>. Prie jų gali prisijungti ir daugiau kūrėjų, net senelis. Kiekviena įveikta diena grąžina vieną šiaudelį. Dienos geriausias kūrėjas suka skanėstų ratą, o per Kūčias, kai sodas bus vėl sveikas, Svajonių staklės vėl pradės austi.</p>
    <p><b id="sodn"></b></p>
   </div>
   <svg class="sodas" id="sodas" viewBox="0 0 300 300" role="img" aria-label="Šiaudinis sodas: surinkti šiaudeliai"></svg>
@@ -222,7 +222,7 @@ label.f{display:grid;gap:4px;font-weight:700;font-size:15px}
 <section class="band" id="tevams"><div class="wrap">
  <h2>Tėvams: kaip vyksta varžybos</h2>
  <div class="cols">
-  <div class="box"><h3>1. Ta pati užduotis visiems</h3><p>Kasdien atsidaro viena durelė. Abu vaikai ir mama daro tą pačią užduotį, kiekvienas savo projekte su AI. Mama gali praleisti dienas, kai nespėja: nepateikus tiesiog 0 taškų. Darbo dienomis 20-40 min., savaitgaliais iki valandos (auksinė juostelė).</p></div>
+  <div class="box"><h3>1. Ta pati užduotis visiems</h3><p>Kasdien atsidaro viena durelė. Visi dalyviai daro tą pačią užduotį, kiekvienas savo projekte su AI. Naujus dalyvius, pavyzdžiui, senelį, prideda tėtis tėvų režime. Praleista diena tiesiog duoda 0 taškų. Darbo dienomis 20-40 min., savaitgaliais iki valandos (auksinė juostelė).</p></div>
   <div class="box"><h3>2. Pateikimas</h3><p>Baigęs vaikas atidaro dienos dureles ir pateikia darbą: nuorodą (jei yra), ką sukūrė ir geriausią savo promptą. Pateikto darbo turinys paslėptas, kol tėvai įvertins, kad nebūtų kopijavimo.</p></div>
   <div class="box"><h3>3. Vertinimas</h3><p>Tėvai įjungia tėvų režimą (PIN) ir įvertina 4 kriterijus po 1-5 balus: idėja, veikimas, darbas su AI, pastangos ir pristatymas. Premijinė užduotis +2. Lygiosios? Abu laimi.</p></div>
   <div class="box"><h3>4. Skanėstų ratas</h3><p>Dienos nugalėtojas paspaudžia „Sukti ratą“ ir gauna atsitiktinį skanėstą iš jūsų sąrašo. 20 diena (komandos) ir lygiosios - skanėstą gauna visi laimėtojai.</p></div>
@@ -232,7 +232,7 @@ label.f{display:grid;gap:4px;font-weight:700;font-size:15px}
   <div class="box" id="pbox"><h3>Tėvų režimas</h3><p id="pmsg">PIN apsaugo vertinimą nuo mažųjų rankų. Tai ne slaptažodis, nenaudokite tikro PIN kodo.</p>
    <div id="pform" style="display:flex;gap:8px;flex-wrap:wrap"><input type="password" id="pin" inputmode="numeric" placeholder="PIN" style="max-width:140px" aria-label="Tėvų PIN"><button class="btn fill" id="pgo">Įjungti</button></div>
    <div id="ptools" hidden style="display:grid;gap:10px">
-    <label class="f">Dalyvių vardai<span style="display:flex;gap:8px;flex-wrap:wrap"><input type="text" id="n0" aria-label="Pauliaus vardas" style="flex:1 1 120px"><input type="text" id="n1" aria-label="Godos vardas" style="flex:1 1 120px"><input type="text" id="n2" aria-label="Žanetos vardas" style="flex:1 1 120px"></span></label>
+    <div class="f" style="display:grid;gap:6px"><b style="font-size:15px">Dalyviai</b><div id="plist" style="display:grid;gap:6px"></div><form class="join" id="join"><input type="text" id="jn" maxlength="24" placeholder="Naujo dalyvio vardas" aria-label="Naujo dalyvio vardas" autocomplete="off"><button class="btn fill" type="submit">Pridėti dalyvį</button></form><p class="jmsg" id="jmsg" aria-live="polite"></p></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="nsave">Išsaugoti vardus</button><button class="btn" id="unlock">Atrakinti visas dureles</button><button class="btn" id="pout">Išeiti</button></div>
    </div></div>
   <div class="box"><h3>Praleidote dieną?</h3><p>Pateikti galima ir vėliau, kol tėvai dar neįvertino. Kalendorius prasidėjo gruodžio 1, tad pirmas tris dienas patogu pasivyti savaitgalį.</p><p class="note" id="smode"></p></div>
@@ -279,7 +279,7 @@ label.f{display:grid;gap:4px;font-weight:700;font-size:15px}
    <h3>Sezono prizai per Kūčias</h3>
    <div class="box"><span class="tag">1 vieta</span><h3 style="margin-top:8px">Sezono čempionas</h3><p>Daugiausia taškų per 24 dienas. Renkasi Kalėdų dienos šeimos veiklą ir gauna didesnę kūrybinę dovaną (pvz., micro:bit rinkinį, knygą apie programavimą ar piešimo planšetę).</p></div>
    <div class="box"><span class="tag">2 vieta</span><h3 style="margin-top:8px">Drąsiausias kūrėjas</h3><p>Taip pat gauna dovaną, tik mažesnę, ir diplomą. Varžybos turi būti smagios abiem.</p></div>
-   <div class="box"><span class="tag">Mama</span><h3 style="margin-top:8px">Dėl garbės</h3><p>Mama varžosi dėl dienos skanėstų ir garbės. Sezono prizus gauna du geriausi vaikai, bet jei mama surinks daugiausia taškų, ji renkasi Kalėdų dienos šeimos veiklą.</p></div>
+   <div class="box"><span class="tag">Suaugusieji</span><h3 style="margin-top:8px">Dėl garbės</h3><p>Suaugę dalyviai varžosi dėl dienos skanėstų ir garbės. Sezono prizus gauna geriausi vaikai, bet jei suaugęs surinks daugiausia taškų, ji renkasi Kalėdų dienos šeimos veiklą.</p></div>
    <div class="box"><span class="tag">Kartu</span><h3 style="margin-top:8px">Komandos vakaras</h3><p>Jei abu vaikai pateikė bent 20 darbų, visa šeima turi picų ir žaidimų vakarą, kuriame žaidžiami tik vaikų sukurti žaidimai.</p></div>
   </div>
  </div>
@@ -367,7 +367,8 @@ function renderStory(){const done=d=>!!EV[d];let n=0;
  document.getElementById('sodas').innerHTML=`<path d="M150 0V22M62 111V148M238 111V148M150 200V240" stroke="#c9adb2" stroke-width="1.2"/>`+SOD.map((e,i)=>{const on=done(i+1);if(on)n++;
   return `<line x1="${e[0][0]}" y1="${e[0][1]}" x2="${e[1][0]}" y2="${e[1][1]}" stroke="${on?'#e2a72a':'#c9adb255'}" stroke-width="${on?5:3}" stroke-linecap="round"><title>${i+1} diena</title></line>`}).join('');
  document.getElementById('sodn').textContent=`Surinkta ${n} iš 24 šiaudelių.`;
- document.querySelectorAll('[data-nm]').forEach(b=>{b.textContent=nm(+b.dataset.nm)})}
+ document.querySelectorAll('[data-crew]').forEach(b=>{b.textContent=crew()||'tave'});
+ document.getElementById('who').textContent=ks().length?'Kūrėjai: '+crew():'Dalyvius prideda tėtis tėvų režime.'}
 const CR=['Idėja ir kūrybiškumas','Veikia, užbaigta','Darbas su AI (promptai)','Pastangos ir pristatymas'];
 const TREATS0=[
 {n:'Varškės sūrelis „Magija“',q:3},{n:'Kinder Surprise kiaušinis',q:3},{n:'Šokoladinis Kalėdų Senelis',q:2},{n:'Ledinukų lazdelė',q:4},
@@ -376,23 +377,24 @@ const TREATS0=[
 {n:'Antistresinis žaisliukas',q:1},{n:'Kuponas: 30 min. vėliau miegoti',q:2},{n:'Kuponas: tu renkiesi vakarienę',q:1},{n:'Kuponas: diena be buities darbų',q:2},
 {n:'Kuponas: 30 min. papildomų žaidimų',q:2},{n:'Kuponas: pusryčiai į lovą',q:2},{n:'Kuponas: 10 min. pečių masažas',q:2},{n:'Kuponas: kitas išplauna tavo indus',q:2},{n:'Kuponas: tu renkiesi muziką automobilyje savaitę',q:1}];
 const LK='aiadv26c';
-const KS=[0,1,2];
-let S={names:['Paulius','Goda','Žaneta'],treats:TREATS0,pin:'',all:false},SUB={},EV={};
+let S={names:[],off:[],treats:TREATS0,pin:'',all:false},SUB={},EV={};
 let db=null,parent=false,cur=0,editing={};
 try{const x=JSON.parse(localStorage.getItem(LK));if(x){Object.assign(S,x.S||{});SUB=x.SUB||{};EV=x.EV||{}}}catch(e){}
-/* replace placeholder names saved by earlier versions */
-const OLDN=['Jaunesnysis','Vyresnioji','Mama'],NEWN=['Paulius','Goda','Žaneta'];S.names=NEWN.map((n,k)=>!S.names[k]||S.names[k]===OLDN[k]?n:S.names[k]);
+/* earlier versions saved placeholder names; drop them so people join with their own */
+const OLDN=['Jaunesnysis','Vyresnioji','Mama'];const fixN=()=>{if(!Array.isArray(S.names))S.names=[];if(!Array.isArray(S.off))S.off=[];if(S.names.every((n,i)=>n===OLDN[i])&&!Object.keys(SUB).length)S.names=[]};fixN();
 const saveLocal=()=>{try{localStorage.setItem(LK,JSON.stringify({S,SUB,EV}))}catch(e){}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hash=s=>{let h=5381;for(const ch of 'adv'+s)h=((h*33)^ch.charCodeAt(0))>>>0;return h.toString(36)};
 const now=new Date(),mo=now.getMonth(),dt=now.getDate();
 const open=d=>S.all||(mo===11&&dt>=d)||mo===0;
 const wk=['Sk','Pr','An','Tr','Kt','Pn','Št'],wd=d=>new Date(2026,11,d).getDay();
-const DEFN=['Paulius','Goda','Žaneta'],nm=k=>S.names[k]||DEFN[k];
+const nm=k=>S.names[k]||'Dalyvis '+(k+1);
+const ks=()=>S.names.map((_,i)=>i).filter(i=>!(S.off||[])[i]);
+const crew=()=>{const n=ks().map(nm);return n.length<2?(n[0]||''):n.slice(0,-1).join(', ')+' ir '+n[n.length-1]};
 /* scoring: 4 criteria 1-5, bonus +2, day 24 doubled; a missing submission scores 0 */
 const score=(d,k)=>{const e=EV[d];if(!e||!SUB[d+'_'+k])return 0;const s=(e.sc?.[k]||[]).reduce((a,b)=>a+(+b||0),0)+(e.bon?.[k]?2:0);return D[d-1].dbl?s*2:s};
 /* everyone with the top score wins (ties share); on the team day every submitter wins */
-const winners=d=>{const e=EV[d];if(!e)return[];const has=KS.filter(k=>SUB[d+'_'+k]);if(!has.length||D[d-1].team)return has;
+const winners=d=>{const e=EV[d];if(!e)return[];const has=ks().filter(k=>SUB[d+'_'+k]);if(!has.length||D[d-1].team)return has;
  const top=Math.max(...has.map(k=>score(d,k)));return has.filter(k=>score(d,k)===top)};
 const used=()=>{const u={};for(const d in EV)(EV[d].tr||[]).forEach(t=>{if(t)u[t]=(u[t]||0)+1});return u};
 const left=()=>{const u=used();return S.treats.map(t=>({n:t.n,q:+t.q||0,l:Math.max(0,(+t.q||0)-(u[t.n]||0))}))};
@@ -406,12 +408,12 @@ const putS=()=>put('family/settings',S);
 const setSync=t=>{document.getElementById('sync').textContent=t};
 const g=document.getElementById('grid'),ov=document.getElementById('ov'),card=document.getElementById('card');
 function stats(k){let w=0,p=0,n=0,t=0;for(let d=1;d<=24;d++){if(SUB[d+'_'+k])n++;if(EV[d]){p+=score(d,k);if(winners(d).includes(k))w++;if(EV[d].tr?.[k])t++}}return{w,p,n,t}}
-function renderKids(){const s=KS.map(stats),top=Math.max(...s.map(x=>x.p)),ld=KS.filter(k=>s[k].p===top),lead=top>0&&ld.length===1?ld[0]:-1;
- document.getElementById('kids').innerHTML=KS.map(k=>`<div class="kid${lead===k?' lead':''}"><div class="nm">${esc(nm(k))}${lead===k?'<span class="lb">Pirmauja</span>':''}</div>
+function renderKids(){const s={};ks().forEach(k=>{s[k]=stats(k)});const top=Math.max(0,...Object.values(s).map(x=>x.p)),ld=ks().filter(k=>s[k].p===top),lead=top>0&&ld.length===1?ld[0]:-1;
+ document.getElementById('kids').innerHTML=ks().map(k=>`<div class="kid${lead===k?' lead':''}"><div class="nm">${esc(nm(k))}${lead===k?'<span class="lb">Pirmauja</span>':''}</div>
  <div class="nums"><div><b>${s[k].p}</b>taškai</div><div><b>${s[k].w}</b>pergalės</div><div><b>${s[k].t}</b>skanėstai</div></div></div>`).join('')}
 function renderGrid(){
  g.innerHTML=D.map((x,i)=>{const d=i+1,o=open(d),w=wd(d),we=w===0||w===6,win=winners(d);
-  const st=KS.map(k=>`<span class="pip${win.includes(k)?' w':SUB[d+'_'+k]?' s':''}" title="${esc(nm(k))}">${esc(nm(k).charAt(0).toUpperCase())}</span>`).join('');
+  const st=ks().map(k=>`<span class="pip${win.includes(k)?' w':SUB[d+'_'+k]?' s':''}" title="${esc(nm(k))}">${esc(nm(k).charAt(0).toUpperCase())}</span>`).join('');
   return o?`<button class="door${mo===11&&dt===d?' today':''}${we?' we':''}" data-d="${d}" aria-label="${d} diena: ${esc(x.t)}">
    <span class="st">${st}</span><span class="n">${d}</span><span><span class="t">${esc(x.t)}</span>
    <span class="c"><i style="background:${CATS[x.c][1]}"></i>${CATS[x.c][0]} · ${x.m} min</span></span></button>`
@@ -424,7 +426,7 @@ function renderTreats(){const L=left();
 function renderParent(){document.getElementById('pform').style.display=parent?'none':'flex';const pt=document.getElementById('ptools');pt.hidden=!parent;pt.style.display=parent?'grid':'none';
  document.getElementById('pmsg').textContent=parent?'Tėvų režimas įjungtas: galite vertinti darbus ir keisti skanėstų sąrašą.':S.pin?'Įveskite PIN, kad galėtumėte vertinti.':'Sukurkite PIN (bent 4 skaitmenys). Tai ne slaptažodis, nenaudokite tikro PIN kodo.';
  document.getElementById('pgo').textContent=S.pin?'Įjungti':'Sukurti PIN';
- KS.forEach(k=>{document.getElementById('n'+k).value=nm(k)});
+ document.getElementById('plist').innerHTML=S.names.map((n,k)=>`<div style="display:flex;gap:8px"><input type="text" data-pn="${k}" value="${esc(n)}" aria-label="Dalyvio vardas"${S.off[k]?' disabled':''}><button class="btn" data-off="${k}">${S.off[k]?'Grąžinti':'Slėpti'}</button></div>`).join('')||'<p class="note">Dar niekas neprisijungė.</p>';
  document.getElementById('unlock').textContent=S.all?'Rakinti pagal datą':'Atrakinti visas dureles'}
 function renderAll(){renderStory();renderKids();renderGrid();renderTreats();renderParent();if(ov.classList.contains('on'))show(cur,true)}
 function subBox(d,k){const s=SUB[d+'_'+k],e=EV[d],ed=editing[d+'_'+k];
@@ -439,15 +441,15 @@ function subBox(d,k){const s=SUB[d+'_'+k],e=EV[d],ed=editing[d+'_'+k];
  return `<div class="box"><h3>${esc(nm(k))}</h3><p class="ok" style="margin:0">Pateikta ${t.toLocaleDateString('lt-LT',{month:'short',day:'numeric'})} ${t.toLocaleTimeString('lt-LT',{hour:'2-digit',minute:'2-digit'})}${s.bonus?' · su premija':''}</p>
   ${reveal?`${link}<p style="margin:0">${esc(s.what)}</p>${s.prompt?`<p class="note" style="margin:0">Promptas: ${esc(s.prompt)}</p>`:''}`:'<p class="note" style="margin:0">Darbas paslėptas iki vertinimo.</p>'}
   ${e?'':`<button class="btn" data-edit="${k}">Taisyti</button>`}</div>`}
-function evalBox(d){const e=EV[d],has=KS.filter(k=>SUB[d+'_'+k]);
+function evalBox(d){const e=EV[d],has=ks().filter(k=>SUB[d+'_'+k]);
  if(e){const w=winners(d),L=left().filter(t=>t.l>0);
   return `<div class="win"><div class="big">${w.length?(w.length>1?(D[d-1].team?'Komanda laimėjo!':'Lygiosios! Laimi '+w.map(nm).map(esc).join(' ir ')):'Dienos nugalėtojas: '+esc(nm(w[0]))):'Šiandien nugalėtojo nėra'}</div>
-   <div>${KS.map(k=>`${esc(nm(k))}: <b>${score(d,k)}</b> tšk.`).join(' · ')}${D[d-1].dbl?' (dvigubi)':''}</div>
+   <div>${ks().map(k=>`${esc(nm(k))}: <b>${score(d,k)}</b> tšk.`).join(' · ')}${D[d-1].dbl?' (dvigubi)':''}</div>
    ${w.map(k=>e.tr?.[k]?`<div>${esc(nm(k))} laimėjo: <b>${esc(e.tr[k])}</b></div>`:`<div style="display:grid;gap:6px;justify-items:center"><div class="wheel" id="wh${k}" aria-live="polite"></div><button class="btn" style="background:#2a0c12;color:#fff;border-color:#2a0c12" data-spin="${k}"${L.length?'':' disabled'}>${esc(nm(k))}: sukti skanėstų ratą</button>${L.length?'':'<span>Skanėstų sąraše nieko neliko. Tėvai, papildykite!</span>'}</div>`).join('')}
    ${parent?`<button class="btn" data-reeval="1">Vertinti iš naujo</button>`:''}</div>`}
- if(!parent)return `<p class="note" style="margin:0">${has.length<3?'Pateikė '+has.length+' iš 3. ':'Visi pateikė. '}Vertina tėvai tėvų režime.</p>`;
+ if(!parent)return `<p class="note" style="margin:0">${has.length<ks().length?'Pateikė '+has.length+' iš '+ks().length+'. ':'Visi pateikė. '}Vertina tėvai tėvų režime.</p>`;
  if(!has.length)return '<p class="note" style="margin:0">Dar niekas nepateikė darbo.</p>';
- return `<div class="box" style="display:grid;gap:14px"><h3>Vertinimas</h3><div class="two">${KS.map(k=>SUB[d+'_'+k]?`<div style="display:grid;gap:8px"><b>${esc(nm(k))}</b>
+ return `<div class="box" style="display:grid;gap:14px"><h3>Vertinimas</h3><div class="two">${ks().map(k=>SUB[d+'_'+k]?`<div style="display:grid;gap:8px"><b>${esc(nm(k))}</b>
   ${CR.map((c,i)=>`<label class="crit">${c}<select data-k="${k}" data-c="${i}">${[1,2,3,4,5].map(v=>`<option${v===3?' selected':''}>${v}</option>`).join('')}</select></label>`).join('')}
   <label style="display:flex;gap:10px;align-items:center;font-size:15px"><input type="checkbox" data-bon="${k}" style="width:22px;height:22px"${SUB[d+'_'+k].bonus?' checked':''}>Premija +2</label></div>`:`<div><b>${esc(nm(k))}</b><p class="note">Nepateikė - 0 taškų.</p></div>`).join('')}</div>
   <button class="btn fill" data-done="1">Paskelbti dienos nugalėtoją</button></div>`}
@@ -459,7 +461,7 @@ function show(d,keep){cur=d;const x=D[d-1],w=wd(d),sc=keep?ov.scrollTop:0;
   <p class="sec">Užduotis visiems</p><p class="task">${esc(x.k)}</p>
   <p style="margin:0"><b>Premija (+2 taškai):</b> ${esc(x.b)}</p>
   <div class="prompt"><p><b>Pavyzdinis promptas</b> (pradėk nuo jo, tada keisk savaip):</p><p id="pt">${esc(x.p)}</p><button class="btn" id="cp">Kopijuoti</button></div>
-  <p class="sec">Pateikimai</p><div class="two">${KS.map(k=>subBox(d,k)).join('')}</div>
+  <p class="sec">Pateikimai</p><div class="two">${ks().map(k=>subBox(d,k)).join('')}</div>
   <p class="sec">Rezultatas</p>${evalBox(d)}
   <div class="foot"><button class="btn" id="pv"${d<2||!open(d-1)?' disabled':''}>Ankstesnė diena</button><button class="btn fill" id="nx"${d>23||!open(d+1)?' disabled':''}>Kita diena</button></div></div>`;
  if(!ov.classList.contains('on')){ov.classList.add('on');document.body.style.overflow='hidden';document.getElementById('cx').focus()}
@@ -471,13 +473,13 @@ card.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t||t.
   if(!v('l')&&!v('w')){t.textContent='Įrašyk nuorodą arba ką sukūrei';return}
   SUB[d+'_'+k]={link:v('l'),what:v('w'),prompt:v('q'),bonus:document.getElementById('b'+k).checked,at:Date.now()};delete editing[d+'_'+k];putSub(d,k);renderAll();return}
  if(t.dataset.edit){editing[d+'_'+t.dataset.edit]=1;show(d,true);return}
- if(t.dataset.done){const sc=KS.map(()=>[]),bon=KS.map(()=>false);card.querySelectorAll('select[data-k]').forEach(s=>{sc[s.dataset.k][s.dataset.c]=+s.value});
-  card.querySelectorAll('[data-bon]').forEach(c=>{bon[c.dataset.bon]=c.checked});EV[d]={sc,bon,tr:KS.map(()=>null),at:Date.now()};putEv(d);renderAll();return}
+ if(t.dataset.done){const sc=S.names.map(()=>[]),bon=S.names.map(()=>false);card.querySelectorAll('select[data-k]').forEach(s=>{sc[s.dataset.k][s.dataset.c]=+s.value});
+  card.querySelectorAll('[data-bon]').forEach(c=>{bon[c.dataset.bon]=c.checked});EV[d]={sc,bon,tr:S.names.map(()=>null),at:Date.now()};putEv(d);renderAll();return}
  if(t.dataset.reeval){if(t.dataset.sure){delete EV[d];putEv(d);renderAll()}else{t.dataset.sure=1;t.textContent='Tikrai? Skanėstai bus grąžinti į sąrašą'}return}
  if(t.dataset.spin){const k=+t.dataset.spin,L=left().filter(x=>x.l>0);if(!L.length)return;
   const pool=L.flatMap(x=>Array(x.l).fill(x.n)),pick=pool[Math.floor(Math.random()*pool.length)],wh=document.getElementById('wh'+k);
   t.disabled=true;let i=0;const red=!!window.matchMedia?.('(prefers-reduced-motion:reduce)').matches,steps=red?1:22;
-  const tick=()=>{wh.textContent=i<steps-1?L[i%L.length].n:pick;i++;if(i<steps)setTimeout(tick,40+i*i*0.6);else{EV[d].tr=EV[d].tr||KS.map(()=>null);EV[d].tr[k]=pick;putEv(d);setTimeout(renderAll,900)}};tick()}});
+  const tick=()=>{wh.textContent=i<steps-1?L[i%L.length].n:pick;i++;if(i<steps)setTimeout(tick,40+i*i*0.6);else{EV[d].tr=EV[d].tr||S.names.map(()=>null);EV[d].tr[k]=pick;putEv(d);setTimeout(renderAll,900)}};tick()}});
 function close(){ov.classList.remove('on');document.body.style.overflow='';const b=g.querySelector(`[data-d="${cur}"]`);if(b)b.focus()}
 g.addEventListener('click',e=>{const b=e.target.closest('.door[data-d]');if(b)show(+b.dataset.d)});
 ov.addEventListener('click',e=>{if(e.target===ov)close()});
@@ -490,7 +492,13 @@ document.getElementById('pgo').addEventListener('click',()=>{const v=document.ge
  document.getElementById('pin').value='';renderAll()});
 document.getElementById('pin').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('pgo').click()});
 document.getElementById('pout').addEventListener('click',()=>{parent=false;renderAll()});
-document.getElementById('nsave').addEventListener('click',()=>{S.names=KS.map(k=>document.getElementById('n'+k).value.trim()||nm(k));putS();renderAll()});
+document.getElementById('nsave').addEventListener('click',()=>{document.querySelectorAll('[data-pn]').forEach(i=>{S.names[+i.dataset.pn]=i.value.trim()||nm(+i.dataset.pn)});putS();renderAll()});
+document.getElementById('plist').addEventListener('click',e=>{const b=e.target.closest('[data-off]');if(!b)return;const k=+b.dataset.off;S.off[k]=!S.off[k];putS();renderAll()});
+document.getElementById('join').addEventListener('submit',e=>{e.preventDefault();const i=document.getElementById('jn'),v=i.value.trim(),m=document.getElementById('jmsg');
+ if(!parent)return;if(!v){m.textContent='Įrašyk vardą.';return}
+ const ex=S.names.findIndex(n=>n.toLowerCase()===v.toLowerCase());
+ if(ex>=0){if(S.off[ex]){S.off[ex]=false;putS();renderAll();m.textContent=v+' vėl dalyvauja.'}else m.textContent=v+' jau dalyvauja.';i.value='';return}
+ S.names.push(v);S.off[S.names.length-1]=false;putS();renderAll();i.value='';m.textContent=v+' pridėtas.'});
 document.getElementById('unlock').addEventListener('click',()=>{S.all=!S.all;putS();renderAll()});
 document.getElementById('trows').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b){readRows();S.treats.splice(+b.dataset.del,1);renderTreats()}});
 const readRows=()=>{S.treats=[...document.querySelectorAll('#trows .tr-row')].map(r=>({n:r.querySelector('[data-f=n]').value.trim(),q:Math.max(0,parseInt(r.querySelector('[data-f=q]').value)||0)})).filter(t=>t.n)};
@@ -506,8 +514,8 @@ renderAll();
  const straws=SOD.map(([a,b],i)=>{const cx=(a[0]+b[0])/2,cy=(a[1]+b[1])/2,len=Math.hypot(b[0]-a[0],b[1]-a[1]),ang=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;
   return {cls:'straw',html:'',w:(len*K).toFixed(2)+'%',ox:11+cx*K,oy:4+cy*K,or:ang,x:8+rnd()*84,y:8+rnd()*84,r:rnd()*360,dl:i*.025}});
  const chips=[
-  {h:'<span class="av" style="background:#2c6fb7">P</span>Sukurk žaidimą!',x:22,y:14,r:-8,ox:25,oy:93},
-  {h:'<span class="av" style="background:#c8233c">G</span>Kodėl snaigė mėlyna?',x:72,y:9,r:6,ox:74,oy:93},
+  {h:'<span class="av" style="background:#2c6fb7">A</span>Sukurk žaidimą!',x:22,y:14,r:-8,ox:25,oy:93},
+  {h:'<span class="av" style="background:#c8233c">A</span>Kodėl snaigė mėlyna?',x:72,y:9,r:6,ox:74,oy:93},
   {h:'21:37',x:13,y:34,r:-4,ox:9,oy:12},
   {h:'<b>GRUOD.</b><strong>24</strong><span>Kūčios</span>',c:'cal',x:84,y:52,r:10,ox:90,oy:36},
   {h:'&lt;/&gt; kodas',x:30,y:73,r:7,ox:10,oy:30},
@@ -531,7 +539,7 @@ renderAll();
   [1,'Kalėdų Senelio dirbtuvėse stovi <b>Svajonių staklės</b>. Jos audžia dovanas iš vaikų idėjų.'],
   [2,'Bet <b>Pilkasis Nuobodis</b> išvogė 24 auksinius šiaudelius iš didžiojo šiaudinio sodo, ir staklės sustojo!'],
   [3,'Mes mokame programuoti, piešti ir rašyti žaibiškai. Bet patys nieko nesugalvojame: mums reikia <b>žmonių idėjų</b> ir gerų burtažodžių.'],
-  [0,`Todėl kviečiame tris drąsius kūrėjus: <b>${esc(nm(0))}</b>, <b>${esc(nm(1))}</b> ir <b>${esc(nm(2))}</b>!`],
+  [0,ks().length?`Todėl kviečiame drąsius kūrėjus: <b>${esc(crew())}</b>! Gal prisijungs ir daugiau?`:'Todėl kviečiame drąsius kūrėjus. Tėtis jau ruošia jų sąrašą!'],
   [1,'Kasdien - viena užduotis ir vienas susigrąžintas šiaudelis. Geriausias dienos kūrėjas suka <b>skanėstų ratą</b>!'],
   [3,'Iki Kūčių surinkime visus 24 šiaudelius ir vėl paleiskime Svajonių stakles. Pirmyn!']];
  let i=0,auto=null;const red=!!window.matchMedia?.('(prefers-reduced-motion:reduce)').matches;
@@ -552,7 +560,7 @@ use.then(x=>{if(!x){setSync('Išsaugoma tik šiame įrenginyje');mode('Darbai ir
  db=x;let first=true;const timer=setTimeout(()=>setSync('Duomenys dar nepasiekiami, rodoma paskutinė kopija'),10000);
  const ok=m=>{if(!m.fromCache){clearTimeout(timer);setSync('Sinchronizuota');mode('Darbai ir vertinimai sinchronizuojami tarp jūsų įrenginių.')}};
  const err=()=>{clearTimeout(timer);setSync('Ryšys nutrūko, išsaugoma šiame įrenginyje')};
- db.doc('family/settings').onSnapshot(s=>{ok(s.metadata);if(s.exists){const v=s.data();S=Object.assign({},S,JSON.parse(JSON.stringify(v)));if(!Array.isArray(S.treats))S.treats=TREATS0;if(!Array.isArray(S.names))S.names=DEFN.slice();S.names=DEFN.map((n,k)=>!S.names[k]||S.names[k]===OLDN[k]?n:S.names[k])}else if(first&&!s.metadata.fromCache){putS()}first=false;saveLocal();renderAll()},err);
+ db.doc('family/settings').onSnapshot(s=>{ok(s.metadata);if(s.exists){const v=s.data();S=Object.assign({},S,JSON.parse(JSON.stringify(v)));if(!Array.isArray(S.treats))S.treats=TREATS0;fixN()}else if(first&&!s.metadata.fromCache){putS()}first=false;saveLocal();renderAll()},err);
  db.collection('subs').onSnapshot(q=>{ok(q.metadata);const n={};q.docs.forEach(x=>{const v=x.data();if(v&&!v.gone)n[x.id.slice(1)]=JSON.parse(JSON.stringify(v))});SUB=n;saveLocal();renderAll()},err);
  db.collection('evals').onSnapshot(q=>{ok(q.metadata);const n={};q.docs.forEach(x=>{const v=x.data();if(v&&!v.gone)n[x.id.slice(1)]=JSON.parse(JSON.stringify(v))});EV=n;saveLocal();renderAll()},err);
 },()=>{setSync('Išsaugoma tik šiame įrenginyje')});
