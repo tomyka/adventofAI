@@ -103,6 +103,41 @@ label.f{display:grid;gap:4px;font-weight:700;font-size:15px}
 .note{font-size:14px;color:var(--mut)}
 .sync{font-size:14px;color:#f6dfe2}
 .tr-row{display:grid;grid-template-columns:minmax(0,1fr) 76px 44px;gap:8px;margin-bottom:8px}
+
+.intro{position:fixed;inset:0;z-index:20;grid-template-columns:minmax(0,1fr);justify-items:center;background:radial-gradient(ellipse at 50% 0,#4a0f1f,#120408 70%);display:grid;place-items:center;padding:16px;overflow-y:auto;color:#fff}
+.intro[hidden]{display:none}
+.istage{width:100%;max-width:780px;display:grid;gap:14px}
+.istage h2{text-align:center;color:#fff;margin:0}
+.scene{position:relative;border-radius:20px;overflow:hidden;background:linear-gradient(#0f1f4a,#2a1640 70%,#3b1a2a);aspect-ratio:600/270}
+.scene svg{position:absolute;inset:0;width:100%;height:100%}
+.flake{position:absolute;top:-8px;width:6px;height:6px;border-radius:50%;background:#fff;opacity:.8;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(300px)}}
+.hop{transform-box:fill-box;transform-origin:50% 100%;animation:hop .7s ease-in-out infinite alternate;animation-delay:var(--d)}
+@keyframes hop{to{transform:translateY(-9px) rotate(var(--r))}}
+.talk .hop{animation-duration:.32s}
+.al{transform-box:fill-box;transform-origin:100% 0;animation:wl var(--s) ease-in-out infinite alternate;animation-delay:var(--d)}
+.ar{transform-box:fill-box;transform-origin:0 0;animation:wr var(--s) ease-in-out infinite alternate}
+@keyframes wl{from{transform:rotate(-10deg)}to{transform:rotate(115deg)}}
+@keyframes wr{from{transform:rotate(10deg)}to{transform:rotate(-115deg)}}
+.lg{transform-box:fill-box;transform-origin:50% 0;animation:kick .7s ease-in-out infinite alternate}
+.lg.r{animation-direction:alternate-reverse}
+@keyframes kick{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+.enm{font:700 15px Rubik,sans-serif;fill:#6d4b52}.talk .enm{fill:#c8233c}
+.bub{background:#fff;color:#2a0c12;border-radius:18px;padding:16px 20px;min-height:118px;font-size:clamp(17px,2.2vw,20px);line-height:1.45}
+.bub b{font-family:Rubik,sans-serif}
+.ictl{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.dots{display:flex;gap:6px}.dots i{width:9px;height:9px;border-radius:50%;background:#ffffff40}.dots i.on{background:#e2a72a}
+.ai{color:#e2a72a}
+.story{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:center}
+.sodas{width:100%;max-width:340px;justify-self:center;display:block}
+.cast{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:18px}
+.cast .box{display:flex;gap:12px;align-items:center;padding:12px}
+.cast svg,.quote svg{width:44px;height:76px;flex:none}
+.quote{display:flex;gap:12px;align-items:center;background:var(--soft);border-radius:14px;padding:10px 14px}
+.quote p{margin:0}
+.still .hop,.still .al,.still .ar,.still .lg{animation:none}
+@media(max-width:700px){.story{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.hop,.al,.ar,.lg,.flake{animation:none!important}}
 @media(max-width:900px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:600px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.kids,.two{grid-template-columns:minmax(0,1fr)}.hd svg{display:none}.pip{width:20px;height:20px;font-size:11px}
  table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;font-weight:800}.stack td:empty{display:none}}
@@ -111,6 +146,15 @@ label.f{display:grid;gap:4px;font-weight:700;font-size:15px}
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
+<div class="intro" id="intro" role="dialog" aria-modal="true" aria-label="AI advento istorija">
+ <div class="istage">
+  <h2>AI advento kalendorius</h2>
+  <div class="scene" id="scene"></div>
+  <div class="bub" id="bub" aria-live="polite"></div>
+  <div class="ictl"><div class="dots" id="idots"></div>
+   <div style="display:flex;gap:10px"><button class="btn" id="iskip" style="color:#fff">Praleisti</button><button class="btn fill" id="inext">Toliau</button></div></div>
+ </div>
+</div>
 <header class="band top">
  <div class="wrap">
   <div class="hd">
@@ -125,9 +169,24 @@ label.f{display:grid;gap:4px;font-weight:700;font-size:15px}
   <div class="kids" id="kids"></div>
   <div class="grid" id="grid" aria-label="Advento kalendoriaus durelės"></div>
   <div class="legend" id="legend"></div>
-  <nav class="nav" aria-label="Skiltys"><a href="#tevams">Tėvams</a><a href="#irankis">Kuris AI ir kaip</a><a href="#taisykles">AI taisyklės</a><a href="#skanestai">Skanėstai ir prizai</a><span class="sync" id="sync">Jungiamasi...</span></nav>
+  <nav class="nav" aria-label="Skiltys"><a href="#istorija">Istorija</a><a href="#tevams">Tėvams</a><a href="#irankis">Kuris AI ir kaip</a><a href="#taisykles">AI taisyklės</a><a href="#skanestai">Skanėstai ir prizai</a><span class="sync" id="sync">Jungiamasi...</span></nav>
  </div>
 </header>
+
+<section class="band" id="istorija"><div class="wrap">
+ <div class="story">
+  <div>
+   <h2>Istorija: Svajonių staklės</h2>
+   <p>Kalėdų Senelio dirbtuvėse stovi <b>Svajonių staklės</b>. Jos audžia dovanas iš vaikų idėjų, o jų širdis yra didžiulis šiaudinis sodas iš 24 auksinių šiaudelių.</p>
+   <p>Šiais metais į dirbtuves įsėlino <b>Pilkasis Nuobodis</b>. Jis išvogė visus 24 šiaudelius ir išbarstė juos po užduotis, kurias įveikti gali tik tikri kūrėjai. Staklės sustojo.</p>
+   <p>Padėti atskubėjo keturi <b>AI elfai</b>: <b><span class="ai">AI</span>stė</b>, <b><span class="ai">AI</span>das</b>, <b><span class="ai">AI</span>varas</b> ir <b><span class="ai">AI</span>rida</b>. Jie moka programuoti, piešti ir rašyti greičiau už bet ką pasaulyje. Bet turi vieną paslaptį: patys nieko nesugalvoja. Jų magija veikia tik tada, kai žmogus duoda gerą idėją ir tikslų burtažodį.</p>
+   <p>Todėl elfai pasikvietė tris drąsius kūrėjus: <b data-nm="0"></b>, <b data-nm="1"></b> ir <b data-nm="2"></b>. Kiekviena įveikta diena grąžina vieną šiaudelį. Dienos geriausias kūrėjas suka skanėstų ratą, o per Kūčias, kai sodas bus vėl sveikas, Svajonių staklės vėl pradės austi.</p>
+   <p><b id="sodn"></b></p>
+  </div>
+  <svg class="sodas" id="sodas" viewBox="0 0 300 300" role="img" aria-label="Šiaudinis sodas: surinkti šiaudeliai"></svg>
+ </div>
+ <div class="cast" id="cast"></div>
+</div></section>
 
 <section class="band" id="tevams"><div class="wrap">
  <h2>Tėvams: kaip vyksta varžybos</h2>
@@ -226,6 +285,58 @@ const D=[
 {t:'Gamyba ir šlifavimas',c:'kod',m:60,s:'Rytoj premjera! Šiandien baigiate ir tobulinate.',k:'Užbaik projektą. Duok jį išbandyti 2 žmonėms ir paklausk, kas buvo neaišku. Pataisyk bent 2 dalykus. Pateik nuorodą ir ką pataisei.',p:'Štai mano žaidimas. Būk griežtas, bet draugiškas testuotojas: kas gali būti neaišku naujam žaidėjui? Pasiūlyk 3 patobulinimus.',l:'Atsiliepimai ir tobulinimas',b:'Skiltis „Apie“, kur sąžiningai parašyta, kur padėjo AI.'},
 {t:'Kūčių premjera',c:'kom',m:30,dbl:1,s:'Šiandien Kūčios. Prieš vakarienę - jūsų studijų premjera. Šios dienos taškai dvigubi!',k:'Per 3 minutes pristatyk savo projektą šeimai: ką sukūrei, kas buvo sunkiausia, ko išmokai per 24 dienas. Leisk visiems išbandyti.',p:'Padėk man pasiruošti 3 minučių pristatymą apie mano projektą. Užduok man 5 klausimus, kuriuos gali užduoti šeima, kad galėčiau pasiruošti.',l:'Pristatymas ir pasididžiavimas savo darbu',b:'Atsakyk į 3 šeimos klausimus apie projektą.'}
 ];
+const ELVES=[{n:'stė',c:'#2f8f4e',h:'#c8233c',t:'Vyriausioji. Mėgsta kodą ir tvarką.'},{n:'das',c:'#2c6fb7',h:'#e2a72a',t:'Pokalbių meistras. Žino daug, bet kartais pagražina.'},{n:'varas',c:'#c8233c',h:'#2f8f4e',t:'Piešėjas. Viską mato spalvomis.'},{n:'rida',c:'#7b4bc4',h:'#e0609a',t:'Žaidimų ir muzikos kūrėja.'}];
+const ename=i=>'AI'+ELVES[i].n;
+const ST=[[0,'Pirmas šiaudelis paslėptas pokalbyje. Susipažink su mumis! Mes atsakysim į bet ką, tik ne visada teisingai.'],
+[1,'Pilkasis Nuobodis supainiojo mano burtažodžius, jie tapo miglotai neaiškūs. Išmokyk mane tikslių promptų!'],
+[3,'Nuobodis pavogė mano pasakų knygą. Parašyk su manimi naują pasaką, ir šiaudelis tavo.'],
+[2,'Nuobodis paskleidė melagingų faktų rūką. Net aš kartais juo patikiu. Padėk atskirti tiesą!'],
+[0,'Dirbtuvių vartams reikia tinklalapio. Tu esi dizaineris, o aš statybininkė.'],
+[1,'Nuobodis sustabdė Kalėdų paštą, ir seneliai negavo nė vieno laiško. Siųskime gyvą atviruką!'],
+[3,'Nuobodis tvirtina, kad niekas nieko nežino apie Kalėdas. Įrodykime priešingai viktorina!'],
+[2,'Dirbtuvėms reikia sargo-žvėrelio, kuris atbaidytų Nuobodį. Sugalvok jį, o aš nupiešiu.'],
+[3,'Iš dangaus krenta stebuklingos snaigės, bet Nuobodis jas tirpdo. Pagauk kuo daugiau!'],
+[0,'Šiandien atidarysime mano galvą: pažiūrėk, kaip kodas atrodo iš vidaus. Nebijok, neskauda!'],
+[1,'Nuobodis sumaišė visus dovanų sąrašus. Sukurk ruletę, kuri padės išsirinkti.'],
+[3,'Svajonių staklės sukasi tik skambant muzikai. Sukurk instrumentą ir pagrok!'],
+[2,'Šiandien ekranai ilsisi. Nuobodis labiausiai bijo šeimos juoko prie stalo žaidimo.'],
+[1,'Aš moku mokyti! Išmok iš manęs ką nors naujo ir perduok kitiems.'],
+[2,'Tavo sargas-žvėrelis tapo didvyriu. Dirbtuvės nori komikso apie jo žygdarbius!'],
+[0,'Kūčių stalas be dvylikos patiekalų - kaip staklės be šiaudelių. Surink jį!'],
+[3,'Nuobodis įvėlė klaidą į mūsų žaidimus! Sumedžiok ją.'],
+[1,'Senoviniai Kūčių burtai saugo dirbtuves. Sukurk skaitmeninius burtus.'],
+[3,'Nuobodžio tvirtovė turi tris lygius. Sukurk žaidimą ir prasibrauk!'],
+[2,'Vieni mes silpni, kartu nenugalimi. Šiandien kuriame visi kartu.'],
+[0,'Atvyko svečias iš toli: elfas Kimi. Jis sako, kad yra stipresnis už mus. Patikrink!'],
+[1,'Liko trys šiaudeliai. Didžiajam kūriniui reikia didelio plano.'],
+[3,'Staklės jau beveik sukasi! Nušlifuok savo kūrinį, kad blizgėtų.'],
+[2,'Paskutinis šiaudelis - tavo premjera. Šiandien Svajonių staklės vėl audžia!']];
+const SKIN='#f4c7a1';
+function elfSvg(i,x,y,sc){const e=ELVES[i],c=e.c,h=e.h;
+ return `<g transform="translate(${x} ${y}) scale(${sc})"><g class="elf" style="--d:${i*.13}s;--r:${i%2?3:-3}deg;--s:${.42+i*.07}s">
+ <ellipse cx="50" cy="160" rx="28" ry="5" fill="#0005"/><g class="hop">
+ <g class="lg l"><rect x="37" y="118" width="10" height="32" rx="4" fill="#1f4a2a"/><ellipse cx="38" cy="152" rx="11" ry="6" fill="#6b3b1f"/></g>
+ <g class="lg r"><rect x="53" y="118" width="10" height="32" rx="4" fill="#1f4a2a"/><ellipse cx="62" cy="152" rx="11" ry="6" fill="#6b3b1f"/></g>
+ <g class="al"><path d="M31 84Q16 96 13 112" stroke="${c}" stroke-width="9" stroke-linecap="round" fill="none"/><circle cx="13" cy="114" r="6" fill="${SKIN}"/></g>
+ <g class="ar"><path d="M69 84Q84 96 87 112" stroke="${c}" stroke-width="9" stroke-linecap="round" fill="none"/><circle cx="87" cy="114" r="6" fill="${SKIN}"/></g>
+ <path d="M30 80Q50 72 70 80L77 124Q50 132 23 124Z" fill="${c}"/><rect x="26" y="103" width="48" height="7" fill="#3a2410"/><rect x="45" y="102" width="10" height="9" rx="2" fill="#e2a72a"/>
+ <path d="M32 81l6 7 6-7 6 7 6-7 6 7 6-7" stroke="#fff" stroke-width="3" fill="none" stroke-linejoin="round"/>
+ <path d="M28 56L14 45 29 65Z" fill="${SKIN}"/><path d="M72 56L86 45 71 65Z" fill="${SKIN}"/>
+ <circle cx="50" cy="58" r="22" fill="${SKIN}"/><circle cx="42" cy="56" r="2.7" fill="#2a0c12"/><circle cx="58" cy="56" r="2.7" fill="#2a0c12"/>
+ <circle cx="37" cy="64" r="4" fill="#ef8f8f" opacity=".6"/><circle cx="63" cy="64" r="4" fill="#ef8f8f" opacity=".6"/>
+ <path d="M42 66Q50 73 58 66" stroke="#2a0c12" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+ <path d="M27 47Q36 12 78 3Q62 22 73 47Z" fill="${h}"/><circle cx="79" cy="4" r="6" fill="#fff"/><rect x="24" y="42" width="52" height="9" rx="4.5" fill="#fff"/>
+ </g></g></g>`}
+const mini=i=>`<svg viewBox="0 0 100 168" class="still" aria-hidden="true">${elfSvg(i,0,0,1)}</svg>`;
+/* straw garden: 12 edges of the big octahedron + 3 hanging small diamonds = 24 straws, one per day */
+const SOD=(()=>{const T=[150,22],B=[150,200],L=[62,111],Rr=[238,111],F=[118,128],K=[182,94],E=[];
+ [L,Rr,F,K].forEach(v=>{E.push([T,v]);E.push([B,v])});E.push([L,F],[F,Rr],[Rr,K],[K,L]);
+ [[62,170],[238,170],[150,262]].forEach(([cx,cy])=>{const t=[cx,cy-22],r=[cx+15,cy],b=[cx,cy+22],l=[cx-15,cy];E.push([t,r],[r,b],[b,l],[l,t])});return E})();
+function renderStory(){const done=d=>!!EV[d];let n=0;
+ document.getElementById('sodas').innerHTML=`<path d="M150 0V22M62 111V148M238 111V148M150 200V240" stroke="#c9adb2" stroke-width="1.2"/>`+SOD.map((e,i)=>{const on=done(i+1);if(on)n++;
+  return `<line x1="${e[0][0]}" y1="${e[0][1]}" x2="${e[1][0]}" y2="${e[1][1]}" stroke="${on?'#e2a72a':'#c9adb255'}" stroke-width="${on?5:3}" stroke-linecap="round"><title>${i+1} diena</title></line>`}).join('');
+ document.getElementById('sodn').textContent=`Surinkta ${n} iš 24 šiaudelių.`;
+ document.querySelectorAll('[data-nm]').forEach(b=>{b.textContent=nm(+b.dataset.nm)})}
 const CR=['Idėja ir kūrybiškumas','Veikia, užbaigta','Darbas su AI (promptai)','Pastangos ir pristatymas'];
 const TREATS0=[
 {n:'Varškės sūrelis „Magija“',q:3},{n:'Kinder Surprise kiaušinis',q:3},{n:'Šokoladinis Kalėdų Senelis',q:2},{n:'Ledinukų lazdelė',q:4},
@@ -283,7 +394,7 @@ function renderParent(){document.getElementById('pform').style.display=parent?'n
  document.getElementById('pgo').textContent=S.pin?'Įjungti':'Sukurti PIN';
  KS.forEach(k=>{document.getElementById('n'+k).value=nm(k)});
  document.getElementById('unlock').textContent=S.all?'Rakinti pagal datą':'Atrakinti visas dureles'}
-function renderAll(){renderKids();renderGrid();renderTreats();renderParent();if(ov.classList.contains('on'))show(cur,true)}
+function renderAll(){renderStory();renderKids();renderGrid();renderTreats();renderParent();if(ov.classList.contains('on'))show(cur,true)}
 function subBox(d,k){const s=SUB[d+'_'+k],e=EV[d],ed=editing[d+'_'+k];
  if(!s||ed)return `<div class="box"><h3>${esc(nm(k))}</h3>
   <label class="f">Nuoroda į darbą (jei yra)<input type="url" id="l${k}" value="${esc(s?.link)}" placeholder="https://..."></label>
@@ -312,7 +423,7 @@ function show(d,keep){cur=d;const x=D[d-1],w=wd(d),sc=keep?ov.scrollTop:0;
  card.innerHTML=`<div class="ch"><button class="btn x" id="cx" aria-label="Uždaryti">×</button>
   <span class="tag" style="justify-self:start">${CATS[x.c][0]}${x.team?' · visi laimi kartu':''}${x.dbl?' · dvigubi taškai':''}</span><h2 id="dt" style="margin:0">${d}. ${esc(x.t)}</h2>
   <div class="meta"><span>${wk[w]}, gruodžio ${d}</span><span>apie ${x.m} min.</span><span>Išmoksi: ${esc(x.l)}</span></div></div>
-  <div class="cb"><p style="margin:0">${esc(x.s)}</p>
+  <div class="cb"><div class="quote">${mini(ST[d-1][0])}<p><b>${ename(ST[d-1][0])}:</b> „${esc(ST[d-1][1])}“</p></div><p style="margin:0">${esc(x.s)}</p>
   <p class="sec">Užduotis visiems</p><p class="task">${esc(x.k)}</p>
   <p style="margin:0"><b>Premija (+2 taškai):</b> ${esc(x.b)}</p>
   <div class="prompt"><p><b>Pavyzdinis promptas</b> (pradėk nuo jo, tada keisk savaip):</p><p id="pt">${esc(x.p)}</p><button class="btn" id="cp">Kopijuoti</button></div>
@@ -333,7 +444,7 @@ card.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t||t.
  if(t.dataset.reeval){if(t.dataset.sure){delete EV[d];putEv(d);renderAll()}else{t.dataset.sure=1;t.textContent='Tikrai? Skanėstai bus grąžinti į sąrašą'}return}
  if(t.dataset.spin){const k=+t.dataset.spin,L=left().filter(x=>x.l>0);if(!L.length)return;
   const pool=L.flatMap(x=>Array(x.l).fill(x.n)),pick=pool[Math.floor(Math.random()*pool.length)],wh=document.getElementById('wh'+k);
-  t.disabled=true;let i=0;const red=matchMedia('(prefers-reduced-motion:reduce)').matches,steps=red?1:22;
+  t.disabled=true;let i=0;const red=!!window.matchMedia?.('(prefers-reduced-motion:reduce)').matches,steps=red?1:22;
   const tick=()=>{wh.textContent=i<steps-1?L[i%L.length].n:pick;i++;if(i<steps)setTimeout(tick,40+i*i*0.6);else{EV[d].tr=EV[d].tr||KS.map(()=>null);EV[d].tr[k]=pick;putEv(d);setTimeout(renderAll,900)}};tick()}});
 function close(){ov.classList.remove('on');document.body.style.overflow='';const b=g.querySelector(`[data-d="${cur}"]`);if(b)b.focus()}
 g.addEventListener('click',e=>{const b=e.target.closest('.door[data-d]');if(b)show(+b.dataset.d)});
@@ -354,7 +465,32 @@ const readRows=()=>{S.treats=[...document.querySelectorAll('#trows .tr-row')].ma
 document.getElementById('tadd').addEventListener('click',()=>{readRows();S.treats.push({n:'Naujas skanėstas',q:1});renderTreats()});
 document.getElementById('tsave').addEventListener('click',e=>{readRows();putS();renderAll();e.target.textContent='Išsaugota'});
 document.getElementById('legend').innerHTML=Object.values(CATS).map(c=>`<span><i style="background:${c[1]}"></i>${c[0]}</span>`).join('')+'<span><i style="background:#e2a72a;border-radius:2px;height:5px;width:18px"></i>Savaitgalio projektas</span><span><i style="border:2px solid #6fd08f"></i>Pateikė</span><span><i style="background:#e2a72a"></i>Laimėjo</span>';
+document.getElementById('cast').innerHTML=ELVES.map((e,i)=>`<div class="box">${mini(i)}<div><b><span class="ai">AI</span>${esc(e.n)}</b><p class="note" style="margin:2px 0 0">${esc(e.t)}</p></div></div>`).join('');
 renderAll();
+
+/* intro: elves dance and tell the story; skippable, replayable from the story section */
+{const sc=document.getElementById('scene'),intro=document.getElementById('intro'),bub=document.getElementById('bub'),dots=document.getElementById('idots'),nx=document.getElementById('inext');
+ let fl='';for(let i=0;i<26;i++)fl+=`<i class="flake" style="left:${(i*37)%100}%;animation-duration:${5+(i%5)}s;animation-delay:-${i%7}s;width:${3+i%4}px;height:${3+i%4}px"></i>`;
+ const stars=Array.from({length:30},(_,i)=>`<circle cx="${(i*97)%600}" cy="${(i*53)%110}" r="${i%3?1:1.6}" fill="#fff" opacity=".7"/>`).join('');
+ sc.innerHTML=fl+`<svg viewBox="0 0 600 270" aria-hidden="true">${stars}<path d="M0 232Q150 214 300 228T600 224V270H0Z" fill="#f4eef2"/>
+  ${ELVES.map((e,i)=>`<g id="el${i}">${elfSvg(i,40+i*135,62,1)}<text class="enm" x="${90+i*135}" y="258" text-anchor="middle">AI${e.n}</text></g>`).join('')}</svg>`;
+ const L=()=>[[0,`Labas! Mes - <b>AI elfai</b>: aš <b>${ename(0)}</b>, o čia ${ename(1)}, ${ename(2)} ir ${ename(3)}. Mūsų vardai prasideda raidėmis AI, nes mes - Dirbtinio Intelekto elfai!`],
+  [1,'Kalėdų Senelio dirbtuvėse stovi <b>Svajonių staklės</b>. Jos audžia dovanas iš vaikų idėjų.'],
+  [2,'Bet <b>Pilkasis Nuobodis</b> išvogė 24 auksinius šiaudelius iš didžiojo šiaudinio sodo, ir staklės sustojo!'],
+  [3,'Mes mokame programuoti, piešti ir rašyti žaibiškai. Bet patys nieko nesugalvojame: mums reikia <b>žmonių idėjų</b> ir gerų burtažodžių.'],
+  [0,`Todėl kviečiame tris drąsius kūrėjus: <b>${esc(nm(0))}</b>, <b>${esc(nm(1))}</b> ir <b>${esc(nm(2))}</b>!`],
+  [1,'Kasdien - viena užduotis ir vienas susigrąžintas šiaudelis. Geriausias dienos kūrėjas suka <b>skanėstų ratą</b>!'],
+  [3,'Iki Kūčių surinkime visus 24 šiaudelius ir vėl paleiskime Svajonių stakles. Pirmyn!']];
+ let i=0,auto=null;const red=!!window.matchMedia?.('(prefers-reduced-motion:reduce)').matches;
+ const paint=()=>{const l=L(),[who,txt]=l[i];ELVES.forEach((_,k)=>document.getElementById('el'+k).classList.toggle('talk',k===who));
+  bub.innerHTML=`<b style="color:${ELVES[who].c}">${ename(who)}:</b> ${txt}`;dots.innerHTML=l.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('');nx.textContent=i===l.length-1?'Pradėti nuotykį':'Toliau'};
+ const end=()=>{clearInterval(auto);intro.hidden=true;document.body.style.overflow=''};
+ const step=()=>{if(i>=L().length-1)return end();i++;paint()};
+ const start=()=>{i=0;intro.hidden=false;document.body.style.overflow='hidden';paint();clearInterval(auto);if(!red)auto=setInterval(()=>{if(i<L().length-1){i++;paint()}else clearInterval(auto)},6500);nx.focus()};
+ nx.addEventListener('click',()=>{clearInterval(auto);step()});document.getElementById('iskip').addEventListener('click',end);
+ intro.addEventListener('keydown',e=>{if(e.key==='Escape')end()});
+ const rb=document.createElement('button');rb.className='btn';rb.textContent='Žiūrėti elfų pasakojimą';rb.addEventListener('click',start);document.getElementById('sodn').after(rb);
+ start()}
 /* shared storage: kids submit on one device, parent judges from another */
 const mode=t=>{document.getElementById('smode').textContent=t};
 setSync('Jungiamasi...');mode('');
