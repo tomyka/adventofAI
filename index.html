@@ -347,12 +347,13 @@ a.dl:hover{background:var(--door)}.dl.on{background:var(--red);color:#fff}.dl.on
 <section class="band" id="admin"><div class="wrap" style="display:grid;gap:18px">
  <h2 style="margin:0">Admin</h2>
  <div class="box" id="pbox" style="max-width:560px;display:grid;gap:10px"><p id="pmsg" style="margin:0"></p>
-  <div id="pform" style="display:flex;gap:8px;flex-wrap:wrap"><input type="password" id="pin" inputmode="numeric" placeholder="PIN" style="max-width:140px" aria-label="Admin PIN"><button class="btn fill" id="pgo">Prisijungti</button></div></div>
+  <div id="pform"><button class="btn fill" data-pick="1" type="button">Prisijungti su Google</button></div></div>
  <div id="ptools" hidden style="display:grid;gap:18px">
-  <div class="wrow"><span class="note">Duomenys: <span id="sync">Jungiamasi...</span> <span id="smode"></span></span><span class="sp"></span><button class="btn" id="pout" type="button">Išeiti iš admin</button></div>
+  <div class="wrow"><span class="note">Duomenys: <span id="sync">Jungiamasi...</span> <span id="smode"></span></span><span class="sp"></span><button class="btn" id="pout" type="button">Atsijungti</button></div>
   <section class="box adm"><div class="queue" id="queue"></div></section>
   <div class="agrid">
-   <section class="box adm"><h3>Dalyviai</h3><div class="f" style="display:grid;gap:6px"><div id="plist" style="display:grid;gap:6px"></div><form class="join" id="join"><input type="text" id="jn" maxlength="24" placeholder="Naujo dalyvio vardas" aria-label="Naujo dalyvio vardas" autocomplete="off"><button class="btn fill" type="submit">Pridėti dalyvį</button></form><p class="jmsg" id="jmsg" aria-live="polite"></p></div><button class="btn" id="nsave" type="button">Išsaugoti vardus</button></section>
+   <section class="box adm"><h3>Dalyviai</h3><div class="f" style="display:grid;gap:6px"><div id="plist" style="display:grid;gap:6px"></div><form class="join" id="join"><input type="text" id="jn" maxlength="24" placeholder="Naujo dalyvio vardas" aria-label="Naujo dalyvio vardas" autocomplete="off"><button class="btn fill" type="submit">Pridėti dalyvį</button></form><p class="jmsg" id="jmsg" aria-live="polite"></p></div><label class="f">Administratoriai (Google el. paštai, atskirkite kableliais)<input type="text" id="admins" autocomplete="off"></label>
+<button class="btn fill" id="nsave" type="button">Išsaugoti dalyvius</button><p class="jmsg" id="nmsg" aria-live="polite" style="margin:0"></p></section>
    <section class="box adm"><h3>Skanėstų sąrašas</h3><div id="tedit"><div id="trows"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="tadd">Pridėti eilutę</button><button class="btn fill" id="tsave">Išsaugoti sąrašą</button></div></div></section>
    <section class="box adm"><h3>AI elfas svetainėje</h3><div class="f" style="display:grid;gap:6px;"><b style="font-size:15px">AI variklis</b>
      <div class="wrow" role="radiogroup" aria-label="AI variklis"><label class="chk"><input type="radio" name="eng" value="gemini">Google Gemini</label><label class="chk"><input type="radio" name="eng" value="or">OpenRouter (Claude, Gemini, Kimi ir kiti)</label></div>
@@ -413,7 +414,7 @@ a.dl:hover{background:var(--door)}.dl.on{background:var(--red);color:#fff}.dl.on
 </div>
 </main>
 
-<div class="ov" id="kas" role="dialog" aria-modal="true" aria-labelledby="kast"><div class="card" style="max-width:640px"><div class="ch"><button class="btn x" id="kasx" aria-label="Uždaryti">×</button><h2 id="kast" style="margin:0">Kas tu?</h2><p style="margin:0;color:#f6dfe2">Pasirink save. Elfas žinos, su kuo kalbasi, o pateiktas darbas bus tavo.</p></div><div class="cb" id="kasb"></div></div></div>
+<div class="ov" id="kas" role="dialog" aria-modal="true" aria-labelledby="kast"><div class="card" style="max-width:640px"><div class="ch"><button class="btn x" id="kasx" aria-label="Uždaryti">×</button><h2 id="kast" style="margin:0">Prisijunk</h2><p style="margin:0;color:#f6dfe2">Prisijunk su savo Google paskyra. Elfas žinos, su kuo kalbasi, o pateiktas darbas bus tavo.</p></div><div class="cb"><div id="gbtn" style="min-height:44px"></div><div id="kasb"></div></div></div></div>
 
 
 <script>
@@ -558,7 +559,6 @@ const fam=(()=>{const q=new URLSearchParams(location.search).get('f');if(q&&FAMR
  let v='';try{v=localStorage.getItem(FK)||''}catch(e){}if(!FAMRE.test(v))return'';
  const u=new URL(location.href);u.searchParams.set('f',v);history.replaceState(null,'',u);return v})();
 const famLink=c=>{const u=new URL(location.href);u.hash='';u.search='';u.searchParams.set('f',c);return u.toString()};
-const hasClaude=!!(window.claude&&window.claude.use);
 let S={names:[],off:[],treats:TREATS0,pin:'',all:false},SUB={},EV={};
 let db=null,parent=false,cur=0,editing={};
 try{const x=JSON.parse(localStorage.getItem(LK));if(x){Object.assign(S,x.S||{});SUB=x.SUB||{};EV=x.EV||{}}}catch(e){}
@@ -566,7 +566,6 @@ try{const x=JSON.parse(localStorage.getItem(LK));if(x){Object.assign(S,x.S||{});
 const OLDN=['Jaunesnysis','Vyresnioji','Mama'];const fixN=()=>{if(!Array.isArray(S.names))S.names=[];if(!Array.isArray(S.off))S.off=[];if(S.names.every((n,i)=>n===OLDN[i])&&!Object.keys(SUB).length)S.names=[]};fixN();
 const saveLocal=()=>{try{localStorage.setItem(LK,JSON.stringify({S,SUB,EV}))}catch(e){}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const hash=s=>{let h=5381;for(const ch of 'adv'+s)h=((h*33)^ch.charCodeAt(0))>>>0;return h.toString(36)};
 const now=new Date(),mo=now.getMonth(),dt=now.getDate();
 const open=d=>S.all||(mo===11&&dt>=d)||mo===0;
 const wk=['Sk','Pr','An','Tr','Kt','Pn','Št'],wd=d=>new Date(2026,11,d).getDay();
@@ -599,7 +598,30 @@ const av=k=>`<span class="av" style="background:${avc(k)}" aria-hidden="true">${
 const todayD=()=>mo===11?Math.min(dt,24):mo===0?24:S.all?1:0;
 const waiting=()=>{const w=[];for(let d=1;d<=24;d++)if(!EV[d]&&ks().some(k=>SUB[d+'_'+k]))w.push(d);return w};
 /* who is at this computer; remembered per browser, it is a convenience, not a lock */
-const MEK='aiadv_me';let ME=null,pickOff=false;try{const v=localStorage.getItem(MEK);ME=v===null?null:+v}catch(e){}
+/* Sign in with Google identifies who is at the keyboard. There is no backend by choice, so the
+   token is read, not verified: this keeps honest family members apart, it is not a security boundary. */
+const GCID='',UK='aiadv_user';
+let U=null,ME=null,pickOff=false;try{U=JSON.parse(localStorage.getItem(UK))}catch(e){}
+const mail=x=>String(x||'').trim().toLowerCase();
+const isAdmin=()=>!!U&&(S.admins||[]).map(mail).includes(mail(U.email));
+/* who the signed-in account is: its participant (if the admin linked the email) and its admin flag */
+function syncMe(){const i=U?(S.emails||[]).map(mail).indexOf(mail(U.email)):-1;ME=i>=0?i:null;parent=isAdmin()}
+function jwtBody(t){const b=t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');return JSON.parse(decodeURIComponent(escape(atob(b))))}
+function onGoogle(r){let c;try{c=jwtBody(r.credential)}catch(e){document.getElementById('kasb').innerHTML='<p>Prisijungti nepavyko. Bandyk dar kartą.</p>';return}
+ if(!c.email||c.email_verified===false){document.getElementById('kasb').innerHTML='<p>Ši Google paskyra neturi patvirtinto el. pašto.</p>';return}
+ U={email:mail(c.email),name:c.given_name||c.name||c.email,pic:c.picture||''};try{localStorage.setItem(UK,JSON.stringify(U))}catch(e){}
+ /* the very first account on a fresh calendar becomes its admin, so setup needs no PIN */
+ if(!(S.admins||[]).length){S.admins=[U.email];putS()}
+ syncMe();W.who=meOk()?ME:null;renderAll();if(meOk()||parent)unpick();if(VIEW==='day')openDay(cur)}
+function signOut(){U=null;try{localStorage.removeItem(UK)}catch(e){}try{google.accounts.id.disableAutoSelect()}catch(e){}syncMe();W.who=null;location.hash='#/siandien';renderAll()}
+let gReady=null;
+function loadGoogle(){if(gReady)return gReady;gReady=new Promise((ok,no)=>{const x=document.createElement('script');x.src='https://accounts.google.com/gsi/client';x.async=true;x.onload=ok;x.onerror=no;document.head.append(x)})
+ .then(()=>google.accounts.id.initialize({client_id:GCID,callback:onGoogle,auto_select:false,ux_mode:'popup'}));return gReady}
+function renderLogin(){const g=document.getElementById('gbtn');
+ if(!GCID){g.innerHTML='<p class="note" style="margin:0">Prisijungimas dar nesukonfigūruotas.</p>';return}
+ if(U){g.innerHTML='';return}
+ loadGoogle().then(()=>{if(!U&&!g.childElementCount)google.accounts.id.renderButton(g,{theme:'filled_blue',size:'large',text:'signin_with',shape:'pill',locale:'lt'})})
+  .catch(()=>{g.innerHTML='<p class="note" style="margin:0">Nepavyko pasiekti Google. Patikrink interneto ryšį.</p>'})}
 const meOk=()=>ME!==null&&ks().includes(ME);
 function stats(k){let w=0,p=0,n=0,t=0;for(let d=1;d<=24;d++){if(SUB[d+'_'+k])n++;if(EV[d]){p+=score(d,k);if(winners(d).includes(k))w++;if(EV[d].tr?.[k])t++}}return{w,p,n,t}}
 function renderHome(){const t=todayD(),el=document.getElementById('today');const s={};ks().forEach(k=>{s[k]=stats(k)});
@@ -622,14 +644,18 @@ function renderHome(){const t=todayD(),el=document.getElementById('today');const
   if(!open(d))return `<span class="sd lock${we}" title="${wk[w]}, gruodžio ${d}: dar užrakinta"><b>${d}</b></span>`;
   const pips=ks().filter(k=>SUB[d+'_'+k]).map(k=>`<i class="${win(d).includes(k)?'w':''}" title="${esc(nm(k))}">${esc(nm(k).charAt(0).toUpperCase())}</i>`).join('');
   return `<a class="sd${d===t?' t':''}${we}" href="#/diena/${d}" title="${d}. ${esc(x.t)}"><b>${d}</b><span>${pips}</span></a>`}).join('')}
-function renderMe(){const b=document.getElementById('me');b.className='mebtn'+(meOk()?'':' none');b.innerHTML=meOk()?`${av(ME)}<span>${esc(nm(ME))}</span>`:'Kas tu?';
- b.setAttribute('aria-label',meOk()?'Dabar kuria '+nm(ME)+'. Pakeisti':'Pasirink, kas tu');
- document.getElementById('kasb').innerHTML=(ks().length?`<div class="ppl">${ks().map(k=>`<button class="btn" data-me="${k}" style="display:flex;gap:10px;align-items:center;justify-content:flex-start;min-height:56px;font-size:18px">${av(k)}${esc(nm(k))}</button>`).join('')}</div>`:'<p style="margin:0">Dalyvių dar nėra. Juos prideda tėtis.</p>')+
-  `<div class="foot"><span class="note">Naujus dalyvius prideda tėtis.</span></div>`}
-function pick(){renderMe();kas.classList.add('on');(kas.querySelector('[data-me]')||document.getElementById('kasx')).focus()}
+function renderMe(){syncMe();const b=document.getElementById('me');b.className='mebtn'+(U?'':' none');
+ b.innerHTML=meOk()?`${av(ME)}<span>${esc(nm(ME))}</span>`:U?`<span>${esc(U.name)}</span>`:'Prisijungti';
+ b.setAttribute('aria-label',U?'Prisijungęs '+U.email+'. Atsijungti':'Prisijungti su Google');
+ document.getElementById('kast').textContent=U?'Paskyra':'Prisijunk';
+ document.getElementById('kasb').innerHTML=U?`<p style="margin:0">Prisijungęs: <b>${esc(U.email)}</b>${meOk()?` (${esc(nm(ME))})`:''}${parent?' · administratorius':''}</p>
+  ${!meOk()&&!parent?'<p style="margin:0">Ši paskyra dar nepriskirta jokiam dalyviui. Paprašyk tėčio ją pridėti.</p>':''}
+  <div class="foot"><button class="btn" data-logout="1">Atsijungti</button></div>`:'<p class="note" style="margin:0">Naujus dalyvius prideda tėtis.</p>';
+ renderLogin()}
+function pick(){renderMe();kas.classList.add('on');document.getElementById('kasx').focus()}
 function unpick(){kas.classList.remove('on');pickOff=true}
 /* ask once per visit when nobody is chosen, but not over the intro or the parents view */
-const maybePick=()=>{if(!meOk()&&ks().length&&!pickOff&&document.getElementById('intro').hidden&&VIEW!=='parents')pick()};
+const maybePick=()=>{if(!U&&!pickOff&&document.getElementById('intro').hidden&&VIEW!=='parents')pick()};
 /* re-render keeps a parent's half-chosen scores */
 function keepSel(root,fn){const v={};root.querySelectorAll('select[data-k],[data-bon]').forEach(x=>{v[(x.closest('[data-day]')?.dataset.day||'')+'|'+(x.dataset.k??'b'+x.dataset.bon)+'|'+(x.dataset.c??'')]=x.type==='checkbox'?x.checked:x.value});fn();
  root.querySelectorAll('select[data-k],[data-bon]').forEach(x=>{const k=(x.closest('[data-day]')?.dataset.day||'')+'|'+(x.dataset.k??'b'+x.dataset.bon)+'|'+(x.dataset.c??'');if(k in v){if(x.type==='checkbox')x.checked=v[k];else x.value=v[k]}})}
@@ -643,12 +669,11 @@ function renderTreats(){const L=left();
  document.getElementById('tedit').hidden=!parent;
  if(parent)document.getElementById('trows').innerHTML=S.treats.map((t,i)=>`<div class="tr-row"><input type="text" data-i="${i}" data-f="n" value="${esc(t.n)}" aria-label="Skanėstas"><input type="text" inputmode="numeric" data-i="${i}" data-f="q" value="${esc(t.q)}" aria-label="Kiekis"><button class="btn" data-del="${i}" aria-label="Pašalinti">×</button></div>`).join('')}
 function renderParent(){const an=document.getElementById('anav');an.hidden=!parent;an.style.display=parent?'':'none';document.getElementById('pbox').hidden=parent;document.getElementById('pbox').style.display=parent?'none':'grid';document.getElementById('pform').style.display=parent?'none':'flex';const pt=document.getElementById('ptools');pt.hidden=!parent;pt.style.display=parent?'grid':'none';
- document.getElementById('pmsg').textContent=parent?'Prisijungta.':S.pin?'Įveskite admin PIN.':'Sukurkite admin PIN (bent 4 skaitmenys). Nenaudokite tikro banko ar telefono PIN.';
- document.getElementById('pgo').textContent=S.pin?'Prisijungti':'Sukurti PIN';
- const fb=document.getElementById('flink').closest('.f');fb.hidden=hasClaude;fb.style.display=hasClaude?'none':'grid';
+ document.getElementById('pmsg').textContent=U?`${U.email} neturi administratoriaus teisių.`:'Admin puslapis skirtas tėvams. Prisijunkite su Google.';document.getElementById('pform').hidden=!!U;
  document.getElementById('flink').value=fam?famLink(fam):'';document.getElementById('fcopy').hidden=!fam;document.getElementById('fnew').hidden=!!fam;
  document.getElementById('fmsg').textContent=!FB.projectId?'Bendra duomenų bazė dar nesukonfigūruota, duomenys saugomi tik šioje naršyklėje.':fam?'Atidarykite šią nuorodą telefone ir kituose įrenginiuose: visi matys tuos pačius dalyvius, darbus ir vertinimus. Nuorodos neviešinkite.':'Sukurkite šeimos nuorodą: šio įrenginio duomenys bus perkelti į bendrą duomenų bazę.';
- document.getElementById('plist').innerHTML=S.names.map((n,k)=>`<div style="display:flex;gap:8px"><input type="text" data-pn="${k}" value="${esc(n)}" aria-label="Dalyvio vardas"${S.off[k]?' disabled':''}><button class="btn" data-off="${k}">${S.off[k]?'Grąžinti':'Slėpti'}</button></div>`).join('')||'<p class="note">Dar niekas neprisijungė.</p>';
+ {const a=document.getElementById('admins');if(document.activeElement!==a)a.value=(S.admins||[]).join(', ')}
+ document.getElementById('plist').innerHTML=S.names.map((n,k)=>`<div style="display:flex;gap:8px;flex-wrap:wrap"><input type="text" data-pn="${k}" value="${esc(n)}" aria-label="Dalyvio vardas" style="flex:1 1 120px"${S.off[k]?' disabled':''}><input type="email" data-pe="${k}" value="${esc((S.emails||[])[k]||'')}" placeholder="Google el. paštas" aria-label="${esc(n)} Google el. paštas" style="flex:2 1 200px"><button class="btn" data-off="${k}">${S.off[k]?'Grąžinti':'Slėpti'}</button></div>`).join('')||'<p class="note">Dar niekas neprisijungė.</p>';
  if(parent&&AI.model&&!document.getElementById('aimod').options.length){document.getElementById('aimod').innerHTML=`<option>${esc(AI.model)}</option>`;document.getElementById('aiimg').innerHTML=`<option value="">Nenaudoti</option>${AI.imodel?`<option selected>${esc(AI.imodel)}</option>`:''}`;document.getElementById('aifb').innerHTML=`<option value="">Nenaudoti</option>${AI.fb?`<option selected>${esc(AI.fb)}</option>`:''}`;document.getElementById('aimsg').textContent='AI dirbtuvės įjungtos.'+(outToday()?' Pagrindinio modelio šiandienos limitas baigėsi, dirbama su atsarginiu.':'')}
  document.getElementById('unlock').textContent=S.all?'Rakinti pagal datą':'Atrakinti visas dureles'}
 /* OpenRouter settings: personal key fields are rebuilt only when the participant list changes, so typing is never wiped */
@@ -664,7 +689,7 @@ function renderOR(){document.querySelectorAll('[name=eng]').forEach(r=>{r.checke
 function renderGapp(){const g=document.getElementById('gdays');if(!g)return;
  g.innerHTML=D.map((x,i)=>`<button type="button" class="btn sm${inApp(i+1)?' on':''}" data-gday="${i+1}" aria-pressed="${inApp(i+1)}" title="${esc(x.t)}">${i+1}</button>`).join('');
  const u=document.getElementById('gemurl');if(document.activeElement!==u)u.value=S.gem||''}
-function renderAll(){renderStory();renderMe();renderHome();renderTreats();renderParent();renderOR();renderGapp();renderQueue();if(VIEW==='day')refreshDay();maybePick()}
+function renderAll(){syncMe();renderStory();renderMe();renderHome();renderTreats();renderParent();renderOR();renderGapp();renderQueue();if(VIEW==='day')refreshDay();maybePick()}
 function subBox(d,k){const s=SUB[d+'_'+k],e=EV[d],ed=editing[d+'_'+k],own=meOk()&&k===ME;
  if(!s&&!own)return `<div class="box mini"><h3>${esc(nm(k))}</h3><p class="note" style="margin:0">Dar nepateikė</p></div>`;
  if(own&&(!s||ed))return `<div class="box"><h3>${esc(nm(k))}</h3><p class="note" style="margin:0">Kai baigsi, užpildyk ir spausk „Pateikti vertinimui“.</p>
@@ -752,14 +777,13 @@ function msgHtml(m,i){if(m.r==='user')return `<div class="msg me"><b>${esc(nm(W.
  const body=String(m.t||'').replace(/```html[\s\S]*?(```|$)/gi,'\u0000').split('\u0000').map(x=>esc(x.trim()).replace(/\n/g,'<br>')).join('<span class="codechip">Sukurtas puslapis: žiūrėk peržiūrą</span>');
  const im=safeImg(m.img);return `<div class="msg bot"><b>${ename(ST[cur-1][0])}:</b> ${body}${im?`<img src="${im}" alt="AI sukurtas paveikslėlis"><button class="btn" data-subimg="${i}">Pateikti šį paveikslėlį</button>`:''}</div>`}
 function renderChat(){const el=document.getElementById('chat');if(!el)return;const d=cur;
- if(inApp(d)){if(!meOk()){el.innerHTML='<div class="cnote"><p>Pirmiausia pasirink, kas tu.</p><button class="btn fill" data-pick="1">Kas tu?</button></div>';return}
+ if(inApp(d)){if(!meOk()){el.innerHTML=(U?'<div class="cnote"><p>Tavo paskyra dar nepriskirta dalyviui. Paprašyk tėčio ją pridėti.</p></div>':'<div class="cnote"><p>Pirmiausia prisijunk.</p><button class="btn fill" data-pick="1">Prisijungti</button></div>');return}
   el.innerHTML=`<div class="cnote"><p><b>Šiandien dirbame Gemini programėlėje.</b></p>
    <ol style="margin:0;padding-left:20px;display:grid;gap:4px"><li>Spausk mygtuką: užduotis nukopijuojama ir atsidaro Gemini.</li><li>Gemini pasirink modelį <b>Pro</b> ir įklijuok tekstą (Ctrl arba Cmd + V).</li><li>Kai baigsi, Gemini spausk „Bendrinti“, nukopijuok nuorodą ir įklijuok ją į laukelį „Nuoroda į darbą“ žemiau.</li></ol>
    <a class="btn fill" href="${esc(gemUrl())}" target="_blank" rel="noopener" data-gopen="${d}">Kopijuoti užduotį ir atidaryti Gemini</a>
    <textarea id="gday" readonly hidden rows="7" style="width:100%" aria-label="Dienos užduotis Gemini">${esc(dayText(d,ME))}</textarea><p class="jmsg" id="gdmsg" aria-live="polite" style="margin:0"></p></div>`;return}
- if(window.claude){el.innerHTML='<div class="cnote"><p class="note">AI dirbtuvės veikia viešoje kalendoriaus svetainėje: <a href="https://tomyka.github.io/adventofAI/">tomyka.github.io/adventofAI</a>. Čia jos išjungtos, nes šis puslapis negali jungtis prie Google.</p></div>';return}
  if(!aiReady()){el.innerHTML='<div class="cnote"><p class="note">AI dirbtuvės dar neįjungtos. Paprašyk tėčio jas įjungti.</p></div>';return}
- if(!meOk()){el.innerHTML='<div class="cnote"><p>Pirmiausia pasirink, kas tu.</p><button class="btn fill" data-pick="1">Kas tu?</button></div>';return}
+ if(!meOk()){el.innerHTML=(U?'<div class="cnote"><p>Tavo paskyra dar nepriskirta dalyviui. Paprašyk tėčio ją pridėti.</p></div>':'<div class="cnote"><p>Pirmiausia prisijunk.</p><button class="btn fill" data-pick="1">Prisijungti</button></div>');return}
  W.who=ME;const h=CH[wkey()]||[];
  el.innerHTML=`<div class="msgs" id="msgs">${h.length?h.map(msgHtml).join(''):`<div class="msg bot"><b>${ename(ST[d-1][0])}:</b> Labas, ${esc(vok(nm(ME)))}! Nežinai, nuo ko pradėti? Paspausk:<br><button class="btn sm sug" data-wday="1">${esc(D[d-1].p)}</button></div>`}</div>
   <div class="composer"><textarea id="wq" placeholder="Rašyk elfui ir spausk Enter (nauja eilutė: Shift+Enter)" aria-label="Žinutė AI elfui"${W.busy?' disabled':''}></textarea>
@@ -768,14 +792,14 @@ function renderChat(){const el=document.getElementById('chat');if(!el)return;con
  const ms=document.getElementById('msgs');ms.scrollTop=ms.scrollHeight}
 /* the preview frame is rebuilt only when the code or the code panel changes, so data refreshes do not restart a running game */
 function renderPreview(){const bar=document.getElementById('pvbar'),body=document.getElementById('pvbody');if(!bar)return;const d=cur;
- const code=meOk()&&!window.claude?curHtml():null,done=!!EV[d],mine=meOk()?SUB[d+'_'+ME]:null;
+ const code=meOk()?curHtml():null,done=!!EV[d],mine=meOk()?SUB[d+'_'+ME]:null;
  document.getElementById('dayv').classList.toggle('big',W.big&&!!code);
  bar.innerHTML=`<b>Peržiūra</b>${code?`<button class="btn sm${W.code?' on':''}" data-wcode="1">Kodas</button><button class="btn sm" data-wbig="1">${W.big?'Rodyti pokalbį':'Per visą plotį'}</button>`:''}<span class="sp"></span>
   ${mine?`<span class="pvst">Pateikta ${new Date(mine.at||Date.now()).toLocaleTimeString('lt-LT',{hour:'2-digit',minute:'2-digit'})}${done?'':', laukia vertinimo'}</span>`:''}
   ${code&&!done?`<label class="chk"><input type="checkbox" id="wbon"${mine?.bonus?' checked':''}>Premija</label><button class="btn fill sm" data-wsub="1">${mine?'Pateikti iš naujo':'Pateikti šį darbą'}</button>`:''}${done?'<span class="note">Diena įvertinta</span>':''}`;
  const key=(code||'')+'|'+W.code+'|'+meOk();if(W.pv===key)return;W.pv=key;body.classList.toggle('mini',!code);
  body.innerHTML=code?`<iframe class="pvf" id="pvf" sandbox="allow-scripts allow-modals" title="Peržiūra"></iframe>${W.code?'<div class="code"><textarea id="wsrc" spellcheck="false" aria-label="Kodas"></textarea><div class="wrow"><button class="btn fill sm" data-wrun="1">Paleisti pakeistą kodą</button></div></div>':''}`
-  :`<div class="pvempty"><div>${meOk()?'Kai elfas sukurs puslapį ar žaidimą, jis atsiras čia.':'Pasirink, kas tu, ir pradėk kurti.'}</div></div>`;
+  :`<div class="pvempty"><div>${meOk()?'Kai elfas sukurs puslapį ar žaidimą, jis atsiras čia.':'Prisijunk ir pradėk kurti.'}</div></div>`;
  if(code){document.getElementById('pvf').srcdoc=code;const src=document.getElementById('wsrc');if(src)src.value=code}}
 function renderWs(){renderChat();renderPreview()}
 async function toJpeg(mime,b64){const im=new Image();im.src=`data:${mime};base64,${b64}`;await im.decode();const sc=Math.min(1,640/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.82)}
@@ -871,9 +895,9 @@ function renderDayList(){const el=document.getElementById('dlist'),t=todayD();
  el.querySelector('.on')?.scrollIntoView?.({block:'nearest'})}
 function refreshRes(){const el=document.getElementById('subs');if(!el)return;const d=cur;
  const others=ks().filter(k=>!(meOk()&&k===ME));
- keepSel(document.getElementById('dres'),()=>{el.innerHTML=(meOk()?subBox(d,ME):'<p class="note" style="margin:0">Pasirink, kas tu, kad galėtum pateikti darbą.</p>')+(others.length?`<p class="sec">${meOk()?'Kiti':'Dalyviai'}</p><div class="two">${others.map(k=>subBox(d,k)).join('')}</div>`:'');document.getElementById('res').innerHTML=evalBox(d)})}
+ keepSel(document.getElementById('dres'),()=>{el.innerHTML=(meOk()?subBox(d,ME):U?'':'<p class="note" style="margin:0">Prisijunk, kad galėtum pateikti darbą.</p>')+(others.length?`<p class="sec">${meOk()?'Kiti':'Dalyviai'}</p><div class="two">${others.map(k=>subBox(d,k)).join('')}</div>`:'');document.getElementById('res').innerHTML=evalBox(d)})}
 function refreshDay(){renderDayList();refreshRes();renderPreview()}
-function openDay(d){cur=d;W.code=false;W.big=false;W.pv=null;const x=D[d-1],w=wd(d),day=document.getElementById('dayv');day.dataset.day=d;
+function openDay(d){syncMe();cur=d;W.code=false;W.big=false;W.pv=null;const x=D[d-1],w=wd(d),day=document.getElementById('dayv');day.dataset.day=d;
  W.who=meOk()?ME:null;const fresh=!(meOk()&&(CH[d+'_'+ME]||[]).length);
  document.getElementById('dmain').innerHTML=`<div class="taskd"><div class="dhead"><span class="tag" style="justify-self:start">${CATS[x.c][0]}${x.team?' · visi laimi kartu':''}${x.dbl?' · dvigubi taškai':''}</span><h2 id="dt">${d}. ${esc(x.t)}</h2>
    <span class="meta">${wk[w]}, gruodžio ${d} · apie ${x.m} min.</span></div>
@@ -895,7 +919,7 @@ function route(){const [a,b]=location.hash.replace(/^#\/?/,'').split('/');let v=
 const go=d=>{location.hash='#/diena/'+d};
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||!t.closest('main,#kas'))return;const box=t.closest('[data-day]'),d=box?+box.dataset.day:cur;
  if(t.id==='kasx')return unpick();
- if(t.dataset.me){unpick();ME=+t.dataset.me;try{localStorage.setItem(MEK,ME)}catch(e){}W.who=ME;renderAll();if(VIEW==='day')openDay(cur);return}
+ if(t.dataset.logout){unpick();signOut();return}
  if(t.dataset.pick)return pick();
  if(t.dataset.wday){const q=document.getElementById('wq');if(!q)return pick();q.value=D[d-1].p;wsSend();return}
  if(t.dataset.wsend){wsSend();return}
@@ -924,13 +948,15 @@ document.addEventListener('keydown',e=>{if(kas.classList.contains('on')){if(e.ke
  if(VIEW!=='day'||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName))return;
  if(e.key==='ArrowRight'&&cur<24&&open(cur+1))go(cur+1);if(e.key==='ArrowLeft'&&cur>1&&open(cur-1))go(cur-1)});
 addEventListener('hashchange',route);
-document.getElementById('pgo').addEventListener('click',()=>{const v=document.getElementById('pin').value.trim(),m=document.getElementById('pmsg');
- if(!S.pin){if(!/^\d{4,}$/.test(v)){m.textContent='PIN turi būti bent 4 skaitmenys.';return}S.pin=hash(v);putS();parent=true}
- else if(hash(v)===S.pin)parent=true;else{m.textContent='Neteisingas PIN.';return}
- document.getElementById('pin').value='';renderAll()});
-document.getElementById('pin').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('pgo').click()});
-document.getElementById('pout').addEventListener('click',()=>{parent=false;location.hash='#/siandien';renderAll()});
-document.getElementById('nsave').addEventListener('click',()=>{document.querySelectorAll('[data-pn]').forEach(i=>{S.names[+i.dataset.pn]=i.value.trim()||nm(+i.dataset.pn)});putS();renderAll()});
+document.getElementById('pout').addEventListener('click',signOut);
+document.getElementById('nsave').addEventListener('click',()=>{if(!parent)return;const m=document.getElementById('nmsg'),ok=x=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x);
+ const em=[...document.querySelectorAll('[data-pe]')].map(i=>mail(i.value)),ad=document.getElementById('admins').value.split(',').map(mail).filter(Boolean);
+ const bad=[...em.filter(Boolean),...ad].find(x=>!ok(x));if(bad){m.textContent='Neteisingas el. paštas: '+bad;return}
+ const dup=em.filter(Boolean).find((x,i,a)=>a.indexOf(x)!==i);if(dup){m.textContent='Tas pats el. paštas dviem dalyviams: '+dup;return}
+ /* an admin cannot lock everyone out by removing their own address */
+ if(!ad.includes(mail(U.email))){m.textContent='Palikite savo el. paštą tarp administratorių.';return}
+ document.querySelectorAll('[data-pn]').forEach(i=>{S.names[+i.dataset.pn]=i.value.trim()||nm(+i.dataset.pn)});
+ S.emails=S.names.map((x,k)=>em[k]||'');S.admins=ad;putS();renderAll();m.textContent='Išsaugota.'});
 document.getElementById('plist').addEventListener('click',e=>{const b=e.target.closest('[data-off]');if(!b)return;const k=+b.dataset.off;S.off[k]=!S.off[k];putS();renderAll()});
 document.getElementById('join').addEventListener('submit',e=>{e.preventDefault();const i=document.getElementById('jn'),v=i.value.trim(),m=document.getElementById('jmsg');
  if(!parent)return;if(!v){m.textContent='Įrašyk vardą.';return}
@@ -1010,9 +1036,9 @@ async function migrate(){let m='';try{m=localStorage.getItem(MK)||''}catch(e){}i
  await Promise.all([...(!st.exists||!(st.data().names||[]).length?[db.doc('family/settings').set(JSON.parse(JSON.stringify(S)))]:[]),
   ...Object.keys(SUB).map(k=>cp('subs/d'+k,SUB[k])),...Object.keys(EV).map(d=>cp('evals/d'+d,EV[d]))]);
  try{localStorage.setItem(MK,fam)}catch(e){}}
-const use=hasClaude?window.claude.use('db'):FB.projectId&&fam?firebaseDb():Promise.resolve(null);
+const use=FB.projectId&&fam?firebaseDb():Promise.resolve(null);
 use.then(async x=>{if(!x){setSync('Išsaugoma tik šiame įrenginyje');mode(FB.projectId?'Darbai ir vertinimai saugomi tik šioje naršyklėje. Tėvų režime sukurkite šeimos nuorodą, kad jie būtų matomi ir kituose įrenginiuose.':'Darbai ir vertinimai saugomi tik šioje naršyklėje. Naudokite vieną šeimos kompiuterį.');return}
- db=x;if(!hasClaude)await migrate().catch(()=>setSync('Nepavyko perkelti šio įrenginio duomenų, bandysime dar kartą'));let first=true;const timer=setTimeout(()=>setSync('Duomenys dar nepasiekiami, rodoma paskutinė kopija'),10000);
+ db=x;await migrate().catch(()=>setSync('Nepavyko perkelti šio įrenginio duomenų, bandysime dar kartą'));let first=true;const timer=setTimeout(()=>setSync('Duomenys dar nepasiekiami, rodoma paskutinė kopija'),10000);
  const ok=m=>{if(!m.fromCache){clearTimeout(timer);setSync('Sinchronizuota');mode('Darbai ir vertinimai sinchronizuojami tarp jūsų įrenginių.')}};
  const err=()=>{clearTimeout(timer);setSync('Ryšys nutrūko, išsaugoma šiame įrenginyje')};
  db.doc('family/settings').onSnapshot(s=>{ok(s.metadata);if(s.exists){const v=s.data();S=Object.assign({},S,JSON.parse(JSON.stringify(v)));if(!Array.isArray(S.treats))S.treats=TREATS0;fixN()}else if(first&&!s.metadata.fromCache){putS()}first=false;saveLocal();renderAll()},err);
