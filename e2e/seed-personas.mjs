@@ -25,9 +25,9 @@ must(await admin.from("settings").update({ season_year: year, unlock_all: false,
 /* day 1 scored (Ugnė won and spun), day 2 handed in and waiting; Algirdas joined late and has nothing yet */
 const at = (d, h) => new Date(Date.UTC(year, 11, d, h)).toISOString();
 const subs = [
-  { day: 1, member_id: id.ugne, link: "https://gemini.google.com/share/persona-ugne-1", what: "5 klausimai apie Kalėdas ir elfo eilėraštis apie picą.", prompt: "Kodėl šiaurės elniai nebijo šalčio?", bonus: true, submitted_at: at(1, 16) },
+  { day: 1, member_id: id.ugne, link: "https://gemini.google.com/share/persona-ugne-1", what: "5 klausimai apie Kalėdas kitose šalyse; labiausiai nustebino Japonijos KFC tradicija.", prompt: "Kaip Kalėdas švenčia Japonijoje?", bonus: true, submitted_at: at(1, 16) },
   { day: 1, member_id: id.matas, link: null, what: "klausiau apie elnius", prompt: "kodel elniai skraido", bonus: false, submitted_at: at(1, 17) },
-  { day: 1, member_id: id.elze, link: null, what: "Mama užrašė: Elzė paklausė, ar elfai valo dantis.", prompt: "ar elfai valo dantis", bonus: false, submitted_at: at(1, 18) },
+  { day: 1, member_id: id.elze, link: null, what: "Mama užrašė: Elzė paklausė, ar Australijoje Kalėdų Senelis maudosi jūroje.", prompt: "ar Australijoje šilta per Kalėdas", bonus: false, submitted_at: at(1, 18) },
   { day: 2, member_id: id.ugne, link: "https://gemini.google.com/share/persona-ugne-2", what: "Du eilėraščiai apie sniegą, antras daug geresnis.", prompt: "Parašyk 8 eilučių eilėraštį apie sniegą 11-mečiui, juokingą, su rimu.", bonus: false, submitted_at: at(2, 16) },
   { day: 2, member_id: id.matas, link: "https://gemini.google.com/share/persona-matas-2", what: "eilerasciai", prompt: "eilerastis apie sniega", bonus: false, submitted_at: at(2, 19) },
 ];

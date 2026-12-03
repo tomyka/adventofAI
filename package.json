@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "e2e": "e2e/run.sh",
-    "personas": "e2e/personas.sh"
+    "personas": "e2e/personas.sh",
+    "test": "node --test src/lib/content.test.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

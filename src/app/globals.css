@@ -4,7 +4,7 @@
    PICTURE: the 24-door grid itself, each door showing who submitted and who won the day.
    COLOUR and TYPE: cranberry field, white doors, straw gold accent; Rubik headings, Nunito text.
    LAYOUT: desktop-first app. Top bar with views: today (task card, scores, sodas, 24-day strip),
-   create (days | chat with the elf | live preview), story, rules and treats, parents (scoring queue). */
+   create (days | Gemini panel | live preview), story, rules and treats, parents (scoring queue). */
 :root{color-scheme:light dark;
 --bg:light-dark(#fbf8f5,#160a0d);--ink:light-dark(#2a0c12,#f6ece6);--mut:light-dark(#6d4b52,#c9adb2);
 --red:light-dark(#9e1b32,#5a0f1c);--red2:light-dark(#7f1428,#3f0a14);--door:light-dark(#ffffff,#25141a);

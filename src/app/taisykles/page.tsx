@@ -10,8 +10,8 @@ export default async function Rules() {
         <h2>Mūsų AI ir varžybų taisyklės</h2>
         <ol className="rules">
           <li><b>Asmeninė info lieka namie.</b> AI nesakau savo pavardės, adreso, mokyklos, telefono ar slaptažodžių.</li>
-          <li><b>AI gali klysti.</b> Svarbius faktus visada patikrinu kitur arba paklausiu suaugusiųjų.</li>
-          <li><b>Keista? Rodau tėvams.</b> Jei AI pasako ką nors nemalonaus ar keisto, sustoju ir parodau.</li>
+          <li><b>AI gali klysti.</b> Svarbius faktus visada patikrinu kitur arba paklausiu kito šeimos nario.</li>
+          <li><b>Keista? Sustoju ir parodau.</b> Jei AI pasako ką nors nemalonaus ar keisto, parodau kitam šeimos nariui.</li>
           <li><b>Idėjos mano.</b> Nekopijuoju kitų dalyvių idėjų. Kas nusirašo, tą dieną negauna balų.</li>
           <li><b>Sportiškai.</b> Pralaimėjus pasveikinu laimėtoją. Rytoj nauja diena ir naujas ratas.</li>
           <li><b>Dalinuosi protingai.</b> Savo kūrinių nuorodas siunčiu tik šeimai ir draugams, kuriuos pažįstu.</li>

@@ -29,7 +29,7 @@ export function SubmitBox({ day, name, hint, mine, editing: startEditing }: { da
       <p className="note" style={{ margin: 0 }}>Kai baigsi, užpildyk ir spausk „Pateikti vertinimui“.</p>
       <label className="f">Nuoroda į darbą (nebūtina)<input type="url" value={v.link} placeholder="https://..." onChange={(e) => setV({ ...v, link: e.target.value })} /></label>
       <label className="f">Ką sukūrei?<textarea value={v.what} placeholder={hint} onChange={(e) => setV({ ...v, what: e.target.value })} /></label>
-      <label className="f">Tavo geriausia žinutė elfui<textarea value={v.prompt} onChange={(e) => setV({ ...v, prompt: e.target.value })} /></label>
+      <label className="f">Tavo geriausia žinutė Gemini<textarea value={v.prompt} onChange={(e) => setV({ ...v, prompt: e.target.value })} /></label>
       <label className="chk"><input type="checkbox" checked={v.bonus} onChange={(e) => setV({ ...v, bonus: e.target.checked })} />Atlikau premijinę užduotį</label>
       <button className="btn fill" type="submit" disabled={busy}>Pateikti vertinimui</button>
       <p className="jmsg" aria-live="polite" style={{ margin: 0 }}>{msg}</p>

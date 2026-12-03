@@ -65,7 +65,7 @@ export default async function DayPage({ params }: { params: Promise<{ d: string 
     <>
       {v.link && /^https:\/\//.test(v.link) && <a href={v.link} target="_blank" rel="noopener noreferrer">Atidaryti darbą</a>}
       {v.what && <p style={{ margin: 0, whiteSpace: "pre-wrap" }}>{v.what}</p>}
-      {v.prompt && <p className="note" style={{ margin: 0 }}>Žinutė elfui: {v.prompt}</p>}
+      {v.prompt && <p className="note" style={{ margin: 0 }}>Žinutė Gemini: {v.prompt}</p>}
     </>
   );
 

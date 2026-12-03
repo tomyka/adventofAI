@@ -9,7 +9,7 @@ export function GeminiPanel({ text, url }: { text: string; url: string }) {
       <p><b>Šiandien kuriame Gemini programėlėje.</b></p>
       <ol style={{ margin: 0, paddingLeft: 20, display: "grid", gap: 4 }}>
         <li>Spausk mygtuką: užduotis nukopijuojama ir atsidaro Gemini.</li>
-        <li>Įklijuok tekstą (Ctrl arba Cmd + V) ir kalbėkis su elfu.</li>
+        <li>Įklijuok tekstą (Ctrl arba Cmd + V) ir kalbėkis su Gemini.</li>
         <li>Kai baigsi, Gemini spausk „Bendrinti“, nukopijuok nuorodą ir įklijuok ją dešinėje, laukelyje „Nuoroda į darbą“.</li>
       </ol>
       <a className="btn fill" href={url} target="_blank" rel="noopener noreferrer"
