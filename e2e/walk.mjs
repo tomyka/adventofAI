@@ -62,6 +62,7 @@ const ok = (c, m) => {
     const t = await text(pg);
     ok(!t.includes("Admin"), "kid has no Admin link");
     ok(t.includes("Kajus") && t.includes("Austėja"), "kid sees family");
+    ok(t.includes("Grįžo 0 iš 24 skiaučių"), "no scored day: no letter piece");
     await shot(pg, "kid-home");
     await go(pg, "/admin");
     ok(!pg.url().includes("/admin"), "kid bounced from admin");
@@ -91,6 +92,16 @@ const ok = (c, m) => {
     await go(pg, "/admin");
     await shot(pg, "admin");
     ok((await text(pg)).includes("Kajus klausimai"), "admin sees work");
+    // the secret letter (#14): written once, torn into 24 pieces
+    await pg.type(
+      "textarea[maxlength='480']",
+      "Mielas Kalėdų Seneli, šiais metais mes visi kartu mokėmės kurti su dirbtiniu intelektu. " +
+        "Didžioji šeimos dovana paslėpta ten, kur žiemą miega dviračiai. Ieškokite po mėlynu apklotu, bet tik po Kūčių.",
+    );
+    await pg.evaluate(() =>
+      [...document.querySelectorAll("button")].find((b) => b.textContent === "Išsaugoti laišką").click(),
+    );
+    await pg.waitForFunction(() => document.body.innerText.includes("Laiškas išsaugotas"), { timeout: 10000 });
     await pg.evaluate(() =>
       [...document.querySelectorAll("button")].find((b) => b.textContent.includes("Paskelbti")).click(),
     );
@@ -114,6 +125,12 @@ const ok = (c, m) => {
     const { pg } = await as("g@x.lt");
     await go(pg, "/diena/1");
     ok((await text(pg)).includes("Kajus klausimai"), "work visible after scoring");
+    await go(pg, "/");
+    const words = await pg.evaluate(
+      () => [...document.querySelectorAll(".lwords span")].filter((s) => s.textContent.trim()).length,
+    );
+    ok(words === 1, `one scored day: one letter piece with text (got ${words})`);
+    await shot(pg, "goda-letter");
   }
   console.log("FAILS", fails.length);
   await b.close();
