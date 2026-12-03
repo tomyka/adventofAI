@@ -352,9 +352,9 @@ a.dl:hover{background:var(--door)}.dl.on{background:var(--red);color:#fff}.dl.on
      <p class="note" style="margin:0">Pažymėtos dienos vyksta Gemini programėlėje (šeimos Google AI Pro planas): vaikas paspaudžia mygtuką, užduotis nukopijuojama ir atsidaro Gemini. Kitos dienos lieka svetainės elfui.</p>
      <div id="gdays" style="display:flex;gap:6px;flex-wrap:wrap" role="group" aria-label="Dienos Gemini programėlėje"></div>
      <div class="wrow"><button class="btn sm" type="button" data-gall="1">Visos dienos</button><button class="btn sm" type="button" data-gall="0">Nė vienos</button></div>
-     <label class="f">Bendrinamo Gem „AIstė elfas“ nuoroda (nebūtina)<input type="url" id="gemurl" placeholder="https://gemini.google.com/gem/..." autocomplete="off"></label>
-     <div class="wrow"><button class="btn" type="button" id="gemcp">Kopijuoti Gem instrukcijas</button><button class="btn fill" type="button" id="gemsave">Išsaugoti nuorodą</button></div>
-     <textarea id="gemtxt" readonly hidden rows="6" aria-label="Gem instrukcijos"></textarea><p class="jmsg" id="gemmsg" aria-live="polite" style="margin:0"></p></div>
+     <label class="f">Bendrinamo skill „AIstė elfas“ nuoroda (nebūtina)<input type="url" id="gemurl" placeholder="https://gemini.google.com/..." autocomplete="off"></label>
+     <div class="wrow"><button class="btn" type="button" id="gemcp">Kopijuoti skill instrukcijas</button><button class="btn fill" type="button" id="gemsave">Išsaugoti nuorodą</button></div>
+     <textarea id="gemtxt" readonly hidden rows="6" aria-label="Skill instrukcijos"></textarea><p class="jmsg" id="gemmsg" aria-live="polite" style="margin:0"></p></div>
     <div class="f" style="display:grid;gap:6px;border-top:1px solid var(--line);padding-top:10px"><b style="font-size:15px">AI variklis</b>
      <div class="wrow" role="radiogroup" aria-label="AI variklis"><label class="chk"><input type="radio" name="eng" value="gemini">Google Gemini</label><label class="chk"><input type="radio" name="eng" value="or">OpenRouter (Claude, Gemini, Kimi ir kiti)</label></div>
      <div id="orbox" style="display:grid;gap:6px">
@@ -852,10 +852,10 @@ document.getElementById('gdays').addEventListener('click',e=>{const b=e.target.c
  g.has(d)?g.delete(d):g.add(d);S.gapp=[...g].sort((a,b)=>a-b);putS();renderAll()});
 document.getElementById('ptools').addEventListener('click',e=>{const b=e.target.closest('[data-gall]');if(!b||!parent)return;S.gapp=b.dataset.gall==='1'?D.map((x,i)=>i+1):[];putS();renderAll()});
 document.getElementById('gemcp').addEventListener('click',async()=>{const t=document.getElementById('gemtxt'),ok=await copyText(gemText());t.value=gemText();t.hidden=ok;if(!ok)t.select();
- document.getElementById('gemmsg').textContent=ok?'Nukopijuota. Gemini: Gems, Naujas Gem, pavadinimas „AIstė elfas“, įklijuokite į instrukcijas, išsaugokite ir bendrinkite su šeima.':'Pažymėkite tekstą ir nukopijuokite ranka.'});
+ document.getElementById('gemmsg').textContent=ok?'Nukopijuota. Gemini naršyklėje: Skills, naujas skill „AIstė elfas“, įklijuokite instrukcijas, aktyvuokite ir bendrinkite su šeima (bendrinti galima tik naršyklėje, ne telefone).':'Pažymėkite tekstą ir nukopijuokite ranka.'});
 document.getElementById('gemsave').addEventListener('click',()=>{const v=document.getElementById('gemurl').value.trim(),m=document.getElementById('gemmsg');
  if(v&&!/^https:\/\/(gemini\.google\.com|g\.co)\//.test(v)){m.textContent='Nuoroda turi prasidėti https://gemini.google.com/ arba https://g.co/.';return}
- S.gem=v;putS();renderAll();m.textContent=v?'Išsaugota: mygtukas atidarys jūsų Gem.':'Išsaugota: mygtukas atidarys įprastą Gemini.'});
+ S.gem=v;putS();renderAll();m.textContent=v?'Išsaugota: mygtukas atidarys jūsų skill.':'Išsaugota: mygtukas atidarys įprastą Gemini.'});
 document.getElementById('oradd').addEventListener('click',()=>{const m=document.getElementById('ormsg'),d=document.getElementById('orday').value,mo=document.getElementById('ordm').value;
  if(!mo){m.textContent='Pirmiausia paspauskite „Patikrinti“, kad atsirastų modeliai.';return}
  const o=document.querySelector(`#ordm option[value="${CSS.escape(mo)}"]`);OR.names=OR.names||{};OR.names[mo]=OR.names[mo]||(o?o.textContent.replace(/ - [^-]*$/,''):mo);
