@@ -357,6 +357,8 @@ a.dl:hover{background:var(--door)}.dl.on{background:var(--red);color:#fff}.dl.on
       <label class="f">Pagrindinis modelis<select id="ormod"></select></label>
       <label class="f">Atsarginis modelis (kai baigiasi limitas ar biudžetas)<select id="orfb"></select></label>
       <label class="f">Modeliai, kuriuos galima perjungti pokalbyje (Ctrl arba Cmd + spustelėkite kelis)<select id="orpick" multiple size="8"></select></label>
+      <div class="f"><span>Ypatingos dienos: tą dieną elfas pagal nutylėjimą naudos kitą modelį</span><div id="ordays" style="display:grid;gap:4px"></div>
+       <div style="display:flex;gap:8px;flex-wrap:wrap"><select id="orday" aria-label="Diena" style="flex:1 1 160px"></select><select id="ordm" aria-label="Modelis tai dienai" style="flex:2 1 220px"></select><button class="btn" id="oradd" type="button">Pridėti</button></div></div>
       <button class="btn fill" id="orsave" type="button">Išsaugoti OpenRouter nustatymus</button><p class="jmsg" id="ormsg" aria-live="polite" style="margin:0"></p></div>
      <b style="font-size:15px;margin-top:8px">Google Gemini (ir paveikslėliai)</b>
      <p class="note" style="margin:0">Nemokamą raktą gausite aistudio.google.com, mygtukas „Get API key“. Raktas saugomas tik šioje naršyklėje ir niekur nesiunčiamas, išskyrus Google.</p>
@@ -650,6 +652,9 @@ function renderOR(){document.querySelectorAll('[name=eng]').forEach(r=>{r.checke
  const ks2=document.getElementById('orkeys'),sig=ks().map(k=>k+':'+nm(k)+':'+!!(OR.keys||{})[k]).join('|');
  if(ks2.dataset.sig!==sig&&!ks2.contains(document.activeElement)){ks2.dataset.sig=sig;ks2.innerHTML=ks().map(k=>`<div style="display:flex;gap:8px"><input type="password" data-ork="${k}" autocomplete="off" placeholder="${esc(nm(k))}: ${(OR.keys||{})[k]?'asmeninis raktas išsaugotas':'naudojamas šeimos raktas'}" aria-label="${esc(nm(k))} asmeninis OpenRouter raktas" style="flex:1">${(OR.keys||{})[k]?`<button class="btn" type="button" data-orx="${k}">Pašalinti</button>`:''}</div>`).join('')}
  for(const [id,v] of [['ormod',OR.model],['orfb',OR.fb]]){const sel=document.getElementById(id);if(!sel.options.length&&v)sel.innerHTML=`<option>${esc(v)}</option>`}
+ const dl=document.getElementById('ordays');dl.innerHTML=Object.keys(OR.days||{}).sort((a,b)=>a-b).map(k=>`<div style="display:flex;gap:8px;align-items:center"><span style="flex:1">${k} diena: ${esc(D[k-1].t)} - <b>${esc(orName(OR.days[k]))}</b></span><button class="btn sm" type="button" data-ordx="${k}">Pašalinti</button></div>`).join('')||'<p class="note" style="margin:0">Kol kas nėra.</p>';
+ const od=document.getElementById('orday');if(!od.options.length)od.innerHTML=D.map((x,i)=>`<option value="${i+1}">${i+1} diena: ${esc(x.t)}</option>`).join('');
+ const dm=document.getElementById('ordm');if(!dm.options.length)dm.innerHTML=Object.keys(OR.names||{}).sort().map(id=>`<option value="${esc(id)}">${esc(orName(id))}</option>`).join('');
  const pk=document.getElementById('orpick');if(!pk.options.length)pk.innerHTML=(OR.picks||[]).map(id=>`<option value="${esc(id)}" selected>${esc(orName(id))}</option>`).join('')}
 function renderAll(){renderStory();renderMe();renderHome();renderTreats();renderParent();renderOR();renderQueue();if(VIEW==='day')refreshDay();maybePick()}
 function subBox(d,k){const s=SUB[d+'_'+k],e=EV[d],ed=editing[d+'_'+k];
@@ -687,13 +692,16 @@ const ptDay=()=>new Date(Date.now()-8*3600e3).toISOString().slice(0,10);
 const outToday=()=>AI.out===AI.model+'|'+ptDay();
 /* OpenRouter: one key for many models (Claude, Gemini, Kimi, ...); a personal key carries that person's own budget */
 const ORK='aiadv_or',ORAPI='https://openrouter.ai/api/v1/';
-let OR={on:false,key:'',model:'',fb:'',keys:{},out:'',picks:[],names:{}};try{Object.assign(OR,JSON.parse(localStorage.getItem(ORK))||{})}catch(e){}
+let OR={on:false,key:'',model:'',fb:'',keys:{},out:'',picks:[],names:{},days:{}};try{Object.assign(OR,JSON.parse(localStorage.getItem(ORK))||{})}catch(e){}
 const saveOR=()=>{try{localStorage.setItem(ORK,JSON.stringify(OR))}catch(e){}};
 /* OpenRouter's free daily count resets at midnight UTC */
 const utcDay=()=>new Date().toISOString().slice(0,10);
 const orKey=k=>(OR.keys||{})[k]||OR.key;
 /* the model chosen in the chat bar; only models the parent allowed, otherwise the main one */
-const orNow=()=>{let v='';try{v=localStorage.getItem('aiadv_om')||''}catch(e){}return (OR.picks||[]).includes(v)?v:OR.model};
+/* a special day starts on its own model; a choice made in the chat is remembered separately for that day */
+const omKey=d=>(OR.days||{})[d]?'aiadv_om_'+d:'aiadv_om';
+const orList=d=>[...new Set([(OR.days||{})[d],OR.model,...(OR.picks||[])].filter(Boolean))];
+const orNow=d=>{let v='';try{v=localStorage.getItem(omKey(d))||''}catch(e){}return orList(d).includes(v)?v:((OR.days||{})[d]||OR.model)};
 const orName=id=>(OR.names||{})[id]||id;
 const aiReady=()=>OR.on?!!(OR.model&&orKey(meOk()?ME:-1)):!!(AI.key&&AI.model);
 async function orq(model,messages,key){const r=await fetch(ORAPI+'chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+key},body:JSON.stringify({model,messages,stream:true})});
@@ -729,7 +737,7 @@ function renderChat(){const el=document.getElementById('chat');if(!el)return;con
  W.who=ME;const h=CH[wkey()]||[];
  el.innerHTML=`<div class="msgs" id="msgs">${h.length?h.map(msgHtml).join(''):`<div class="msg bot"><b>${ename(ST[d-1][0])}:</b> Labas, ${esc(vok(nm(ME)))}! Ką šiandien kuriame? Gali pradėti nuo dienos žinutės.</div>`}</div>
   <div class="composer"><textarea id="wq" placeholder="Rašyk AI elfui... (Ctrl+Enter siunčia)" aria-label="Žinutė AI elfui"${W.busy?' disabled':''}></textarea>
-  <div class="wrow"><button class="btn sm" data-wday="1">Įkelti dienos žinutę</button>${OR.on&&(OR.picks||[]).length?`<label class="chk">Modelis <select id="wmod" aria-label="AI modelis">${[...new Set([OR.model,...OR.picks])].map(id=>`<option value="${esc(id)}"${id===orNow()?' selected':''}>${esc(orName(id))}</option>`).join('')}</select></label>`:''}${AI.key&&AI.imodel?'<label class="chk"><input type="checkbox" id="wimg">Piešti paveikslėlį</label>':''}<span class="sp"></span>${h.length?'<button class="btn sm" data-wclr="1">Pradėti iš naujo</button>':''}<button class="btn fill" data-wsend="1"${W.busy?' disabled':''}>${W.busy?'Elfas galvoja...':'Siųsti'}</button></div>
+  <div class="wrow"><button class="btn sm" data-wday="1">Įkelti dienos žinutę</button>${OR.on&&orList(d).length>1?`<label class="chk">Modelis <select id="wmod" aria-label="AI modelis">${orList(d).map(id=>`<option value="${esc(id)}"${id===orNow(d)?' selected':''}>${esc(orName(id))}${id===(OR.days||{})[d]?' (šios dienos)':''}</option>`).join('')}</select></label>`:''}${AI.key&&AI.imodel?'<label class="chk"><input type="checkbox" id="wimg">Piešti paveikslėlį</label>':''}<span class="sp"></span>${h.length?'<button class="btn sm" data-wclr="1">Pradėti iš naujo</button>':''}<button class="btn fill" data-wsend="1"${W.busy?' disabled':''}>${W.busy?'Elfas galvoja...':'Siųsti'}</button></div>
   <p class="jmsg" id="wmsg" aria-live="polite" style="margin:0"></p></div>`;
  const ms=document.getElementById('msgs');ms.scrollTop=ms.scrollHeight}
 /* the preview frame is rebuilt only when the code or the code panel changes, so data refreshes do not restart a running game */
@@ -754,7 +762,7 @@ async function wsSend(){const q=document.getElementById('wq'),text=q.value.trim(
  let out='',pic=null;
  try{const viaOR=OR.on&&!img;let r;
   if(viaOR){const om=[{role:'system',content:sysText(d,W.who)},...contents.map(c=>({role:c.role==='model'?'assistant':'user',content:c.parts.map(x=>x.text).join('\n\n')}))],ok=orKey(W.who);
-   const mm=orNow(),canFb=OR.fb&&OR.fb!==mm,outT=OR.out===mm+'|'+utcDay();
+   const mm=orNow(d),canFb=OR.fb&&OR.fb!==mm,outT=OR.out===mm+'|'+utcDay();
    try{r=await orq(canFb&&outT?OR.fb:mm,om,ok)}
    catch(e){if(!(e.retry&&canFb&&!outT))throw e;if(e.daily){OR.out=mm+'|'+utcDay();saveOR()}span.textContent='Pagrindinis modelis nepasiekiamas, jungiu atsarginį...';r=await orq(OR.fb,om,ok)}}
   else{const body=JSON.stringify({systemInstruction:{parts:[{text:sysText(d,W.who)}]},contents,...(img?{generationConfig:{responseModalities:['TEXT','IMAGE']}}:{})});
@@ -800,7 +808,7 @@ document.getElementById('orchk').addEventListener('click',async()=>{const m=docu
   const flash=paid.map(x=>x.id).filter(id=>/^google\/gemini-[\d.]+-flash$/.test(id)).sort().reverse()[0];
   const pick=ids.includes(OR.model)?OR.model:(flash||free[0]?.id||ids[0]||''),fb=ids.includes(OR.fb)?OR.fb:(free.find(x=>x.id!==pick)?.id||'');
   const opts=sel=>`<optgroup label="Nemokami">${free.map(x=>`<option value="${esc(x.id)}"${x.id===sel?' selected':''}>${esc(x.name||x.id)} - ${orPrice(x)}</option>`).join('')}</optgroup><optgroup label="Mokami (įvestis / išvestis)">${paid.map(x=>`<option value="${esc(x.id)}"${x.id===sel?' selected':''}>${esc(x.name||x.id)} - ${orPrice(x)}</option>`).join('')}</optgroup>`;
-  document.getElementById('ormod').innerHTML=opts(pick);OR.names=Object.fromEntries(all.map(x=>[x.id,x.name||x.id]));
+  document.getElementById('ormod').innerHTML=opts(pick);document.getElementById('ordm').innerHTML=opts('');OR.names=Object.fromEntries(all.map(x=>[x.id,x.name||x.id]));
   document.getElementById('orpick').innerHTML=opts('').replace(/<option value="([^"]*)"/g,(t,id)=>(OR.picks||[]).includes(id.replace(/&amp;/g,'&'))?t+' selected':t);document.getElementById('orfb').innerHTML='<option value="">Nenaudoti</option>'+opts(fb);
   m.textContent=lines.join(' · ')+`. Rasta ${all.length} modelių (${free.length} nemokamų). Pasirinkite ir išsaugokite.`}
  catch(e){m.textContent='Raktas neveikia arba nėra ryšio su OpenRouter.'}});
@@ -809,7 +817,12 @@ document.getElementById('orsave').addEventListener('click',()=>{const m=document
  if(!mo){m.textContent='Pirmiausia paspauskite „Patikrinti“.';return}
  OR.keys=OR.keys||{};document.querySelectorAll('[data-ork]').forEach(i=>{if(i.value.trim())OR.keys[i.dataset.ork]=i.value.trim()});
  Object.assign(OR,{key:k||OR.key,model:mo,fb:document.getElementById('orfb').value,picks:[...document.getElementById('orpick').selectedOptions].map(o=>o.value),on:true});saveOR();document.getElementById('orkey').value='';document.getElementById('orkeys').dataset.sig='';renderAll();m.textContent='Išsaugota. Elfas dirba per OpenRouter: '+mo+'.'});
-document.addEventListener('change',e=>{if(e.target.id!=='wmod')return;try{localStorage.setItem('aiadv_om',e.target.value)}catch(x){}});
+document.getElementById('oradd').addEventListener('click',()=>{const m=document.getElementById('ormsg'),d=document.getElementById('orday').value,mo=document.getElementById('ordm').value;
+ if(!mo){m.textContent='Pirmiausia paspauskite „Patikrinti“, kad atsirastų modeliai.';return}
+ const o=document.querySelector(`#ordm option[value="${CSS.escape(mo)}"]`);OR.names=OR.names||{};OR.names[mo]=OR.names[mo]||(o?o.textContent.replace(/ - [^-]*$/,''):mo);
+ OR.days=OR.days||{};OR.days[d]=mo;saveOR();renderAll();m.textContent=`${d} diena naudos ${orName(mo)}.`});
+document.getElementById('ordays').addEventListener('click',e=>{const b=e.target.closest('[data-ordx]');if(!b)return;delete OR.days[b.dataset.ordx];saveOR();renderAll()});
+document.addEventListener('change',e=>{if(e.target.id!=='wmod')return;try{localStorage.setItem(omKey(cur),e.target.value)}catch(x){}});
 document.getElementById('aisave').addEventListener('click',()=>{const k=document.getElementById('aikey').value.trim()||AI.key,mo=document.getElementById('aimod').value;const m=document.getElementById('aimsg');
  if(!k||!mo){m.textContent='Pirmiausia paspauskite „Patikrinti“.';return}AI={key:k,model:mo,imodel:document.getElementById('aiimg').value,fb:document.getElementById('aifb').value};saveAI();document.getElementById('aikey').value='';m.textContent='Išsaugota. AI dirbtuvės įjungtos.'});
 function renderDayList(){const el=document.getElementById('dlist'),t=todayD();
