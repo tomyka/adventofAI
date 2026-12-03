@@ -348,6 +348,13 @@ a.dl:hover{background:var(--door)}.dl.on{background:var(--red);color:#fff}.dl.on
    <div id="pform" style="display:flex;gap:8px;flex-wrap:wrap"><input type="password" id="pin" inputmode="numeric" placeholder="PIN" style="max-width:140px" aria-label="Tėvų PIN"><button class="btn fill" id="pgo">Įjungti</button></div>
    <div id="ptools" hidden style="display:grid;gap:10px">
     <div class="f" style="display:grid;gap:6px"><b style="font-size:15px">Dalyviai</b><div id="plist" style="display:grid;gap:6px"></div><form class="join" id="join"><input type="text" id="jn" maxlength="24" placeholder="Naujo dalyvio vardas" aria-label="Naujo dalyvio vardas" autocomplete="off"><button class="btn fill" type="submit">Pridėti dalyvį</button></form><p class="jmsg" id="jmsg" aria-live="polite"></p></div>
+    <div class="f" style="display:grid;gap:6px;border-top:1px solid var(--line);padding-top:10px"><b style="font-size:15px">Kur dirba elfas</b>
+     <p class="note" style="margin:0">Pažymėtos dienos vyksta Gemini programėlėje (šeimos Google AI Pro planas): vaikas paspaudžia mygtuką, užduotis nukopijuojama ir atsidaro Gemini. Kitos dienos lieka svetainės elfui.</p>
+     <div id="gdays" style="display:flex;gap:6px;flex-wrap:wrap" role="group" aria-label="Dienos Gemini programėlėje"></div>
+     <div class="wrow"><button class="btn sm" type="button" data-gall="1">Visos dienos</button><button class="btn sm" type="button" data-gall="0">Nė vienos</button></div>
+     <label class="f">Bendrinamo Gem „AIstė elfas“ nuoroda (nebūtina)<input type="url" id="gemurl" placeholder="https://gemini.google.com/gem/..." autocomplete="off"></label>
+     <div class="wrow"><button class="btn" type="button" id="gemcp">Kopijuoti Gem instrukcijas</button><button class="btn fill" type="button" id="gemsave">Išsaugoti nuorodą</button></div>
+     <textarea id="gemtxt" readonly hidden rows="6" aria-label="Gem instrukcijos"></textarea><p class="jmsg" id="gemmsg" aria-live="polite" style="margin:0"></p></div>
     <div class="f" style="display:grid;gap:6px;border-top:1px solid var(--line);padding-top:10px"><b style="font-size:15px">AI variklis</b>
      <div class="wrow" role="radiogroup" aria-label="AI variklis"><label class="chk"><input type="radio" name="eng" value="gemini">Google Gemini</label><label class="chk"><input type="radio" name="eng" value="or">OpenRouter (Claude, Gemini, Kimi ir kiti)</label></div>
      <div id="orbox" style="display:grid;gap:6px">
@@ -656,7 +663,10 @@ function renderOR(){document.querySelectorAll('[name=eng]').forEach(r=>{r.checke
  const od=document.getElementById('orday');if(!od.options.length)od.innerHTML=D.map((x,i)=>`<option value="${i+1}">${i+1} diena: ${esc(x.t)}</option>`).join('');
  const dm=document.getElementById('ordm');if(!dm.options.length)dm.innerHTML=Object.keys(OR.names||{}).sort().map(id=>`<option value="${esc(id)}">${esc(orName(id))}</option>`).join('');
  const pk=document.getElementById('orpick');if(!pk.options.length)pk.innerHTML=(OR.picks||[]).map(id=>`<option value="${esc(id)}" selected>${esc(orName(id))}</option>`).join('')}
-function renderAll(){renderStory();renderMe();renderHome();renderTreats();renderParent();renderOR();renderQueue();if(VIEW==='day')refreshDay();maybePick()}
+function renderGapp(){const g=document.getElementById('gdays');if(!g)return;
+ g.innerHTML=D.map((x,i)=>`<button type="button" class="btn sm${inApp(i+1)?' on':''}" data-gday="${i+1}" aria-pressed="${inApp(i+1)}" title="${esc(x.t)}">${i+1}</button>`).join('');
+ const u=document.getElementById('gemurl');if(document.activeElement!==u)u.value=S.gem||''}
+function renderAll(){renderStory();renderMe();renderHome();renderTreats();renderParent();renderOR();renderGapp();renderQueue();if(VIEW==='day')refreshDay();maybePick()}
 function subBox(d,k){const s=SUB[d+'_'+k],e=EV[d],ed=editing[d+'_'+k];
  if(!s||ed)return `<div class="box"><h3>${esc(nm(k))}</h3><p class="note" style="margin:0">Pateik aprašymu ar nuoroda, jei darbas ne AI dirbtuvėse.</p>
   <label class="f">Nuoroda į darbą (jei yra)<input type="url" id="l${d}_${k}" value="${esc(s?.link)}" placeholder="https://..."></label>
@@ -723,6 +733,18 @@ async function gem(model,body){const r=await fetch(API+model+':streamGenerateCon
 const saveCH=()=>{for(;;){try{localStorage.setItem(CHK,JSON.stringify(CH));return}catch(e){const o=Object.keys(CH);if(o.length<2)return;delete CH[o[0]]}}};
 const htmlOf=t=>{const m=[...String(t||'').matchAll(/```html\s*([\s\S]*?)```/gi)];if(m.length)return m[m.length-1][1].trim();const u=String(t||'').match(/```html\s*([\s\S]+)$/i);return u?u[1].trim():null};
 const safeImg=u=>/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u||'')?u:'';
+/* days the parent moved to the Gemini app; kept in the synced settings so every device agrees */
+const inApp=d=>(S.gapp||[]).includes(d);
+const GEMAPP='https://gemini.google.com/app';
+const gemUrl=()=>/^https:\/\/(gemini\.google\.com|g\.co)\//.test(S.gem||'')?S.gem:GEMAPP;
+const gemText=()=>`Tu esi AI elfų komanda iš šeimos AI advento kalendoriaus (24 dienos, viena užduotis per dieną). Kiekvieną dieną dalyvis atsiųs žinutę: savo vardą, kaip į jį kreiptis, kuris elfas šiandien budi, dienos užduotį ir ką reikia pateikti. Būk tuo elfu ir kreipkis į dalyvį taip, kaip parašyta. Kalbėk lietuviškai, trumpai, draugiškai ir tinkamai vaikams. Neklausk asmeninės informacijos. Padėk, bet neatlik visko už dalyvį: skatink jo paties idėjas ir kartais paklausk, ką jis norėtų pakeisti. Kai prašoma sukurti tinklalapį, žaidimą ar programėlę, naudok Canvas. Pabaigoje primink, kad darbą galima bendrinti (mygtukas „Bendrinti“) ir nuorodą įklijuoti į kalendorių.`;
+const dayText=(d,k)=>`Labas! Aš ${nm(k)}, kreipkis į mane: ${vok(nm(k))}. Šiandien ${d} diena, budi elfas ${ename(ST[d-1][0])}. Tema: „${D[d-1].t}“.
+Užduotis: ${D[d-1].k}
+Ką reikia pateikti: ${D[d-1].r}
+Bonusas: ${D[d-1].b}
+
+Pirmoji mano žinutė: ${D[d-1].p}`;
+async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){return false}}
 const sysText=(d,k)=>`Tu esi ${ename(ST[d-1][0])}, linksmas AI elfas iš šeimos AI advento kalendoriaus. Šiandien ${d} diena, tema „${D[d-1].t}“. Užduotis: ${D[d-1].k} Ką reikia pateikti: ${D[d-1].r} Kalbiesi su dalyviu vardu ${nm(k)}; kreipdamasis naudok šauksmininką: ${vok(nm(k))}. Kalbėk lietuviškai, trumpai, draugiškai ir tinkamai vaikams. Neklausk asmeninės informacijos. Skatink paties dalyvio idėjas ir kartais paklausk, ką jis norėtų pakeisti. Kai prašoma sukurti tinklalapį, žaidimą ar programėlę, grąžink VIENĄ pilną HTML dokumentą viename \`\`\`html bloke, su visu CSS ir JavaScript viduje, be jokių išorinių failų ir nuorodų, gražų ir veikiantį lange iki 800x600. Kai taisai, visada grąžink visą atnaujintą dokumentą. Po kodo parašyk 1-2 sakinius, ką padarei.`;
 const wkey=()=>cur+'_'+W.who;
 function curHtml(){const h=CH[wkey()]||[];for(let i=h.length-1;i>=0;i--){const x=htmlOf(h[i].t);if(x)return x}return null}
@@ -731,6 +753,11 @@ function msgHtml(m,i){if(m.r==='user')return `<div class="msg me"><b>${esc(nm(W.
  const body=String(m.t||'').replace(/```html[\s\S]*?(```|$)/gi,'\u0000').split('\u0000').map(x=>esc(x.trim()).replace(/\n/g,'<br>')).join('<span class="codechip">Sukurtas puslapis: žiūrėk peržiūrą</span>');
  const im=safeImg(m.img);return `<div class="msg bot"><b>${ename(ST[cur-1][0])}:</b> ${body}${im?`<img src="${im}" alt="AI sukurtas paveikslėlis"><button class="btn" data-subimg="${i}">Pateikti šį paveikslėlį</button>`:''}</div>`}
 function renderChat(){const el=document.getElementById('chat');if(!el)return;const d=cur;
+ if(inApp(d)){if(!meOk()){el.innerHTML='<div class="cnote"><p>Pirmiausia pasirink, kas tu.</p><button class="btn fill" data-pick="1">Kas tu?</button></div>';return}
+  el.innerHTML=`<div class="cnote"><p><b>Šiandien dirbame Gemini programėlėje.</b></p>
+   <ol style="margin:0;padding-left:20px;display:grid;gap:4px"><li>Spausk mygtuką: užduotis nukopijuojama ir atsidaro Gemini.</li><li>Gemini pasirink modelį <b>Pro</b> ir įklijuok tekstą (Ctrl arba Cmd + V).</li><li>Kai baigsi, Gemini spausk „Bendrinti“, nukopijuok nuorodą ir įklijuok ją į laukelį „Nuoroda į darbą“ žemiau.</li></ol>
+   <a class="btn fill" href="${esc(gemUrl())}" target="_blank" rel="noopener" data-gopen="${d}">Kopijuoti užduotį ir atidaryti Gemini</a>
+   <textarea id="gday" readonly hidden rows="7" style="width:100%" aria-label="Dienos užduotis Gemini">${esc(dayText(d,ME))}</textarea><p class="jmsg" id="gdmsg" aria-live="polite" style="margin:0"></p></div>`;return}
  if(window.claude){el.innerHTML='<div class="cnote"><p class="note">AI dirbtuvės veikia viešoje kalendoriaus svetainėje: <a href="https://tomyka.github.io/adventofAI/">tomyka.github.io/adventofAI</a>. Čia jos išjungtos, nes šis puslapis negali jungtis prie Google.</p></div>';return}
  if(!aiReady()){el.innerHTML='<div class="cnote"><p class="note">AI dirbtuvės dar neįjungtos. Tėtis turi įvesti AI raktą tėvų režime (skiltis „Tėvams“).</p></div>';return}
  if(!meOk()){el.innerHTML='<div class="cnote"><p>Pirmiausia pasirink, kas tu.</p><button class="btn fill" data-pick="1">Kas tu?</button></div>';return}
@@ -817,6 +844,18 @@ document.getElementById('orsave').addEventListener('click',()=>{const m=document
  if(!mo){m.textContent='Pirmiausia paspauskite „Patikrinti“.';return}
  OR.keys=OR.keys||{};document.querySelectorAll('[data-ork]').forEach(i=>{if(i.value.trim())OR.keys[i.dataset.ork]=i.value.trim()});
  Object.assign(OR,{key:k||OR.key,model:mo,fb:document.getElementById('orfb').value,picks:[...document.getElementById('orpick').selectedOptions].map(o=>o.value),on:true});saveOR();document.getElementById('orkey').value='';document.getElementById('orkeys').dataset.sig='';renderAll();m.textContent='Išsaugota. Elfas dirba per OpenRouter: '+mo+'.'});
+document.addEventListener('click',async e=>{const a=e.target.closest('[data-gopen]');if(!a)return;
+ /* the link opens Gemini by itself; the copy only has to finish, and if the browser refuses it the text is shown to copy by hand */
+ const ok=await copyText(dayText(+a.dataset.gopen,ME)),t=document.getElementById('gday'),m=document.getElementById('gdmsg');
+ t.hidden=ok;if(!ok)t.select();m.textContent=ok?'Užduotis nukopijuota. Gemini įklijuok ją su Ctrl arba Cmd + V.':'Nepavyko nukopijuoti automatiškai: pažymėk tekstą žemiau ir nukopijuok.'});
+document.getElementById('gdays').addEventListener('click',e=>{const b=e.target.closest('[data-gday]');if(!b||!parent)return;const d=+b.dataset.gday,g=new Set(S.gapp||[]);
+ g.has(d)?g.delete(d):g.add(d);S.gapp=[...g].sort((a,b)=>a-b);putS();renderAll()});
+document.getElementById('ptools').addEventListener('click',e=>{const b=e.target.closest('[data-gall]');if(!b||!parent)return;S.gapp=b.dataset.gall==='1'?D.map((x,i)=>i+1):[];putS();renderAll()});
+document.getElementById('gemcp').addEventListener('click',async()=>{const t=document.getElementById('gemtxt'),ok=await copyText(gemText());t.value=gemText();t.hidden=ok;if(!ok)t.select();
+ document.getElementById('gemmsg').textContent=ok?'Nukopijuota. Gemini: Gems, Naujas Gem, pavadinimas „AIstė elfas“, įklijuokite į instrukcijas, išsaugokite ir bendrinkite su šeima.':'Pažymėkite tekstą ir nukopijuokite ranka.'});
+document.getElementById('gemsave').addEventListener('click',()=>{const v=document.getElementById('gemurl').value.trim(),m=document.getElementById('gemmsg');
+ if(v&&!/^https:\/\/(gemini\.google\.com|g\.co)\//.test(v)){m.textContent='Nuoroda turi prasidėti https://gemini.google.com/ arba https://g.co/.';return}
+ S.gem=v;putS();renderAll();m.textContent=v?'Išsaugota: mygtukas atidarys jūsų Gem.':'Išsaugota: mygtukas atidarys įprastą Gemini.'});
 document.getElementById('oradd').addEventListener('click',()=>{const m=document.getElementById('ormsg'),d=document.getElementById('orday').value,mo=document.getElementById('ordm').value;
  if(!mo){m.textContent='Pirmiausia paspauskite „Patikrinti“, kad atsirastų modeliai.';return}
  const o=document.querySelector(`#ordm option[value="${CSS.escape(mo)}"]`);OR.names=OR.names||{};OR.names[mo]=OR.names[mo]||(o?o.textContent.replace(/ - [^-]*$/,''):mo);
