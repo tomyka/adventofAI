@@ -1358,7 +1358,7 @@ a.sd:hover {
 /* create */
 .day {
   display: grid;
-  grid-template-columns: 210px minmax(360px, 1fr) minmax(0, 1.3fr);
+  grid-template-columns: 240px minmax(360px, 1fr) minmax(0, 1.3fr);
   height: calc(100dvh - 60px);
 }
 .dlist {
@@ -1379,7 +1379,7 @@ a.sd:hover {
   border-radius: 9px;
   text-decoration: none;
   color: var(--ink);
-  font-size: 13.5px;
+  font-size: 16px;
   font-weight: 700;
   line-height: 1.2;
   flex: none;
@@ -1387,7 +1387,7 @@ a.sd:hover {
 }
 .dl b {
   font:
-    800 15px var(--f-head),
+    800 16px var(--f-head),
     sans-serif;
   color: light-dark(#9e1b32, #f08a9c);
 }
