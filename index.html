@@ -104,6 +104,35 @@ label.f{display:grid;gap:4px;font-weight:700;font-size:15px}
 .sync{font-size:14px;color:#f6dfe2}
 .tr-row{display:grid;grid-template-columns:minmax(0,1fr) 76px 44px;gap:8px;margin-bottom:8px}
 
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:clamp(20px,4vw,48px);align-items:center}
+.hero .lead{color:#f6dfe2;font-size:clamp(17px,1.8vw,20px);margin:14px 0 10px}
+.hero .who{color:#f6dfe2;margin:0}.hero .who b{color:var(--gold)}
+.hr{display:grid;gap:12px;justify-items:center}
+.stage{position:relative;width:100%;max-width:460px;aspect-ratio:1;border:0;background:transparent;padding:0;cursor:pointer;container-type:inline-size;border-radius:24px;color:#2a0c12}
+.stage:focus-visible,.pill:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+.pc{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%) rotate(var(--r));transition:left 1s cubic-bezier(.65,-.25,.25,1.25),top 1s cubic-bezier(.65,-.25,.25,1.25),transform 1s cubic-bezier(.65,-.25,.25,1.25);transition-delay:var(--dl)}
+.stage.order .pc{left:var(--ox);top:var(--oy);transform:translate(-50%,-50%) rotate(var(--or))}
+.fl{display:block;animation:flt var(--fd) ease-in-out infinite alternate;animation-delay:var(--fdl)}
+.stage.order .fl{animation-play-state:paused}
+@keyframes flt{from{transform:translateY(-1.2cqw) rotate(-2deg)}to{transform:translateY(1.2cqw) rotate(2deg)}}
+.straw{width:var(--w);height:max(4px,1.5cqw)}
+.straw .fl{width:100%;height:100%;border-radius:9px;background:linear-gradient(#f6d98a,#e2a72a 45%,#b47b0c);box-shadow:0 2px 4px #0005}
+.chip{background:#fff;border-radius:2.6cqw;box-shadow:0 1.6cqw 3.6cqw #2a0c1240;font:700 clamp(10px,3cqw,14px)/1.15 Nunito,sans-serif;padding:.6em .85em;white-space:nowrap;display:flex;gap:.45em;align-items:center}
+.chip .av{width:1.6em;height:1.6em;border-radius:50%;display:grid;place-items:center;font:800 .8em Rubik,sans-serif;color:#fff;flex:none}
+.chip.sticky{background:#f3dc6b;border-radius:.3em;padding:.9em;white-space:normal;width:7.5em;line-height:1.25}
+.chip.cal{display:grid;justify-items:center;gap:0;padding:0;overflow:hidden;width:5.2em}
+.chip.cal b{background:#9e1b32;color:#fff;width:100%;text-align:center;font-size:.75em;padding:.3em 0}
+.chip.cal strong{font:800 2em/1.1 Rubik,sans-serif}.chip.cal span{font-size:.75em;padding:0 .4em .5em;color:#9e1b32}
+.chip.round{border-radius:50%;width:2.6em;height:2.6em;padding:0;justify-content:center;font:800 1.1em Rubik,sans-serif;background:#2a0c12;color:#fff;border:.18em solid #fff}
+.dot{width:.75em;height:.75em;border-radius:50%;display:inline-block}
+.ping{position:absolute;left:50%;top:50%;width:10cqw;height:10cqw;transform:translate(-50%,-50%);border-radius:50%;background:#ffffff70;transition:opacity .4s}
+.ping::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid #fff;animation:ping 1.6s ease-out infinite}
+@keyframes ping{from{transform:scale(.8);opacity:.9}to{transform:scale(1.7);opacity:0}}
+.stage.order .ping{opacity:0}
+.pill{display:flex;gap:10px;align-items:center;border:0;border-radius:30px;background:#00000030;color:#fff;font:700 15px Nunito,sans-serif;padding:8px 16px 8px 8px;min-height:44px;cursor:pointer;text-align:left}
+.pill i{width:26px;height:26px;border-radius:50%;background:#ffffff90;box-shadow:0 0 0 4px #ffffff30;flex:none}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.pc{transition-duration:.01s}.fl,.ping::after{animation:none}}
 .intro{position:fixed;inset:0;z-index:20;grid-template-columns:minmax(0,1fr);justify-items:center;background:radial-gradient(ellipse at 50% 0,#4a0f1f,#120408 70%);display:grid;place-items:center;padding:16px;overflow-y:auto;color:#fff}
 .intro[hidden]{display:none}
 .istage{width:100%;max-width:780px;display:grid;gap:14px}
@@ -157,14 +186,16 @@ label.f{display:grid;gap:4px;font-weight:700;font-size:15px}
 </div>
 <header class="band top">
  <div class="wrap">
-  <div class="hd">
-   <div>
+  <div class="hero">
+   <div class="hl">
     <h1>AI advento kalendorius</h1>
-    <p>24 dienos, 24 vienodos užduotys, trys kūrėjai: du vaikai ir mama. Kas sukurs geriau, tas suka skanėstų ratą.</p>
+    <p class="lead">Pilkasis Nuobodis išmėtė 24 auksinius šiaudelius. Kasdien viena užduotis, vienas susigrąžintas šiaudelis ir vienas skanėstų rato sukimas geriausiam kūrėjui.</p>
+    <p class="who">Kūrėjai: <b data-nm="0"></b>, <b data-nm="1"></b> ir <b data-nm="2"></b></p>
    </div>
-   <svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#e2a72a" stroke-width="3.2" stroke-linecap="round">
-    <path d="M50 4L92 50 50 96 8 50z"/><path d="M50 22L74 50 50 78 26 50z"/><path d="M50 4v92M8 50h84"/><path d="M29 27l42 46M71 27L29 73" stroke-width="2"/></g>
-    <circle cx="50" cy="50" r="6" fill="#e2a72a"/></svg>
+   <div class="hr">
+    <button type="button" class="stage" id="stage" aria-label="Chaosas. Spustelėk, kad sutvarkytum"><span class="ping" aria-hidden="true"></span></button>
+    <button type="button" class="pill" id="pill"><i aria-hidden="true"></i><span id="pillt">Nuobodis viską išmėtė. Spustelėk, kad sutvarkytum</span></button>
+   </div>
   </div>
   <div class="kids" id="kids"></div>
   <div class="grid" id="grid" aria-label="Advento kalendoriaus durelės"></div>
@@ -467,6 +498,27 @@ document.getElementById('tsave').addEventListener('click',e=>{readRows();putS();
 document.getElementById('legend').innerHTML=Object.values(CATS).map(c=>`<span><i style="background:${c[1]}"></i>${c[0]}</span>`).join('')+'<span><i style="background:#e2a72a;border-radius:2px;height:5px;width:18px"></i>Savaitgalio projektas</span><span><i style="border:2px solid #6fd08f"></i>Pateikė</span><span><i style="background:#e2a72a"></i>Laimėjo</span>';
 document.getElementById('cast').innerHTML=ELVES.map((e,i)=>`<div class="box">${mini(i)}<div><b><span class="ai">AI</span>${esc(e.n)}</b><p class="note" style="margin:2px 0 0">${esc(e.t)}</p></div></div>`).join('');
 renderAll();
+
+/* hero: chaos to order. Pieces float scattered; a click flies them into the straw garden (sodas) with tidy cards around it */
+{const st=document.getElementById('stage'),pill=document.getElementById('pillt'),K=78/300;
+ let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+ const straws=SOD.map(([a,b],i)=>{const cx=(a[0]+b[0])/2,cy=(a[1]+b[1])/2,len=Math.hypot(b[0]-a[0],b[1]-a[1]),ang=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;
+  return {cls:'straw',html:'',w:(len*K).toFixed(2)+'%',ox:11+cx*K,oy:4+cy*K,or:ang,x:8+rnd()*84,y:8+rnd()*84,r:rnd()*360,dl:i*.025}});
+ const chips=[
+  {h:'<span class="av" style="background:#2c6fb7">P</span>Sukurk žaidimą!',x:22,y:14,r:-8,ox:25,oy:93},
+  {h:'<span class="av" style="background:#c8233c">G</span>Kodėl snaigė mėlyna?',x:72,y:9,r:6,ox:74,oy:93},
+  {h:'21:37',x:13,y:34,r:-4,ox:9,oy:12},
+  {h:'<b>GRUOD.</b><strong>24</strong><span>Kūčios</span>',c:'cal',x:84,y:52,r:10,ox:90,oy:36},
+  {h:'&lt;/&gt; kodas',x:30,y:73,r:7,ox:10,oy:30},
+  {h:'<span class="dot" style="background:#c8233c"></span>Klaida!',x:76,y:30,r:-6,ox:89,oy:12},
+  {h:'Paklausti AIdo!',c:'sticky',x:46,y:86,r:-5,ox:11,oy:53},
+  {h:'?',c:'round',x:58,y:66,r:-12,ox:90,oy:57},
+  {h:'Taškai: 128',x:86,y:80,r:5,ox:88,oy:75},
+  {h:'<span class="dot" style="background:#2f8f4e"></span><span class="dot" style="background:#e2a72a"></span><span class="dot" style="background:#7b4bc4"></span>',x:10,y:56,r:-14,ox:10,oy:75}
+ ].map((c,i)=>({cls:'chip'+(c.c?' '+c.c:''),html:c.h,x:c.x,y:c.y,r:c.r,ox:c.ox,oy:c.oy,or:0,dl:.15+i*.04}));
+ st.insertAdjacentHTML('beforeend',[...straws,...chips].map((p,i)=>`<span class="pc${p.cls==='straw'?' straw':''}" style="--x:${p.x.toFixed(1)}%;--y:${p.y.toFixed(1)}%;--r:${p.r.toFixed(0)}deg;--ox:${p.ox.toFixed(2)}%;--oy:${p.oy.toFixed(2)}%;--or:${p.or.toFixed(1)}deg;--dl:${p.dl}s;--fd:${(2.2+(i%5)*.4).toFixed(1)}s;--fdl:-${(i%7)*.3}s${p.w?';--w:'+p.w:''}" aria-hidden="true"><span class="fl${p.cls==='straw'?'':' '+p.cls}">${p.html}</span></span>`).join(''));
+ const tog=()=>{const o=st.classList.toggle('order');pill.textContent=o?'Tvarka! Taip AI dirba su tavo idėjomis. Spustelėk dar kartą':'Nuobodis viską išmėtė. Spustelėk, kad sutvarkytum';st.setAttribute('aria-label',o?'Sutvarkyta. Spustelėk, kad vėl išmėtytum':'Chaosas. Spustelėk, kad sutvarkytum')};
+ st.addEventListener('click',tog);document.getElementById('pill').addEventListener('click',tog)}
 
 /* intro: elves dance and tell the story; skippable, replayable from the story section */
 {const sc=document.getElementById('scene'),intro=document.getElementById('intro'),bub=document.getElementById('bub'),dots=document.getElementById('idots'),nx=document.getElementById('inext');
