@@ -12,7 +12,8 @@
    IDEA: a Lithuanian advent door calendar hung with straw ornaments (siaudinukai), plus a scoreboard.
    PICTURE: the 24-door grid itself, each door showing who submitted and who won the day.
    COLOUR and TYPE: cranberry field, white doors, straw gold accent; Rubik headings, Nunito text.
-   LAYOUT: title + scoreboard band, door grid, then parents' guide, tool, rules, treats. */
+   LAYOUT: desktop-first app. Top bar with views: today (task card, scores, sodas, 24-day strip),
+   create (days | chat with the elf | live preview), story, rules and treats, parents (scoring queue). */
 :root{color-scheme:light dark;
 --bg:light-dark(#fbf8f5,#160a0d);--ink:light-dark(#2a0c12,#f6ece6);--mut:light-dark(#6d4b52,#c9adb2);
 --red:light-dark(#9e1b32,#5a0f1c);--red2:light-dark(#7f1428,#3f0a14);--door:light-dark(#ffffff,#25141a);
@@ -30,40 +31,12 @@ a{color:inherit}
 .wrap{max-width:1240px;margin:0 auto}
 .top{background:var(--red);color:#fff;padding-bottom:clamp(36px,5vw,72px)}
 .top .wrap{display:grid;gap:22px}
-.hd{display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-.hd p{color:#f6dfe2;margin:8px 0 0;font-size:18px}
-.hd svg{width:84px;height:84px;flex:none}
-.kids{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
-.kid{background:var(--red2);border-radius:14px;padding:14px 16px;display:grid;gap:8px;position:relative}
-.kid.lead{box-shadow:inset 0 0 0 3px var(--gold)}
-.kid .nm{font:700 20px Rubik,sans-serif;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.kid .lb{font:700 13px Nunito,sans-serif;background:var(--gold);color:#2a0c12;border-radius:20px;padding:2px 10px}
 .nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .nums div{font-size:14px;color:#f6dfe2}.nums b{display:block;color:var(--gold);font:800 clamp(24px,3vw,32px)/1.1 Rubik,sans-serif}
-.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
-.door{position:relative;aspect-ratio:1/1.08;border:0;border-radius:14px;background:var(--door);color:var(--ink);cursor:pointer;padding:10px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;font:inherit;box-shadow:0 3px 0 #0000002b;outline:3px solid transparent;outline-offset:2px;transition:transform .2s}
-.door:hover{transform:translateY(-3px)}.door:focus-visible{outline-color:var(--gold)}
-.door .n{font:800 clamp(30px,4vw,46px)/1 Rubik,sans-serif;color:light-dark(#9e1b32,#f08a9c)}
-.door .t{font-size:13.5px;font-weight:800;line-height:1.2}
-.door .c{font-size:13px;color:var(--mut);display:flex;align-items:center;gap:6px}
-.door .c i{width:9px;height:9px;border-radius:50%;flex:none}
-.door .st{position:absolute;top:10px;right:10px;display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-end;max-width:62%}
-.pip{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:800 12px Rubik,sans-serif;border:2px solid var(--line);color:var(--mut);background:var(--door)}
-.pip.s{border-color:var(--ok);color:var(--ok)}
-.pip.w{background:var(--gold);border-color:var(--gold);color:#2a0c12}
-.door.lock{background:var(--red2);color:#f3c9d0;cursor:default;box-shadow:inset 0 0 0 2px #ffffff22}
-.door.lock .n{color:#ffffffaa}.door.lock:hover{transform:none}
-.door.lock::after{content:"";position:absolute;inset:16% 22% auto auto;width:34%;aspect-ratio:1;background:radial-gradient(circle,#ffffff38 0 18%,transparent 19%)}
-.door.today{outline-color:var(--gold)}
-.door.we::before{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;border-radius:0 0 14px 14px;background:var(--gold)}
-.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:15px;color:#f6dfe2;align-items:center}
-.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
 .btn{font:700 16px Nunito,sans-serif;min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid currentColor;background:transparent;color:inherit;cursor:pointer}
 .btn:disabled{opacity:.45;cursor:default}
 .btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .btn.fill{background:var(--gold);border-color:var(--gold);color:#2a0c12}
-.nav{display:flex;gap:6px 18px;flex-wrap:wrap;font-weight:700;font-size:15px;align-items:center}
-.nav a{color:#fff;text-decoration:none;border-bottom:2px solid #ffffff55;padding:6px 0}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
 .box{background:var(--door);border:1px solid var(--line);border-radius:16px;padding:20px}
 .box h3{margin-bottom:8px}
@@ -189,10 +162,89 @@ label.f{display:grid;gap:4px;font-weight:700;font-size:15px}
 .vw{width:100%;height:320px;border:1px solid var(--line);border-radius:10px;background:#fff}
 img.vw{height:auto}
 #wsrc{font:13px/1.4 ui-monospace,Menlo,monospace;min-height:220px}
-@media(max-width:900px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(max-width:600px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.two{grid-template-columns:minmax(0,1fr)}.hd svg{display:none}.pip{width:20px;height:20px;font-size:11px}
+@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}
  table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;font-weight:800}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* app shell */
+.view[hidden]{display:none!important}
+.tb{position:sticky;top:0;z-index:8;height:60px;display:flex;align-items:center;gap:18px;padding:0 18px;background:var(--red);color:#fff;box-shadow:0 2px 0 #0002}
+.brand{font:800 20px Rubik,sans-serif;color:#fff;text-decoration:none;white-space:nowrap}.brand span{color:var(--gold)}
+.tabs{display:flex;gap:2px;flex:1;overflow-x:auto;scrollbar-width:none}
+.tabs a{color:#f6dfe2;text-decoration:none;font-weight:800;font-size:15px;padding:8px 12px;border-radius:10px;white-space:nowrap;display:flex;gap:6px;align-items:center}
+.tabs a:hover{background:#ffffff1a}.tabs a[aria-current]{background:#ffffff26;color:#fff;box-shadow:inset 0 -3px 0 var(--gold)}
+.tabs a:focus-visible,.mebtn:focus-visible,.sd:focus-visible,.dl:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.qn{background:var(--gold);color:#2a0c12;border-radius:20px;padding:0 7px;font-size:12px;line-height:18px}
+.mebtn{display:flex;gap:8px;align-items:center;border:2px solid #ffffff55;background:transparent;color:#fff;border-radius:30px;padding:3px 14px 3px 3px;font:800 15px Nunito,sans-serif;cursor:pointer;min-height:40px;white-space:nowrap}
+.mebtn.none{padding:3px 14px;background:var(--gold);border-color:var(--gold);color:#2a0c12}
+.av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 14px Rubik,sans-serif;flex:none}
+.lb{font:700 12px Nunito,sans-serif;background:var(--gold);color:#2a0c12;border-radius:20px;padding:1px 8px;white-space:nowrap}
+/* today */
+.home{max-width:1320px;margin:0 auto;padding:22px clamp(16px,3vw,32px) 40px;display:grid;gap:18px}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,1fr);gap:18px;align-items:start}
+.today{background:var(--red);color:#fff;border-radius:20px;padding:clamp(20px,2.4vw,30px);display:grid;gap:14px;align-content:start}
+.today .kick{font:800 14px Nunito,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin:0}
+.today h2{font-size:clamp(32px,3.6vw,46px);margin:0}
+.today p{color:#f6dfe2;margin:0}.today .quote{background:#ffffff14}.today .quote p{color:#fff}
+.today a{color:#fff}
+.ppl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.pp{display:flex;gap:10px;align-items:center;background:var(--red2);border-radius:14px;padding:10px 12px}
+.pp b{font:700 17px Rubik,sans-serif}.pp small{display:block;color:#f6dfe2;font-size:13.5px}
+.pp.lead{box-shadow:inset 0 0 0 2px var(--gold)}
+.pp .s{color:#9fe6b4;font-weight:800}.pp .w{color:var(--gold);font-weight:800}
+.acts{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.btn.big{font-size:19px;min-height:52px;padding:10px 26px}
+.today .btn:not(.fill){color:#fff}
+.sodbox{display:grid;justify-items:center;align-content:start;gap:4px;text-align:center}
+.sodbox h3{justify-self:start}.sodbox .sodas{max-height:min(44vh,420px);width:auto;max-width:100%;aspect-ratio:300/410}
+.strip{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:5px}
+.sd{display:grid;justify-items:center;align-content:start;gap:3px;padding:6px 0;border-radius:10px;background:var(--door);border:1px solid var(--line);text-decoration:none;color:var(--ink);min-height:58px}
+.sd b{font:800 16px Rubik,sans-serif;color:light-dark(#9e1b32,#f08a9c)}
+a.sd:hover{border-color:var(--gold)}.sd.t{outline:3px solid var(--gold)}.sd.we{border-bottom:4px solid var(--gold)}
+.sd.lock{background:var(--soft);opacity:.65}.sd.lock b{color:var(--mut)}
+.sd span{display:flex;gap:1px;flex-wrap:wrap;justify-content:center}
+.sd i{font:800 9px/1 Rubik,sans-serif;font-style:normal;width:14px;height:14px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--ok);color:var(--ok)}
+.sd i.w{background:var(--gold);border-color:var(--gold);color:#2a0c12}
+.shead{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}.shead h3{margin:0}
+/* create */
+.day{display:grid;grid-template-columns:210px minmax(360px,1fr) minmax(0,1.3fr);height:calc(100dvh - 60px)}
+.dlist{overflow-y:auto;background:var(--soft);padding:10px 8px;display:flex;flex-direction:column;gap:2px;border-right:1px solid var(--line)}
+.dl{display:grid;grid-template-columns:24px minmax(0,1fr) 10px;gap:6px;align-items:center;padding:6px 8px;border-radius:9px;text-decoration:none;color:var(--ink);font-size:13.5px;font-weight:700;line-height:1.2;flex:none}
+.dl b{font:800 15px Rubik,sans-serif;color:light-dark(#9e1b32,#f08a9c)}
+.dl span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+a.dl:hover{background:var(--door)}.dl.on{background:var(--red);color:#fff}.dl.on b{color:var(--gold)}
+.dl.t:not(.on){box-shadow:inset 0 0 0 2px var(--gold)}.dl.lock{opacity:.45}
+.dl i{width:9px;height:9px;border-radius:50%}.dl i.s{background:var(--ok)}.dl i.w{background:var(--gold)}
+.dmain{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line)}
+.taskd{border-bottom:1px solid var(--line);flex:none;max-height:58%;overflow-y:auto;background:var(--door)}
+.taskd summary{cursor:pointer;padding:14px 20px;display:grid;gap:4px;list-style:none}
+.taskd summary::-webkit-details-marker{display:none}
+.taskd summary h2{font-size:25px;margin:0}.taskd .meta{font-size:14px;color:var(--mut)}
+.taskd .more{font-size:13.5px;font-weight:800;color:var(--gold2)}.taskd[open] .more::after{content:" (slėpti)"}
+.taskb{padding:2px 20px 18px;display:grid;gap:12px}
+.chat{flex:1;display:flex;flex-direction:column;min-height:0}
+.chat .msgs{flex:1;max-height:none;overflow-y:auto;padding:16px 20px}
+.composer{border-top:1px solid var(--line);padding:12px 20px;display:grid;gap:8px;background:var(--door)}
+.cnote{padding:20px;display:grid;gap:10px;justify-items:start}.cnote p{margin:0}
+.dpv{display:flex;flex-direction:column;min-height:0;overflow-y:auto}
+.pvbar{display:flex;gap:8px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line);background:var(--door);position:sticky;top:0;z-index:1;flex-wrap:wrap;min-height:54px}
+.btn.sm{min-height:36px;padding:4px 12px;font-size:14.5px}.btn.sm.on{background:var(--gold);border-color:var(--gold);color:#2a0c12}
+.sp{flex:1}.chk{display:flex;gap:6px;align-items:center;font-weight:700;font-size:14.5px}.chk input{width:20px;height:20px}
+.pvst{font-size:14px;font-weight:800;color:var(--ok)}
+.pvbody{flex:none;height:calc(100dvh - 60px - 54px - 64px);min-height:320px;display:flex;flex-direction:column;padding:12px;gap:10px}
+.pvbody .pvf{flex:1;height:auto;min-height:0}
+.pvbody .code{flex:0 0 42%;display:flex;flex-direction:column;gap:8px;min-height:0}.code textarea{flex:1;min-height:0}
+.pvempty{flex:1;display:grid;place-items:center;text-align:center;border:2px dashed var(--line);border-radius:14px;color:var(--mut);padding:24px;font-size:16px}
+.dres{padding:16px;display:grid;gap:14px;border-top:1px solid var(--line)}
+.day.big{grid-template-columns:210px minmax(0,1fr)}.day.big .dmain{display:none}
+/* parents */
+.pgrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:18px;align-items:start;margin-bottom:28px}
+.queue{display:grid;gap:14px}.qd{border:2px solid var(--gold);border-radius:16px;padding:16px;display:grid;gap:12px;background:var(--door)}
+.qd h3 a{text-decoration:none}
+@media(max-width:1100px){.strip{grid-template-columns:repeat(12,minmax(0,1fr))}.pgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1000px){.day{display:block;height:auto}.dlist{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line)}.dl{grid-template-columns:auto}.dl span,.dl i{display:none}
+ .dmain{border-right:0}.taskd{max-height:none}.chat .msgs{max-height:60vh}.pvbody{height:70vh}}
+@media(max-width:900px){.hgrid{grid-template-columns:minmax(0,1fr)}.tb{gap:10px;padding:0 10px}.brand{display:none}}
+@media(max-width:560px){.strip{grid-template-columns:repeat(6,minmax(0,1fr))}.mebtn span:not(.av){display:none}.mebtn{padding:3px}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -206,8 +258,29 @@ img.vw{height:auto}
    <div style="display:flex;gap:10px"><button class="btn" id="iskip" style="color:#fff">Praleisti</button><button class="btn fill" id="inext">Toliau</button></div></div>
  </div>
 </div>
-<header class="band top">
- <div class="wrap">
+<header class="tb">
+ <a class="brand" href="#/siandien"><span>AI</span> adventas</a>
+ <nav class="tabs" aria-label="Skiltys">
+  <a href="#/siandien" data-nav="home">Šiandien</a><a href="#/diena" data-nav="day">Kurti</a><a href="#/istorija" data-nav="story">Istorija</a><a href="#/taisykles" data-nav="rules">Taisyklės ir prizai</a><a href="#/tevams" data-nav="parents">Tėvams <span class="qn" id="qn" hidden></span></a>
+ </nav>
+ <button class="mebtn" id="me" type="button" aria-haspopup="dialog"></button>
+</header>
+<main>
+<section class="view home" data-view="home" aria-label="Šiandien" hidden>
+ <div class="hgrid">
+  <div class="today" id="today"></div>
+  <aside class="box sodbox"><h3>Kabantis sodas</h3><svg class="sodas" id="sodas" viewBox="0 0 300 410" role="img" aria-label="Kabantis šiaudinis sodas: surinktos dalys. Galima pasukti pele."></svg><p class="note" id="sodn" style="margin:0"></p></aside>
+ </div>
+ <div class="shead"><h3>24 dienos</h3><span class="note">Žalia raidė: pateikė. Aukso raidė: laimėjo dieną.</span></div>
+ <div class="strip" id="strip"></div>
+</section>
+<section class="view day" id="dayv" data-view="day" aria-label="Kurti" hidden>
+ <nav class="dlist" id="dlist" aria-label="Dienos"></nav>
+ <div class="dmain" id="dmain"></div>
+ <div class="dpv" id="dpv"></div>
+</section>
+<div class="view" data-view="story" hidden>
+<div class="band top"><div class="wrap">
   <div class="hero">
    <div class="hl">
     <h1>AI advento kalendorius</h1>
@@ -219,13 +292,7 @@ img.vw{height:auto}
     <button type="button" class="pill" id="pill"><i aria-hidden="true"></i><span id="pillt">Nuobodis viską išmėtė. Spustelėk, kad sutvarkytum</span></button>
    </div>
   </div>
-  <div class="kids" id="kids"></div>
-  <div class="grid" id="grid" aria-label="Advento kalendoriaus durelės"></div>
-  <div class="legend" id="legend"></div>
-  <nav class="nav" aria-label="Skiltys"><a href="#istorija">Istorija</a><a href="#tevams">Tėvams</a><a href="#irankis">Kuris AI ir kaip</a><a href="#taisykles">AI taisyklės</a><a href="#skanestai">Skanėstai ir prizai</a><span class="sync" id="sync">Jungiamasi...</span></nav>
- </div>
-</header>
-
+</div></div>
 <section class="band" id="istorija"><div class="wrap">
  <div class="story">
   <div>
@@ -234,60 +301,14 @@ img.vw{height:auto}
    <p>Šiais metais į dirbtuves įsėlino <b>Pilkasis Nuobodis</b>. Jis išvogė visus 24 šiaudelius ir išbarstė juos po užduotis, kurias įveikti gali tik tikri kūrėjai. Staklės sustojo.</p>
    <p>Padėti atskubėjo keturi <b>AI elfai</b>: <b><span class="ai">AI</span>stė</b>, <b><span class="ai">AI</span>das</b>, <b><span class="ai">AI</span>varas</b> ir <b><span class="ai">AI</span>rida</b>. Jie moka programuoti, piešti ir rašyti greičiau už bet ką pasaulyje. Bet turi vieną paslaptį: patys nieko nesugalvoja. Jų magija veikia tik tada, kai žmogus duoda gerą idėją ir tikslų burtažodį.</p>
    <p>Todėl elfai kviečia drąsius kūrėjus: <b data-crew="1"></b>. Prie jų gali prisijungti ir daugiau kūrėjų, net senelis. Kiekviena įvertinta diena grąžina vieną sodo dalį, ir sodas vėl auga. Dienos geriausias kūrėjas suka skanėstų ratą, o per Kūčias, kai sodas bus vėl sveikas, Svajonių staklės vėl pradės austi.</p>
-   <p><b id="sodn"></b></p>
+   <p id="replay"></p>
   </div>
-  <svg class="sodas" id="sodas" viewBox="0 0 300 410" role="img" aria-label="Kabantis šiaudinis sodas: surinktos dalys. Galima pasukti pele ar pirštu."></svg>
- </div>
- <div class="cast" id="cast"></div>
-</div></section>
-
-<section class="band" id="tevams"><div class="wrap">
- <h2>Tėvams: kaip vyksta varžybos</h2>
- <div class="cols">
-  <div class="box"><h3>1. Ta pati užduotis visiems</h3><p>Kasdien atsidaro viena durelė. Visi dalyviai daro tą pačią užduotį, kiekvienas savo projekte su AI. Naujus dalyvius, pavyzdžiui, senelį, prideda tėtis tėvų režime. Praleista diena tiesiog duoda 0 taškų. Darbo dienomis 20-40 min., savaitgaliais iki valandos (auksinė juostelė).</p></div>
-  <div class="box"><h3>2. Pateikimas</h3><p>Baigęs vaikas atidaro dienos dureles ir pateikia darbą: nuorodą (jei yra), ką sukūrė ir geriausią savo promptą. Pateikto darbo turinys paslėptas, kol tėvai įvertins, kad nebūtų kopijavimo.</p></div>
-  <div class="box"><h3>3. Vertinimas</h3><p>Tėvai įjungia tėvų režimą (PIN) ir įvertina 4 kriterijus po 1-5 balus: idėja, veikimas, darbas su AI, pastangos ir pristatymas. Premijinė užduotis +2. Lygiosios? Abu laimi.</p></div>
-  <div class="box"><h3>4. Skanėstų ratas</h3><p>Dienos nugalėtojas paspaudžia „Sukti ratą“ ir gauna atsitiktinį skanėstą iš jūsų sąrašo. 20 diena (komandos) ir lygiosios - skanėstą gauna visi laimėtojai.</p></div>
- </div>
- <div class="cols" style="margin-top:18px">
-  <div class="box"><h3>Sąžiningumas su amžiaus skirtumu</h3><p>Kriterijus „Pastangos ir pristatymas“ vertinamas pagal amžių: 11-mečio pastangos lyginamos su tuo, ko galima tikėtis iš 11-mečio. Mamos darbai vertinami griežčiau, kaip suaugusiojo. Taip amžiaus skirtumas nenulemia viso sezono. Taip pat vertinamas <b>pristatymas</b>: kiekvienas per 1 minutę parodo savo darbą.</p></div>
-  <div class="box" id="pbox"><h3>Tėvų režimas</h3><p id="pmsg">PIN apsaugo vertinimą nuo mažųjų rankų. Tai ne slaptažodis, nenaudokite tikro PIN kodo.</p>
-   <div id="pform" style="display:flex;gap:8px;flex-wrap:wrap"><input type="password" id="pin" inputmode="numeric" placeholder="PIN" style="max-width:140px" aria-label="Tėvų PIN"><button class="btn fill" id="pgo">Įjungti</button></div>
-   <div id="ptools" hidden style="display:grid;gap:10px">
-    <div class="f" style="display:grid;gap:6px"><b style="font-size:15px">Dalyviai</b><div id="plist" style="display:grid;gap:6px"></div><form class="join" id="join"><input type="text" id="jn" maxlength="24" placeholder="Naujo dalyvio vardas" aria-label="Naujo dalyvio vardas" autocomplete="off"><button class="btn fill" type="submit">Pridėti dalyvį</button></form><p class="jmsg" id="jmsg" aria-live="polite"></p></div>
-    <div class="f" style="display:grid;gap:6px;border-top:1px solid var(--line);padding-top:10px"><b style="font-size:15px">AI dirbtuvės (Google Gemini)</b>
-     <p class="note" style="margin:0">Nemokamą raktą gausite aistudio.google.com, mygtukas „Get API key“. Raktas saugomas tik šioje naršyklėje ir niekur nesiunčiamas, išskyrus Google.</p>
-     <div style="display:flex;gap:8px;flex-wrap:wrap"><input type="password" id="aikey" placeholder="Gemini API raktas" autocomplete="off" style="flex:1 1 200px" aria-label="Gemini API raktas"><button class="btn" id="aichk" type="button">Patikrinti</button></div>
-     <label class="f">Pokalbių ir kodo modelis<select id="aimod"></select></label>
-     <label class="f">Paveikslėlių modelis<select id="aiimg"></select></label>
-     <button class="btn fill" id="aisave" type="button">Išsaugoti AI nustatymus</button><p class="jmsg" id="aimsg" aria-live="polite"></p></div>
-    <div class="f" style="display:grid;gap:6px;border-top:1px solid var(--line);padding-top:10px"><b style="font-size:15px">Šeimos nuoroda (bendri duomenys)</b>
-     <p class="note" style="margin:0" id="fmsg"></p>
-     <div style="display:flex;gap:8px;flex-wrap:wrap"><input type="text" id="flink" readonly style="flex:1 1 200px" aria-label="Šeimos nuoroda"><button class="btn" id="fcopy" type="button">Kopijuoti</button><button class="btn" id="fnew" type="button">Sukurti šeimos nuorodą</button></div></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="nsave">Išsaugoti vardus</button><button class="btn" id="unlock">Atrakinti visas dureles</button><button class="btn" id="pout">Išeiti</button></div>
-   </div></div>
-  <div class="box"><h3>Praleidote dieną?</h3><p>Pateikti galima ir vėliau, kol tėvai dar neįvertino. Kalendorius prasidėjo gruodžio 1, tad pirmas tris dienas patogu pasivyti savaitgalį.</p><p class="note" id="smode"></p></div>
+  <div class="cast" id="cast" style="margin:0"></div>
  </div>
 </div></section>
 
-<section class="band alt" id="irankis"><div class="wrap">
- <h2>AI čia pat: AI dirbtuvės</h2>
- <p>Kiekvienos dienos lange yra <b>AI dirbtuvės</b>: pasirenki, kas kuria, rašai AI elfui, o jo sukurtas tinklalapis ar žaidimas iškart veikia čia pat. Kodą galima pataisyti ranka ir vienu mygtuku pateikti vertinimui. Nereikia jokių kitų puslapių.</p>
- <div class="cols" style="margin:18px 0">
-  <div class="box pick"><span class="tag">Modelis</span><h3 style="margin-top:8px">Google Gemini, vienas visiems</h3><p>Dirbtuvės naudoja Gemini per nemokamą API raktą. Modelį tėtis pasirenka tėvų režime, todėl visi dalyviai visada dirba su tuo pačiu.</p></div>
-  <div class="box"><span class="tag">Raktas</span><h3 style="margin-top:8px">Vienas kartas, 2 minutės</h3><p>aistudio.google.com, „Get API key“, nukopijuokite raktą ir įklijuokite tėvų režime. Jis lieka tik šeimos kompiuterio naršyklėje.</p></div>
-  <div class="box"><span class="tag">Saugumas</span><h3 style="margin-top:8px">Žaidimai uždaroje dėžutėje</h3><p>AI sukurti puslapiai veikia atskirame lange, kuris nemato nei rakto, nei kalendoriaus duomenų.</p></div>
- </div>
- <div class="scroll"><table class="stack">
-  <thead><tr><th>Įrankis</th><th>Kada naudoti</th><th>Pastaba</th></tr></thead>
-  <tbody>
-   <tr><td><b>AI dirbtuvės</b> (šiame puslapyje)</td><td>Visos dienos</td><td>Pokalbiai, kodas su gyva peržiūra, paveikslėliai</td></tr>
-   <tr><td><b>Kimi</b> (kimi.com)</td><td>21 diena: AI mūšis</td><td>Antras AI palyginimui</td></tr>
-   <tr><td><b>ChatGPT Plus</b> (mamos paskyra)</td><td>Atsarginis variantas</td><td>Jei baigiasi nemokamas Gemini limitas. Tą dieną visi naudoja tą patį</td></tr>
-  </tbody></table></div>
- <p class="note" style="margin-top:12px">Nemokamas Gemini planas turi minutės ir dienos limitus. Pasiekus limitą, dirbtuvės praneš, kada bandyti vėl. Nemokamame plane Google gali naudoti tekstą savo modeliams tobulinti, todėl jokios asmeninės informacijos.</p>
-</div></section>
-
+</div>
+<div class="view" data-view="rules" hidden>
 <section class="band" id="taisykles"><div class="wrap">
  <h2>Mūsų AI ir varžybų taisyklės</h2>
  <ol class="rules">
@@ -316,7 +337,64 @@ img.vw{height:auto}
  </div>
 </div></section>
 
-<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="dt"><div class="card" id="card"></div></div>
+</div>
+<div class="view" data-view="parents" hidden>
+<section class="band" id="tevams"><div class="wrap">
+ <h2>Tėvams</h2>
+ <div class="pgrid">
+  <div class="queue" id="queue"></div>
+  <div style="display:grid;gap:14px"><div class="box" id="pbox"><h3>Tėvų režimas</h3><p id="pmsg">PIN apsaugo vertinimą nuo mažųjų rankų. Tai ne slaptažodis, nenaudokite tikro PIN kodo.</p>
+   <div id="pform" style="display:flex;gap:8px;flex-wrap:wrap"><input type="password" id="pin" inputmode="numeric" placeholder="PIN" style="max-width:140px" aria-label="Tėvų PIN"><button class="btn fill" id="pgo">Įjungti</button></div>
+   <div id="ptools" hidden style="display:grid;gap:10px">
+    <div class="f" style="display:grid;gap:6px"><b style="font-size:15px">Dalyviai</b><div id="plist" style="display:grid;gap:6px"></div><form class="join" id="join"><input type="text" id="jn" maxlength="24" placeholder="Naujo dalyvio vardas" aria-label="Naujo dalyvio vardas" autocomplete="off"><button class="btn fill" type="submit">Pridėti dalyvį</button></form><p class="jmsg" id="jmsg" aria-live="polite"></p></div>
+    <div class="f" style="display:grid;gap:6px;border-top:1px solid var(--line);padding-top:10px"><b style="font-size:15px">AI dirbtuvės (Google Gemini)</b>
+     <p class="note" style="margin:0">Nemokamą raktą gausite aistudio.google.com, mygtukas „Get API key“. Raktas saugomas tik šioje naršyklėje ir niekur nesiunčiamas, išskyrus Google.</p>
+     <div style="display:flex;gap:8px;flex-wrap:wrap"><input type="password" id="aikey" placeholder="Gemini API raktas" autocomplete="off" style="flex:1 1 200px" aria-label="Gemini API raktas"><button class="btn" id="aichk" type="button">Patikrinti</button></div>
+     <label class="f">Pokalbių ir kodo modelis<select id="aimod"></select></label>
+     <label class="f">Paveikslėlių modelis<select id="aiimg"></select></label>
+     <button class="btn fill" id="aisave" type="button">Išsaugoti AI nustatymus</button><p class="jmsg" id="aimsg" aria-live="polite"></p></div>
+    <div class="f" style="display:grid;gap:6px;border-top:1px solid var(--line);padding-top:10px"><b style="font-size:15px">Šeimos nuoroda (bendri duomenys)</b>
+     <p class="note" style="margin:0" id="fmsg"></p>
+     <div style="display:flex;gap:8px;flex-wrap:wrap"><input type="text" id="flink" readonly style="flex:1 1 200px" aria-label="Šeimos nuoroda"><button class="btn" id="fcopy" type="button">Kopijuoti</button><button class="btn" id="fnew" type="button">Sukurti šeimos nuorodą</button></div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="nsave">Išsaugoti vardus</button><button class="btn" id="unlock">Atrakinti visas dureles</button><button class="btn" id="pout">Išeiti</button></div>
+   </div></div><p class="note" style="margin:0">Duomenys: <span id="sync">Jungiamasi...</span></p><p class="note" id="smode" style="margin:0"></p></div>
+ </div>
+ <h2>Kaip vyksta varžybos</h2>
+ <div class="cols">
+  <div class="box"><h3>1. Ta pati užduotis visiems</h3><p>Kasdien atsidaro viena diena. Visi dalyviai daro tą pačią užduotį, kiekvienas savo projekte su AI. Naujus dalyvius, pavyzdžiui, senelį, prideda tėtis tėvų režime. Praleista diena tiesiog duoda 0 taškų. Darbo dienomis 20-40 min., savaitgaliais iki valandos (auksinė juostelė).</p></div>
+  <div class="box"><h3>2. Pateikimas</h3><p>Baigęs vaikas skiltyje „Kurti“ spaudžia „Pateikti šį darbą“. Dienoms be kodo pateikia aprašymą, nuorodą ar geriausią promptą. Pateikto darbo turinys paslėptas, kol tėvai įvertins, kad nebūtų kopijavimo.</p></div>
+  <div class="box"><h3>3. Vertinimas</h3><p>Tėvai įjungia tėvų režimą (PIN) ir įvertina 4 kriterijus po 1-5 balus: idėja, veikimas, darbas su AI, pastangos ir pristatymas. Premijinė užduotis +2. Lygiosios? Abu laimi.</p></div>
+  <div class="box"><h3>4. Skanėstų ratas</h3><p>Dienos nugalėtojas paspaudžia „Sukti ratą“ ir gauna atsitiktinį skanėstą iš jūsų sąrašo. 20 diena (komandos) ir lygiosios - skanėstą gauna visi laimėtojai.</p></div>
+ </div>
+ <div class="cols" style="margin-top:18px">
+  <div class="box"><h3>Sąžiningumas su amžiaus skirtumu</h3><p>Kriterijus „Pastangos ir pristatymas“ vertinamas pagal amžių: 11-mečio pastangos lyginamos su tuo, ko galima tikėtis iš 11-mečio. Mamos darbai vertinami griežčiau, kaip suaugusiojo. Taip amžiaus skirtumas nenulemia viso sezono. Taip pat vertinamas <b>pristatymas</b>: kiekvienas per 1 minutę parodo savo darbą.</p></div>
+  <div class="box"><h3>Praleidote dieną?</h3><p>Pateikti galima ir vėliau, kol tėvai dar neįvertino. Kalendorius prasidėjo gruodžio 1, tad pirmas tris dienas patogu pasivyti savaitgalį.</p></div>
+ </div>
+</div></section>
+
+<section class="band alt" id="irankis"><div class="wrap">
+ <h2>AI čia pat: AI dirbtuvės</h2>
+ <p>Skiltyje <b>„Kurti“</b> yra AI dirbtuvės: kairėje kalbiesi su AI elfu, dešinėje jo sukurtas tinklalapis ar žaidimas iškart veikia. Kodą galima pataisyti ranka ir vienu mygtuku pateikti vertinimui. Nereikia jokių kitų puslapių.</p>
+ <div class="cols" style="margin:18px 0">
+  <div class="box pick"><span class="tag">Modelis</span><h3 style="margin-top:8px">Google Gemini, vienas visiems</h3><p>Dirbtuvės naudoja Gemini per nemokamą API raktą. Modelį tėtis pasirenka tėvų režime, todėl visi dalyviai visada dirba su tuo pačiu.</p></div>
+  <div class="box"><span class="tag">Raktas</span><h3 style="margin-top:8px">Vienas kartas, 2 minutės</h3><p>aistudio.google.com, „Get API key“, nukopijuokite raktą ir įklijuokite tėvų režime. Jis lieka tik šeimos kompiuterio naršyklėje.</p></div>
+  <div class="box"><span class="tag">Saugumas</span><h3 style="margin-top:8px">Žaidimai uždaroje dėžutėje</h3><p>AI sukurti puslapiai veikia atskirame lange, kuris nemato nei rakto, nei kalendoriaus duomenų.</p></div>
+ </div>
+ <div class="scroll"><table class="stack">
+  <thead><tr><th>Įrankis</th><th>Kada naudoti</th><th>Pastaba</th></tr></thead>
+  <tbody>
+   <tr><td><b>AI dirbtuvės</b> (šiame puslapyje)</td><td>Visos dienos</td><td>Pokalbiai, kodas su gyva peržiūra, paveikslėliai</td></tr>
+   <tr><td><b>Kimi</b> (kimi.com)</td><td>21 diena: AI mūšis</td><td>Antras AI palyginimui</td></tr>
+   <tr><td><b>ChatGPT Plus</b> (mamos paskyra)</td><td>Atsarginis variantas</td><td>Jei baigiasi nemokamas Gemini limitas. Tą dieną visi naudoja tą patį</td></tr>
+  </tbody></table></div>
+ <p class="note" style="margin-top:12px">Nemokamas Gemini planas turi minutės ir dienos limitus. Pasiekus limitą, dirbtuvės praneš, kada bandyti vėl. Nemokamame plane Google gali naudoti tekstą savo modeliams tobulinti, todėl jokios asmeninės informacijos.</p>
+</div></section>
+
+</div>
+</main>
+
+<div class="ov" id="kas" role="dialog" aria-modal="true" aria-labelledby="kast"><div class="card" style="max-width:640px"><div class="ch"><button class="btn x" id="kasx" aria-label="Uždaryti">×</button><h2 id="kast" style="margin:0">Kas tu?</h2><p style="margin:0;color:#f6dfe2">Pasirink save. Elfas žinos, su kuo kalbasi, o pateiktas darbas bus tavo.</p></div><div class="cb" id="kasb"></div></div></div>
+
 
 <script>
 {
@@ -326,7 +404,7 @@ const D=[
 {t:'Burtažodžių mokykla',c:'pok',m:25,s:'Užklausa AI (promptas) yra kaip burtažodis: kuo tikslesnis, tuo geresnis stebuklas.',k:'Pradėk nuo „Parašyk eilėraštį apie sniegą“. Tada naudok formulę vaidmuo + užduotis + kontekstas + formatas ir sukurk 3 geresnius promptus. Pateik geriausią eilėraštį ir promptą, kuris jį sukūrė.',p:'Tu esi vaikų poetas. Parašyk 8 eilučių eilėraštį apie snaigę, kuri svajoja tapti sniego seniu. Eilėraštis turi rimuotis ir baigtis juokingai.',l:'Kaip parašyti gerą užklausą',b:'Eilėraštyje turi būti tavo paties sugalvotas naujas žodis.'},
 {t:'Pasirink savo nuotykį',c:'kur',m:30,s:'Pasaka, kurioje pagrindinis veikėjas esi tu. AI pasakoja, bet tu sprendi.',k:'Paprašyk AI interaktyvios pasakos apie pamestą Kalėdų Senelio maišą, kur kiekvienos dalies gale yra 3 pasirinkimai. Pasirink bent 5 kartus ir bent kartą pasuk siužetą savo idėja, kurios nebuvo tarp pasirinkimų. Pateik pasakos santrauką iki 10 sakinių.',p:'Sek man interaktyvią kalėdinę pasaką apie mane ir pamestą Kalėdų Senelio maišą. Kiekvieną dalį baik trimis pasirinkimais A, B ir C ir lauk mano atsakymo.',l:'AI kaip kūrybos partneris, ne autorius',b:'Popieriuje nupiešk mėgstamiausią pasakos sceną.'},
 {t:'Faktų detektyvas',c:'sau',m:25,s:'AI kartais labai užtikrintai sako netiesą. Tai vadinama haliucinacija. Šiandien tu jų medžiotojas.',k:'Užduok AI 10 klausimų apie Lietuvą ir patikrink kiekvieną atsakymą enciklopedijoje ar su tėvais. Pateik, kiek atsakymų buvo teisingi, ir aprašyk AI klaidą, jei radai. Tikra rasta klaida verta daugiausia.',p:'Kokia yra aukščiausia Lietuvos kalva ir koks jos aukštis? Kiek tu esi tikras dėl atsakymo nuo 1 iki 10?',l:'Netikėk aklai: visada patikrink',b:'Rask klausimą, kuriame AI buvo labai tikras, bet suklydo.'},
-{t:'Mano pirmas tinklalapis',c:'kod',m:45,s:'Šiandien AI rašo tikrą kodą, o tu esi vyriausias dizaineris. Atidaryk AI dirbtuves žemiau ir aprašyk, ką nori sukurti.',k:'Sukurk tinklalapį apie savo mėgstamiausią dalyką. Jame turi būti mygtukas, kurį paspaudus pasirodo atsitiktinis faktas. Paprašyk bent 3 pakeitimų (spalvos, šriftas, judantis elementas). Pateik nuorodą arba parodyk tėvams. Jokių pavardžių ir adresų!',p:'Sukurk vieno puslapio tinklalapį apie dinozaurus vaikams. Tamsiai žalias fonas, dideli pavadinimai ir mygtukas, kurį paspaudus pasirodo atsitiktinis faktas apie dinozaurą.',l:'Kaip AI kuria kodą ir kaip prašyti pakeitimų',b:'Pridėk mygtuką, kuris perjungia šviesų ir tamsų režimą.'},
+{t:'Mano pirmas tinklalapis',c:'kod',m:45,s:'Šiandien AI rašo tikrą kodą, o tu esi vyriausias dizaineris. Kairėje aprašyk elfui, ką nori sukurti, o dešinėje iškart pamatysi.',k:'Sukurk tinklalapį apie savo mėgstamiausią dalyką. Jame turi būti mygtukas, kurį paspaudus pasirodo atsitiktinis faktas. Paprašyk bent 3 pakeitimų (spalvos, šriftas, judantis elementas). Pateik nuorodą arba parodyk tėvams. Jokių pavardžių ir adresų!',p:'Sukurk vieno puslapio tinklalapį apie dinozaurus vaikams. Tamsiai žalias fonas, dideli pavadinimai ir mygtukas, kurį paspaudus pasirodo atsitiktinis faktas apie dinozaurą.',l:'Kaip AI kuria kodą ir kaip prašyti pakeitimų',b:'Pridėk mygtuką, kuris perjungia šviesų ir tamsų režimą.'},
 {t:'Gyvas atvirukas',c:'kod',m:40,s:'Popierinis atvirukas guli stalčiuje, o gyvas atvirukas sninga, šviečia ir groja.',k:'Sukurk interaktyvų kalėdinį atviruką seneliams: krenta snaigės, paspaudus eglutę užsidega lemputės ir pasirodo tavo palinkėjimas. Pateik nuorodą ir nusiųsk ją seneliams.',p:'Sukurk interaktyvų kalėdinį atviruką: tamsiai mėlynas dangus, krentančios snaigės, žalia eglutė. Paspaudus eglutę, užsidega spalvotos lemputės ir pasirodo užrašas „Linksmų Kalėdų, seneliai!“',l:'Paspaudimai ir animacija',b:'Atvirukas rodo, kiek dienų liko iki Kūčių.'},
 {t:'Šeimos viktorina',c:'kod',m:40,s:'Viktorina yra paprasčiausias žaidimas, kurį galima suprogramuoti: klausimai, atsakymai ir taškai.',k:'Sukurk viktoriną su 10 klausimų apie Kalėdas ar savo mėgstamą temą. Bent 5 klausimus parašyk pats. Gale rodomas rezultatas ir juokingas įvertinimas. Vakare tėvai sužais abi viktorinas.',p:'Sukurk viktorinos žaidimą lietuvių kalba su 10 klausimų apie Kalėdas. Po kiekvieno atsakymo parodyk, ar teisinga, o gale - rezultatą ir juokingą įvertinimą.',l:'Duomenys + taisyklės = programa',b:'Kiekvienam klausimui skiriamas laikmatis.'},
 {t:'Neegzistuojantis žvėris',c:'kur',m:30,s:'Šiandien piešia AI, bet idėja tavo. Kuo tiksliau aprašysi, tuo labiau paveikslėlis panašės į tavo vaizduotę.',k:'Sugalvok naują Kalėdų žvėrį, pavyzdžiui, pusiau pingviną, pusiau drakoną. Sugeneruok jo paveikslėlį. Pateik jo vardą, supergalią, silpnybę ir nuorodą į pokalbį.',p:'Nupiešk mielą žvėrelį, kuris yra pusiau pingvinas, pusiau drakonas, su raudonu šaliku, stovintį snieguotame miške. Animacinio filmo stilius.',l:'Vaizdo aprašymas: kas, ką daro, kur, kokiu stiliumi',b:'Tas pats žvėris dviem skirtingais meno stiliais.'},
@@ -489,18 +567,51 @@ const putSub=(d,k)=>put('subs/d'+d+'_'+k,SUB[d+'_'+k]||{gone:true});
 const putEv=d=>put('evals/d'+d,EV[d]||{gone:true});
 const putS=()=>put('family/settings',S);
 const setSync=t=>{document.getElementById('sync').textContent=t};
-const g=document.getElementById('grid'),ov=document.getElementById('ov'),card=document.getElementById('card');
+const kas=document.getElementById('kas');
+const AVC=['#2c6fb7','#c8233c','#2f8f4e','#7b4bc4','#f07a3a','#0f8b8d'],avc=k=>AVC[k%AVC.length];
+const av=k=>`<span class="av" style="background:${avc(k)}" aria-hidden="true">${esc(nm(k).charAt(0).toUpperCase())}</span>`;
+/* the day the calendar is on now: today in December, 24 after it, 1 when the parent unlocked everything early */
+const todayD=()=>mo===11?Math.min(dt,24):mo===0?24:S.all?1:0;
+const waiting=()=>{const w=[];for(let d=1;d<=24;d++)if(!EV[d]&&ks().some(k=>SUB[d+'_'+k]))w.push(d);return w};
+/* who is at this computer; remembered per browser, it is a convenience, not a lock */
+const MEK='aiadv_me';let ME=null,pickOff=false;try{const v=localStorage.getItem(MEK);ME=v===null?null:+v}catch(e){}
+const meOk=()=>ME!==null&&ks().includes(ME);
 function stats(k){let w=0,p=0,n=0,t=0;for(let d=1;d<=24;d++){if(SUB[d+'_'+k])n++;if(EV[d]){p+=score(d,k);if(winners(d).includes(k))w++;if(EV[d].tr?.[k])t++}}return{w,p,n,t}}
-function renderKids(){const s={};ks().forEach(k=>{s[k]=stats(k)});const top=Math.max(0,...Object.values(s).map(x=>x.p)),ld=ks().filter(k=>s[k].p===top),lead=top>0&&ld.length===1?ld[0]:-1;
- document.getElementById('kids').innerHTML=ks().map(k=>`<div class="kid${lead===k?' lead':''}"><div class="nm">${esc(nm(k))}${lead===k?'<span class="lb">Pirmauja</span>':''}</div>
- <div class="nums"><div><b>${s[k].p}</b>taškai</div><div><b>${s[k].w}</b>pergalės</div><div><b>${s[k].t}</b>skanėstai</div></div></div>`).join('')}
-function renderGrid(){
- g.innerHTML=D.map((x,i)=>{const d=i+1,o=open(d),w=wd(d),we=w===0||w===6,win=winners(d);
-  const st=ks().map(k=>`<span class="pip${win.includes(k)?' w':SUB[d+'_'+k]?' s':''}" title="${esc(nm(k))}">${esc(nm(k).charAt(0).toUpperCase())}</span>`).join('');
-  return o?`<button class="door${mo===11&&dt===d?' today':''}${we?' we':''}" data-d="${d}" aria-label="${d} diena: ${esc(x.t)}">
-   <span class="st">${st}</span><span class="n">${d}</span><span><span class="t">${esc(x.t)}</span>
-   <span class="c"><i style="background:${CATS[x.c][1]}"></i>${CATS[x.c][0]} · ${x.m} min</span></span></button>`
-  :`<button class="door lock${we?' we':''}" disabled aria-label="${d} diena, dar užrakinta"><span class="n">${d}</span><span class="c" style="color:#f3c9d0">${wk[w]}, gruodžio ${d}</span></button>`}).join('')}
+function renderHome(){const t=todayD(),el=document.getElementById('today');const s={};ks().forEach(k=>{s[k]=stats(k)});
+ const top=Math.max(0,...Object.values(s).map(x=>x.p)),ld=ks().filter(k=>s[k].p===top),lead=top>0&&ld.length===1?ld[0]:-1;
+ if(!t)el.innerHTML=`<p class="kick">Netrukus</p><h2>Kalendorius prasidės gruodžio 1</h2><p>Pirmą dieną elfai lauks prie pirmosios užduoties.</p>`;
+ else{const x=D[t-1],e=EV[t],win=e?winners(t):[];
+  const st=k=>win.includes(k)?'<span class="w">laimėjo dieną</span>':SUB[t+'_'+k]?`<span class="s">pateikė${e?'':', laukia vertinimo'}</span>`:(CH[t+'_'+k]||[]).length?'kuria':'dar nepradėjo';
+  const mine=meOk()?SUB[t+'_'+ME]:null,going=meOk()&&(CH[t+'_'+ME]||[]).length;
+  let last=0;for(let d=t;d>=1;d--)if(EV[d]&&winners(d).length){last=d;break}
+  const lw=last?winners(last).map(k=>esc(nm(k))+(EV[last].tr?.[k]?` (${esc(EV[last].tr[k])})`:'')).join(', '):'',wq=waiting().length;
+  el.innerHTML=`<p class="kick">${t} diena${mo===11&&dt===t?' · šiandien':''} · ${CATS[x.c][0]} · apie ${x.m} min.${x.team?' · visi laimi kartu':''}${x.dbl?' · dvigubi taškai':''}</p>
+   <h2>${esc(x.t)}</h2>
+   <div class="quote">${mini(ST[t-1][0])}<p><b>${ename(ST[t-1][0])}:</b> „${esc(ST[t-1][1])}“</p></div>
+   <p>${esc(x.s)}</p>
+   ${ks().length?`<div class="ppl">${ks().map(k=>`<div class="pp${lead===k?' lead':''}">${av(k)}<div><b>${esc(nm(k))}</b>${lead===k?' <span class="lb">Pirmauja</span>':''}<small>${s[k].p} tšk. · ${s[k].w} perg. · ${s[k].t} skan.</small><small>Šiandien: ${st(k)}</small></div></div>`).join('')}</div>`:'<p>Dalyvių dar nėra. Juos prideda tėtis skiltyje „Tėvams“.</p>'}
+   <div class="acts"><a class="btn fill big" href="#/diena/${t}" style="text-decoration:none;display:inline-grid;place-items:center">${mine?'Peržiūrėti savo darbą':going?'Tęsti kūrimą':'Pradėti kurti'}</a>
+    ${last?`<span>${last} dienos nugalėtojas: <b>${lw}</b></span>`:''}${wq?`<a href="#/tevams">Laukia vertinimo: ${wq} d.</a>`:''}</div>`}
+ const win=d=>EV[d]?winners(d):[];
+ document.getElementById('strip').innerHTML=D.map((x,i)=>{const d=i+1,w=wd(d),we=w===0||w===6?' we':'';
+  if(!open(d))return `<span class="sd lock${we}" title="${wk[w]}, gruodžio ${d}: dar užrakinta"><b>${d}</b></span>`;
+  const pips=ks().filter(k=>SUB[d+'_'+k]).map(k=>`<i class="${win(d).includes(k)?'w':''}" title="${esc(nm(k))}">${esc(nm(k).charAt(0).toUpperCase())}</i>`).join('');
+  return `<a class="sd${d===t?' t':''}${we}" href="#/diena/${d}" title="${d}. ${esc(x.t)}"><b>${d}</b><span>${pips}</span></a>`}).join('')}
+function renderMe(){const b=document.getElementById('me');b.className='mebtn'+(meOk()?'':' none');b.innerHTML=meOk()?`${av(ME)}<span>${esc(nm(ME))}</span>`:'Kas tu?';
+ b.setAttribute('aria-label',meOk()?'Dabar kuria '+nm(ME)+'. Pakeisti':'Pasirink, kas tu');
+ document.getElementById('kasb').innerHTML=(ks().length?`<div class="ppl">${ks().map(k=>`<button class="btn" data-me="${k}" style="display:flex;gap:10px;align-items:center;justify-content:flex-start;min-height:56px;font-size:18px">${av(k)}${esc(nm(k))}</button>`).join('')}</div>`:'<p style="margin:0">Dalyvių dar nėra. Juos prideda tėtis tėvų režime.</p>')+
+  `<div class="foot"><span class="note">Naujus dalyvius prideda tėtis.</span><button class="btn" data-me="parent">Esu tėtis ar mama</button></div>`}
+function pick(){renderMe();kas.classList.add('on');(kas.querySelector('[data-me]')||document.getElementById('kasx')).focus()}
+function unpick(){kas.classList.remove('on');pickOff=true}
+/* ask once per visit when nobody is chosen, but not over the intro or the parents view */
+const maybePick=()=>{if(!meOk()&&ks().length&&!pickOff&&document.getElementById('intro').hidden&&VIEW!=='parents')pick()};
+/* re-render keeps a parent's half-chosen scores */
+function keepSel(root,fn){const v={};root.querySelectorAll('select[data-k],[data-bon]').forEach(x=>{v[(x.closest('[data-day]')?.dataset.day||'')+'|'+(x.dataset.k??'b'+x.dataset.bon)+'|'+(x.dataset.c??'')]=x.type==='checkbox'?x.checked:x.value});fn();
+ root.querySelectorAll('select[data-k],[data-bon]').forEach(x=>{const k=(x.closest('[data-day]')?.dataset.day||'')+'|'+(x.dataset.k??'b'+x.dataset.bon)+'|'+(x.dataset.c??'');if(k in v){if(x.type==='checkbox')x.checked=v[k];else x.value=v[k]}})}
+function renderQueue(){const q=document.getElementById('queue'),w=waiting(),qn=document.getElementById('qn');qn.hidden=!w.length;qn.textContent=w.length;
+ if(!parent){q.innerHTML=`<div class="box"><h3>Vertinimo eilė</h3><p class="note" style="margin:0">${w.length?`Laukia vertinimo: ${w.map(d=>d+' d.').join(', ')}. `:'Nieko nelaukia. '}Įjunkite tėvų režimą, kad galėtumėte vertinti.</p></div>`;return}
+ keepSel(q,()=>{q.innerHTML=`<h3>Vertinimo eilė${w.length?` (${w.length})`:''}</h3>`+(w.length?w.map(d=>`<div class="qd" data-day="${d}"><h3><a href="#/diena/${d}">${d}. ${esc(D[d-1].t)}</a></h3>
+  <div class="two">${ks().filter(k=>SUB[d+'_'+k]).map(k=>subBox(d,k)).join('')}</div>${evalBox(d)}</div>`).join(''):'<p class="note">Viskas įvertinta. Nugalėtojai suka ratą dienos lange.</p>')})}
 function renderTreats(){const L=left();
  document.querySelector('#ttab tbody').innerHTML=L.map(t=>`<tr><td>${esc(t.n)}</td><td class="r">${t.q}</td><td class="r">${t.l}</td></tr>`).join('')+
   `<tr><td><b>Iš viso</b></td><td class="r"><b>${L.reduce((a,t)=>a+t.q,0)}</b></td><td class="r"><b>${L.reduce((a,t)=>a+t.l,0)}</b></td></tr>`;
@@ -515,13 +626,13 @@ function renderParent(){document.getElementById('pform').style.display=parent?'n
  document.getElementById('plist').innerHTML=S.names.map((n,k)=>`<div style="display:flex;gap:8px"><input type="text" data-pn="${k}" value="${esc(n)}" aria-label="Dalyvio vardas"${S.off[k]?' disabled':''}><button class="btn" data-off="${k}">${S.off[k]?'Grąžinti':'Slėpti'}</button></div>`).join('')||'<p class="note">Dar niekas neprisijungė.</p>';
  if(parent&&AI.model&&!document.getElementById('aimod').options.length){document.getElementById('aimod').innerHTML=`<option>${esc(AI.model)}</option>`;document.getElementById('aiimg').innerHTML=`<option value="">Nenaudoti</option>${AI.imodel?`<option selected>${esc(AI.imodel)}</option>`:''}`;document.getElementById('aimsg').textContent='AI dirbtuvės įjungtos.'}
  document.getElementById('unlock').textContent=S.all?'Rakinti pagal datą':'Atrakinti visas dureles'}
-function renderAll(){renderStory();renderKids();renderGrid();renderTreats();renderParent();if(ov.classList.contains('on'))show(cur,true)}
+function renderAll(){renderStory();renderMe();renderHome();renderTreats();renderParent();renderQueue();if(VIEW==='day')refreshDay();maybePick()}
 function subBox(d,k){const s=SUB[d+'_'+k],e=EV[d],ed=editing[d+'_'+k];
- if(!s||ed)return `<div class="box"><h3>${esc(nm(k))}</h3>
-  <label class="f">Nuoroda į darbą (jei yra)<input type="url" id="l${k}" value="${esc(s?.link)}" placeholder="https://..."></label>
-  <label class="f">Ką sukūriau<textarea id="w${k}">${esc(s?.what)}</textarea></label>
-  <label class="f">Mano geriausias promptas<textarea id="q${k}">${esc(s?.prompt)}</textarea></label>
-  <label style="display:flex;gap:10px;align-items:center;font-weight:700;font-size:15px"><input type="checkbox" id="b${k}" style="width:22px;height:22px"${s?.bonus?' checked':''}>Atlikau premijinę užduotį</label>
+ if(!s||ed)return `<div class="box"><h3>${esc(nm(k))}</h3><p class="note" style="margin:0">Pateik aprašymu ar nuoroda, jei darbas ne AI dirbtuvėse.</p>
+  <label class="f">Nuoroda į darbą (jei yra)<input type="url" id="l${d}_${k}" value="${esc(s?.link)}" placeholder="https://..."></label>
+  <label class="f">Ką sukūriau<textarea id="w${d}_${k}">${esc(s?.what)}</textarea></label>
+  <label class="f">Mano geriausias promptas<textarea id="q${d}_${k}">${esc(s?.prompt)}</textarea></label>
+  <label style="display:flex;gap:10px;align-items:center;font-weight:700;font-size:15px"><input type="checkbox" id="b${d}_${k}" style="width:22px;height:22px"${s?.bonus?' checked':''}>Atlikau premijinę užduotį</label>
   <button class="btn fill" data-sub="${k}">Pateikti vertinimui</button></div>`;
  const t=new Date(s.at||Date.now()),reveal=e||parent;
  const link=/^https:\/\//.test(s.link||'')?`<a href="${esc(s.link)}" target="_blank" rel="noopener">Atidaryti darbą</a>`:'';
@@ -532,7 +643,7 @@ function evalBox(d){const e=EV[d],has=ks().filter(k=>SUB[d+'_'+k]);
  if(e){const w=winners(d),L=left().filter(t=>t.l>0);
   return `<div class="win"><div class="big">${w.length?(w.length>1?(D[d-1].team?'Komanda laimėjo!':'Lygiosios! Laimi '+w.map(nm).map(esc).join(' ir ')):'Dienos nugalėtojas: '+esc(nm(w[0]))):'Šiandien nugalėtojo nėra'}</div>
    <div>${ks().map(k=>`${esc(nm(k))}: <b>${score(d,k)}</b> tšk.`).join(' · ')}${D[d-1].dbl?' (dvigubi)':''}</div>
-   ${w.map(k=>e.tr?.[k]?`<div>${esc(nm(k))} laimėjo: <b>${esc(e.tr[k])}</b></div>`:`<div style="display:grid;gap:6px;justify-items:center"><div class="wheel" id="wh${k}" aria-live="polite"></div><button class="btn" style="background:#2a0c12;color:#fff;border-color:#2a0c12" data-spin="${k}"${L.length?'':' disabled'}>${esc(nm(k))}: sukti skanėstų ratą</button>${L.length?'':'<span>Skanėstų sąraše nieko neliko. Tėvai, papildykite!</span>'}</div>`).join('')}
+   ${w.map(k=>e.tr?.[k]?`<div>${esc(nm(k))} laimėjo: <b>${esc(e.tr[k])}</b></div>`:`<div style="display:grid;gap:6px;justify-items:center"><div class="wheel" id="wh${d}_${k}" aria-live="polite"></div><button class="btn" style="background:#2a0c12;color:#fff;border-color:#2a0c12" data-spin="${k}"${L.length?'':' disabled'}>${esc(nm(k))}: sukti skanėstų ratą</button>${L.length?'':'<span>Skanėstų sąraše nieko neliko. Tėvai, papildykite!</span>'}</div>`).join('')}
    ${parent?`<button class="btn" data-reeval="1">Vertinti iš naujo</button>`:''}</div>`}
  if(!parent)return `<p class="note" style="margin:0">${has.length<ks().length?'Pateikė '+has.length+' iš '+ks().length+'. ':'Visi pateikė. '}Vertina tėvai tėvų režime.</p>`;
  if(!has.length)return '<p class="note" style="margin:0">Dar niekas nepateikė darbo.</p>';
@@ -556,27 +667,31 @@ function msgHtml(m,i){if(m.r==='user')return `<div class="msg me"><b>${esc(nm(W.
  if(m.r==='edit')return `<div class="msg me"><span class="codechip">Kodą pakeitei ranka</span></div>`;
  const body=String(m.t||'').replace(/```html[\s\S]*?(```|$)/gi,'\u0000').split('\u0000').map(x=>esc(x.trim()).replace(/\n/g,'<br>')).join('<span class="codechip">Sukurtas puslapis: žiūrėk peržiūrą</span>');
  const im=safeImg(m.img);return `<div class="msg bot"><b>${ename(ST[cur-1][0])}:</b> ${body}${im?`<img src="${im}" alt="AI sukurtas paveikslėlis"><button class="btn" data-subimg="${i}">Pateikti šį paveikslėlį</button>`:''}</div>`}
-function renderWs(){const el=document.getElementById('ws');if(!el)return;const d=cur;
- if(window.claude){el.innerHTML='<p class="note" style="margin:0">AI dirbtuvės veikia viešoje kalendoriaus svetainėje: <a href="https://tomyka.github.io/adventofAI/">tomyka.github.io/adventofAI</a>. Čia jos išjungtos, nes šis puslapis negali jungtis prie Google.</p>';return}
- if(!AI.key||!AI.model){el.innerHTML='<p class="note" style="margin:0">AI dirbtuvės dar neįjungtos. Tėtis turi įvesti Gemini API raktą tėvų režime (skiltis „Tėvams“).</p>';return}
- if(!ks().includes(W.who))W.who=null;
- const chips=`<div class="chips" role="group" aria-label="Kas kuria">${ks().map(k=>`<button class="btn${W.who===k?' on':''}" data-who="${k}">${esc(nm(k))}</button>`).join('')}</div>`;
- if(W.who===null){el.innerHTML=`<h3>Kas dabar kuria?</h3>${chips}`;return}
- const h=CH[wkey()]||[],code=curHtml(),done=!!EV[d];
- el.className='ws'+(W.big?' big':'');
- el.innerHTML=`<h3>Kas dabar kuria?</h3>${chips}
-  <div class="msgs" id="msgs">${h.length?h.map(msgHtml).join(''):`<div class="msg bot"><b>${ename(ST[d-1][0])}:</b> Labas, ${esc(nm(W.who))}! Ką šiandien kuriame? Gali pradėti nuo dienos prompto.</div>`}</div>
-  <textarea id="wq" placeholder="Rašyk AI elfui..." aria-label="Žinutė AI elfui"${W.busy?' disabled':''}></textarea>
-  <div class="wrow"><button class="btn" data-wday="1">Įkelti dienos promptą</button>${AI.imodel?'<label class="wrow" style="font-weight:700;font-size:15px"><input type="checkbox" id="wimg" style="width:22px;height:22px">Piešti paveikslėlį</label>':''}<button class="btn fill" data-wsend="1"${W.busy?' disabled':''}>${W.busy?'Elfas galvoja...':'Siųsti'}</button>${h.length?'<button class="btn" data-wclr="1">Pradėti iš naujo</button>':''}</div>
-  ${code?`<iframe class="pvf" id="pvf" sandbox="allow-scripts allow-modals" title="Peržiūra"></iframe>
-  <div class="wrow"><button class="btn" data-wbig="1">${W.big?'Mažinti':'Didinti'}</button><button class="btn" data-wcode="1">${W.code?'Slėpti kodą':'Kodas'}</button>${done?'<span class="note">Diena jau įvertinta</span>':'<button class="btn fill" data-wsub="1">Pateikti šį darbą</button>'}</div>
-  ${W.code?'<textarea id="wsrc" spellcheck="false" aria-label="Kodas"></textarea><div class="wrow"><button class="btn fill" data-wrun="1">Paleisti pakeistą kodą</button></div>':''}`:''}
-  <p class="jmsg" id="wmsg" aria-live="polite"></p>`;
- if(code){document.getElementById('pvf').srcdoc=code;const src=document.getElementById('wsrc');if(src)src.value=code}
+function renderChat(){const el=document.getElementById('chat');if(!el)return;const d=cur;
+ if(window.claude){el.innerHTML='<div class="cnote"><p class="note">AI dirbtuvės veikia viešoje kalendoriaus svetainėje: <a href="https://tomyka.github.io/adventofAI/">tomyka.github.io/adventofAI</a>. Čia jos išjungtos, nes šis puslapis negali jungtis prie Google.</p></div>';return}
+ if(!AI.key||!AI.model){el.innerHTML='<div class="cnote"><p class="note">AI dirbtuvės dar neįjungtos. Tėtis turi įvesti Gemini API raktą tėvų režime (skiltis „Tėvams“).</p></div>';return}
+ if(!meOk()){el.innerHTML='<div class="cnote"><p>Pirmiausia pasirink, kas tu.</p><button class="btn fill" data-pick="1">Kas tu?</button></div>';return}
+ W.who=ME;const h=CH[wkey()]||[];
+ el.innerHTML=`<div class="msgs" id="msgs">${h.length?h.map(msgHtml).join(''):`<div class="msg bot"><b>${ename(ST[d-1][0])}:</b> Labas, ${esc(nm(ME))}! Ką šiandien kuriame? Gali pradėti nuo dienos prompto.</div>`}</div>
+  <div class="composer"><textarea id="wq" placeholder="Rašyk AI elfui... (Ctrl+Enter siunčia)" aria-label="Žinutė AI elfui"${W.busy?' disabled':''}></textarea>
+  <div class="wrow"><button class="btn sm" data-wday="1">Įkelti dienos promptą</button>${AI.imodel?'<label class="chk"><input type="checkbox" id="wimg">Piešti paveikslėlį</label>':''}<span class="sp"></span>${h.length?'<button class="btn sm" data-wclr="1">Pradėti iš naujo</button>':''}<button class="btn fill" data-wsend="1"${W.busy?' disabled':''}>${W.busy?'Elfas galvoja...':'Siųsti'}</button></div>
+  <p class="jmsg" id="wmsg" aria-live="polite" style="margin:0"></p></div>`;
  const ms=document.getElementById('msgs');ms.scrollTop=ms.scrollHeight}
+/* the preview frame is rebuilt only when the code or the code panel changes, so data refreshes do not restart a running game */
+function renderPreview(){const bar=document.getElementById('pvbar'),body=document.getElementById('pvbody');if(!bar)return;const d=cur;
+ const code=meOk()&&!window.claude?curHtml():null,done=!!EV[d],mine=meOk()?SUB[d+'_'+ME]:null;
+ document.getElementById('dayv').classList.toggle('big',W.big&&!!code);
+ bar.innerHTML=`<b>Peržiūra</b>${code?`<button class="btn sm${W.code?' on':''}" data-wcode="1">Kodas</button><button class="btn sm" data-wbig="1">${W.big?'Rodyti pokalbį':'Per visą plotį'}</button>`:''}<span class="sp"></span>
+  ${mine?`<span class="pvst">Pateikta ${new Date(mine.at||Date.now()).toLocaleTimeString('lt-LT',{hour:'2-digit',minute:'2-digit'})}${done?'':', laukia vertinimo'}</span>`:''}
+  ${code&&!done?`<label class="chk"><input type="checkbox" id="wbon"${mine?.bonus?' checked':''}>Premija</label><button class="btn fill sm" data-wsub="1">${mine?'Pateikti iš naujo':'Pateikti šį darbą'}</button>`:''}${done?'<span class="note">Diena įvertinta</span>':''}`;
+ const key=(code||'')+'|'+W.code+'|'+meOk();if(W.pv===key)return;W.pv=key;
+ body.innerHTML=code?`<iframe class="pvf" id="pvf" sandbox="allow-scripts allow-modals" title="Peržiūra"></iframe>${W.code?'<div class="code"><textarea id="wsrc" spellcheck="false" aria-label="Kodas"></textarea><div class="wrow"><button class="btn fill sm" data-wrun="1">Paleisti pakeistą kodą</button></div></div>':''}`
+  :`<div class="pvempty"><div>${meOk()?'Čia atsiras elfo sukurtas puslapis ar žaidimas.<br>Parašyk elfui, ką nori sukurti.<br><br>Darbą be kodo pateik žemiau: aprašymu ar nuoroda.':'Pasirink, kas tu, ir pradėk kurti.'}</div></div>`;
+ if(code){document.getElementById('pvf').srcdoc=code;const src=document.getElementById('wsrc');if(src)src.value=code}}
+function renderWs(){renderChat();renderPreview()}
 async function toJpeg(mime,b64){const im=new Image();im.src=`data:${mime};base64,${b64}`;await im.decode();const sc=Math.min(1,640/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.82)}
 async function wsSend(){const q=document.getElementById('wq'),text=q.value.trim(),wm=document.getElementById('wmsg');if(!text||W.busy)return;
- const key=wkey(),d=cur,img=!!document.getElementById('wimg')?.checked;CH[key]=CH[key]||[];CH[key].push({r:'user',t:text});W.busy=true;renderWs();
+ document.querySelector('.taskd')?.removeAttribute('open');const key=wkey(),d=cur,img=!!document.getElementById('wimg')?.checked;CH[key]=CH[key]||[];CH[key].push({r:'user',t:text});W.busy=true;renderWs();
  const h=CH[key],lastCode=h.map(m=>!!htmlOf(m.t)).lastIndexOf(true);
  /* send the last 16 turns; older code versions are replaced so the request stays small */
  const contents=h.slice(-16).map((m,i,a)=>{const idx=h.length-a.length+i;let t=m.r==='edit'?'Aš pats ranka pakeičiau kodą. Dabartinė versija:\n```html\n'+htmlOf(m.t)+'\n```':m.t;if(idx!==lastCode&&htmlOf(t))t=t.replace(/```html[\s\S]*?(```|$)/gi,'[ankstesnė kodo versija praleista]');return{role:m.r==='model'?'model':'user',parts:[{text:t||'...'}]}}).reduce((a,c)=>{const l=a[a.length-1];if(l&&l.role===c.role)l.parts.push(...c.parts);else a.push(c);return a},[]);
@@ -594,12 +709,12 @@ async function wsSend(){const q=document.getElementById('wq'),text=q.value.trim(
   const m={r:'model',t:out};if(pic)m.img=await toJpeg(pic.mimeType||'image/png',pic.data);if(!out&&!pic)throw new Error('AI atsakymas tuščias. Pabandyk perrašyti žinutę.');
   CH[key].push(m);saveCH();W.busy=false;renderWs()}
  catch(e){W.busy=false;CH[key].pop();renderWs();document.getElementById('wq').value=text;document.getElementById('wmsg').textContent=e.message||'Nepavyko susisiekti su AI.'}}
-function wsSubmit(extra){const d=cur,k=W.who,key=d+'_'+k,wm=document.getElementById('wmsg');if(EV[d]){wm.textContent='Diena jau įvertinta.';return}
+function wsSubmit(extra){const d=cur,k=W.who,key=d+'_'+k,wm=document.getElementById('wmsg')||{};if(EV[d]){wm.textContent='Diena jau įvertinta.';return}
  const prev=SUB[key]||{},lastQ=[...(CH[wkey()]||[])].reverse().find(m=>m.r==='user');
- SUB[key]={link:prev.link||'',what:prev.what||'Sukurta AI dirbtuvėse',prompt:(lastQ?.t||prev.prompt||'').slice(0,400),bonus:!!prev.bonus,at:Date.now(),...extra};
+ SUB[key]={link:prev.link||'',what:prev.what||'Sukurta AI dirbtuvėse',prompt:(lastQ?.t||prev.prompt||'').slice(0,400),bonus:document.getElementById('wbon')?.checked??!!prev.bonus,at:Date.now(),...extra};
  if(JSON.stringify(SUB[key]).length>200000){delete SUB[key].html;wm.textContent='Darbas per didelis išsaugoti. Paprašyk elfo jį sutrumpinti.';return}
- putSub(d,k);show(d,true);document.getElementById('wmsg').textContent='Pateikta! '+nm(k)+' darbas laukia vertinimo.'}
-card.addEventListener('keydown',e=>{if(e.target.id==='wq'&&e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();wsSend()}});
+ putSub(d,k);refreshDay();const wm2=document.getElementById('wmsg');if(wm2)wm2.textContent='Pateikta! '+nm(k)+' darbas laukia vertinimo.'}
+document.addEventListener('keydown',e=>{if(e.target.id==='wq'&&e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();wsSend()}});
 document.getElementById('aichk').addEventListener('click',async()=>{const k=document.getElementById('aikey').value.trim()||AI.key,m=document.getElementById('aimsg');if(!k){m.textContent='Įklijuokite raktą.';return}
  m.textContent='Tikrinama...';try{const r=await fetch(API+'models?pageSize=200',{headers:{'x-goog-api-key':k}});if(!r.ok)throw new Error();const j=await r.json();
   const all=(j.models||[]).filter(x=>(x.supportedGenerationMethods||[]).includes('generateContent')&&/gemini/i.test(x.name)).map(x=>x.name).sort().reverse();
@@ -610,52 +725,69 @@ document.getElementById('aichk').addEventListener('click',async()=>{const k=docu
   document.getElementById('aikey').value=k;m.textContent=`Raktas veikia. Rasta ${txt.length} modelių. Pasirinkite ir išsaugokite.`}catch(e){m.textContent='Raktas neveikia arba nėra ryšio.'}});
 document.getElementById('aisave').addEventListener('click',()=>{const k=document.getElementById('aikey').value.trim()||AI.key,mo=document.getElementById('aimod').value;const m=document.getElementById('aimsg');
  if(!k||!mo){m.textContent='Pirmiausia paspauskite „Patikrinti“.';return}AI={key:k,model:mo,imodel:document.getElementById('aiimg').value};saveAI();document.getElementById('aikey').value='';m.textContent='Išsaugota. AI dirbtuvės įjungtos.'});
-function show(d,keep){if(keep&&card.dataset.d===String(d)&&document.getElementById('subs')){document.getElementById('subs').innerHTML=ks().map(k=>subBox(d,k)).join('');document.getElementById('res').innerHTML=evalBox(d);return}
- cur=d;card.dataset.d=d;const x=D[d-1],w=wd(d),sc=keep?ov.scrollTop:0;
- card.innerHTML=`<div class="ch"><button class="btn x" id="cx" aria-label="Uždaryti">×</button>
-  <span class="tag" style="justify-self:start">${CATS[x.c][0]}${x.team?' · visi laimi kartu':''}${x.dbl?' · dvigubi taškai':''}</span><h2 id="dt" style="margin:0">${d}. ${esc(x.t)}</h2>
-  <div class="meta"><span>${wk[w]}, gruodžio ${d}</span><span>apie ${x.m} min.</span><span>Išmoksi: ${esc(x.l)}</span></div></div>
-  <div class="cb"><div class="quote">${mini(ST[d-1][0])}<p><b>${ename(ST[d-1][0])}:</b> „${esc(ST[d-1][1])}“</p></div><p style="margin:0">${esc(x.s)}</p>
-  <p class="sec">Užduotis visiems</p><p class="task">${esc(x.k)}</p>
-  <p style="margin:0"><b>Premija (+2 taškai):</b> ${esc(x.b)}</p>
-  <div class="prompt"><p><b>Pavyzdinis promptas</b> (pradėk nuo jo, tada keisk savaip):</p><p id="pt">${esc(x.p)}</p><button class="btn" id="cp">Kopijuoti</button></div>
-  <p class="sec">AI dirbtuvės</p><div class="ws" id="ws"></div>
-  <p class="sec">Pateikimai</p><div class="two" id="subs">${ks().map(k=>subBox(d,k)).join('')}</div>
-  <p class="sec">Rezultatas</p><div id="res">${evalBox(d)}</div>
-  <div class="foot"><button class="btn" id="pv"${d<2||!open(d-1)?' disabled':''}>Ankstesnė diena</button><button class="btn fill" id="nx"${d>23||!open(d+1)?' disabled':''}>Kita diena</button></div></div>`;
- if(!ov.classList.contains('on')){ov.classList.add('on');document.body.style.overflow='hidden';document.getElementById('cx').focus()}
- renderWs();ov.scrollTop=sc}
-card.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t||t.tagName==='A')return;const d=cur;
- if(t.id==='cx')return close();if(t.id==='pv')return show(d-1);if(t.id==='nx')return show(d+1);
- if(t.id==='cp'){navigator.clipboard.writeText(D[d-1].p).then(()=>{t.textContent='Nukopijuota'},()=>{const r=document.createRange();r.selectNodeContents(document.getElementById('pt'));const s=getSelection();s.removeAllRanges();s.addRange(r);t.textContent='Pažymėta, spausk Ctrl+C'});return}
- if(t.dataset.who){W.who=+t.dataset.who;W.code=false;renderWs();return}
- if(t.dataset.wday){const q=document.getElementById('wq');q.value=D[d-1].p;q.focus();return}
+function renderDayList(){const el=document.getElementById('dlist'),t=todayD();
+ el.innerHTML='<a class="dl" href="#/siandien" style="grid-template-columns:auto;color:var(--mut)">Grįžti į šiandieną</a>'+D.map((x,i)=>{const d=i+1;
+  if(!open(d))return `<span class="dl lock"><b>${d}</b><span>${wk[wd(d)]}, gruod. ${d}</span><i></i></span>`;
+  const mine=meOk()&&SUB[d+'_'+ME],won=meOk()&&EV[d]&&winners(d).includes(ME);
+  return `<a class="dl${d===cur?' on':''}${d===t?' t':''}" href="#/diena/${d}"${d===cur?' aria-current="page"':''} title="${d}. ${esc(x.t)}"><b>${d}</b><span>${esc(x.t)}</span><i class="${won?'w':mine?'s':''}"></i></a>`}).join('');
+ el.querySelector('.on')?.scrollIntoView?.({block:'nearest'})}
+function refreshRes(){const el=document.getElementById('subs');if(!el)return;const d=cur;
+ const who=parent?ks():meOk()?(EV[d]?[ME,...ks().filter(k=>k!==ME)]:[ME]):(EV[d]?ks():[]);
+ keepSel(document.getElementById('dres'),()=>{el.innerHTML=who.map(k=>subBox(d,k)).join('')||'<p class="note">Pasirink, kas tu, kad galėtum pateikti darbą.</p>';document.getElementById('res').innerHTML=evalBox(d)})}
+function refreshDay(){renderDayList();refreshRes();renderPreview()}
+function openDay(d){cur=d;W.code=false;W.big=false;W.pv=null;const x=D[d-1],w=wd(d),day=document.getElementById('dayv');day.dataset.day=d;
+ W.who=meOk()?ME:null;const fresh=!(meOk()&&(CH[d+'_'+ME]||[]).length);
+ document.getElementById('dmain').innerHTML=`<details class="taskd"${fresh?' open':''}><summary><span class="tag" style="justify-self:start">${CATS[x.c][0]}${x.team?' · visi laimi kartu':''}${x.dbl?' · dvigubi taškai':''}</span><h2 id="dt">${d}. ${esc(x.t)}</h2>
+   <span class="meta">${wk[w]}, gruodžio ${d} · apie ${x.m} min. · Išmoksi: ${esc(x.l)}</span><span class="more">Užduotis ir premija</span></summary>
+  <div class="taskb"><div class="quote">${mini(ST[d-1][0])}<p><b>${ename(ST[d-1][0])}:</b> „${esc(ST[d-1][1])}“</p></div><p style="margin:0">${esc(x.s)}</p>
+   <p class="sec">Užduotis visiems</p><p class="task">${esc(x.k)}</p><p style="margin:0"><b>Premija (+2 taškai):</b> ${esc(x.b)}</p>
+   <div class="prompt"><p><b>Pavyzdinis promptas</b> (pradėk nuo jo, tada keisk savaip):</p><p id="pt">${esc(x.p)}</p><div class="wrow"><button class="btn sm" data-wday="1">Įkelti į pokalbį</button><button class="btn sm" data-cp="1">Kopijuoti</button></div></div></div></details>
+  <div class="chat" id="chat"></div>`;
+ document.getElementById('dpv').innerHTML=`<div class="pvbar" id="pvbar"></div><div class="pvbody" id="pvbody"></div>
+  <div class="dres" id="dres"><p class="sec">Pateikimai</p><div class="two" id="subs"></div><p class="sec">Rezultatas</p><div id="res"></div>
+  <div class="foot"><a class="btn" href="#/diena/${d-1}"${d<2||!open(d-1)?' hidden':''}>Ankstesnė diena</a><a class="btn" href="#/diena/${d+1}"${d>23||!open(d+1)?' hidden':''}>Kita diena</a></div></div>`;
+ document.getElementById('dpv').scrollTop=0;renderDayList();renderChat();renderPreview();refreshRes()}
+/* views live in the address (#/siandien, #/diena/5, ...) so back/forward and bookmarks work */
+let VIEW='home';
+const ROUTES={'':'home',siandien:'home',diena:'day',istorija:'story',taisykles:'rules',skanestai:'rules',tevams:'parents',irankis:'parents'};
+function route(){const [a,b]=location.hash.replace(/^#\/?/,'').split('/');let v=ROUTES[a]||'home',d=0;
+ if(v==='day'){d=+b||todayD();if(!(d>=1&&d<=24&&open(d))){if(+b){location.replace('#/siandien');return}v='home'}}
+ const was=VIEW;VIEW=v;document.querySelectorAll('[data-view]').forEach(x=>{x.hidden=x.dataset.view!==v});
+ document.querySelectorAll('[data-nav]').forEach(a=>{if(a.dataset.nav===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ if(v==='day')openDay(d);if(v!==was||v!=='day')scrollTo(0,0);maybePick()}
+const go=d=>{location.hash='#/diena/'+d};
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||!t.closest('main,#kas'))return;const box=t.closest('[data-day]'),d=box?+box.dataset.day:cur;
+ if(t.id==='kasx')return unpick();
+ if(t.dataset.me){unpick();if(t.dataset.me==='parent'){location.hash='#/tevams';return}ME=+t.dataset.me;try{localStorage.setItem(MEK,ME)}catch(e){}W.who=ME;renderAll();if(VIEW==='day')openDay(cur);return}
+ if(t.dataset.pick)return pick();
+ if(t.dataset.cp){navigator.clipboard.writeText(D[d-1].p).then(()=>{t.textContent='Nukopijuota'},()=>{const r=document.createRange();r.selectNodeContents(document.getElementById('pt'));const s=getSelection();s.removeAllRanges();s.addRange(r);t.textContent='Pažymėta, spausk Ctrl+C'});return}
+ if(t.dataset.wday){const q=document.getElementById('wq');if(!q)return pick();q.value=D[d-1].p;q.focus();return}
  if(t.dataset.wsend){wsSend();return}
  if(t.dataset.wclr){if(t.dataset.sure){delete CH[wkey()];saveCH();renderWs()}else{t.dataset.sure=1;t.textContent='Tikrai ištrinti pokalbį?'}return}
- if(t.dataset.wbig){W.big=!W.big;renderWs();return}
- if(t.dataset.wcode){W.code=!W.code;renderWs();return}
+ if(t.dataset.wbig){W.big=!W.big;renderPreview();return}
+ if(t.dataset.wcode){W.code=!W.code;renderPreview();return}
  if(t.dataset.wrun){const v=document.getElementById('wsrc').value;CH[wkey()].push({r:'edit',t:'```html\n'+v+'\n```'});saveCH();renderWs();return}
  if(t.dataset.wsub){wsSubmit({html:curHtml(),img:''});return}
  if(t.dataset.subimg){const m=CH[wkey()][+t.dataset.subimg];wsSubmit({img:safeImg(m.img),html:''});return}
  if(t.dataset.view){const b=t.closest('.box'),o=b.querySelector('.vw');if(o){o.remove();return}const sb=SUB[d+'_'+t.dataset.view];
   if(sb.html){const f=document.createElement('iframe');f.className='vw';f.setAttribute('sandbox','allow-scripts allow-modals');f.title='Darbo peržiūra';f.srcdoc=sb.html;t.after(f)}else if(safeImg(sb.img)){const im=document.createElement('img');im.className='vw';im.alt='Pateiktas paveikslėlis';im.src=safeImg(sb.img);t.after(im)}return}
- if(t.dataset.sub){const k=+t.dataset.sub,v=id=>document.getElementById(id+k).value.trim();
+ if(t.dataset.sub){const k=+t.dataset.sub,v=id=>document.getElementById(id+d+'_'+k).value.trim();
   if(!v('l')&&!v('w')){t.textContent='Įrašyk nuorodą arba ką sukūrei';return}
-  SUB[d+'_'+k]={link:v('l'),what:v('w'),prompt:v('q'),bonus:document.getElementById('b'+k).checked,at:Date.now()};delete editing[d+'_'+k];putSub(d,k);renderAll();return}
- if(t.dataset.edit){editing[d+'_'+t.dataset.edit]=1;show(d,true);return}
- if(t.dataset.done){const sc=S.names.map(()=>[]),bon=S.names.map(()=>false);card.querySelectorAll('select[data-k]').forEach(s=>{sc[s.dataset.k][s.dataset.c]=+s.value});
-  card.querySelectorAll('[data-bon]').forEach(c=>{bon[c.dataset.bon]=c.checked});EV[d]={sc,bon,tr:S.names.map(()=>null),at:Date.now()};putEv(d);renderAll();return}
+  SUB[d+'_'+k]={...(SUB[d+'_'+k]||{}),link:v('l'),what:v('w'),prompt:v('q'),bonus:document.getElementById('b'+d+'_'+k).checked,at:Date.now()};delete editing[d+'_'+k];putSub(d,k);renderAll();return}
+ if(t.dataset.edit){editing[d+'_'+t.dataset.edit]=1;renderAll();return}
+ if(t.dataset.done){const sc=S.names.map(()=>[]),bon=S.names.map(()=>false),root=box||document;root.querySelectorAll('select[data-k]').forEach(s=>{sc[s.dataset.k][s.dataset.c]=+s.value});
+  root.querySelectorAll('[data-bon]').forEach(c=>{bon[c.dataset.bon]=c.checked});EV[d]={sc,bon,tr:S.names.map(()=>null),at:Date.now()};putEv(d);renderAll();return}
  if(t.dataset.reeval){if(t.dataset.sure){delete EV[d];putEv(d);renderAll()}else{t.dataset.sure=1;t.textContent='Tikrai? Skanėstai bus grąžinti į sąrašą'}return}
  if(t.dataset.spin){const k=+t.dataset.spin,L=left().filter(x=>x.l>0);if(!L.length)return;
-  const pool=L.flatMap(x=>Array(x.l).fill(x.n)),pick=pool[Math.floor(Math.random()*pool.length)],wh=document.getElementById('wh'+k);
+  const pool=L.flatMap(x=>Array(x.l).fill(x.n)),pk=pool[Math.floor(Math.random()*pool.length)],wh=document.getElementById('wh'+d+'_'+k);
   t.disabled=true;let i=0;const red=!!window.matchMedia?.('(prefers-reduced-motion:reduce)').matches,steps=red?1:22;
-  const tick=()=>{wh.textContent=i<steps-1?L[i%L.length].n:pick;i++;if(i<steps)setTimeout(tick,40+i*i*0.6);else{EV[d].tr=EV[d].tr||S.names.map(()=>null);EV[d].tr[k]=pick;putEv(d);setTimeout(renderAll,900)}};tick()}});
-function close(){ov.classList.remove('on');document.body.style.overflow='';const b=g.querySelector(`[data-d="${cur}"]`);if(b)b.focus()}
-g.addEventListener('click',e=>{const b=e.target.closest('.door[data-d]');if(b)show(+b.dataset.d)});
-ov.addEventListener('click',e=>{if(e.target===ov)close()});
-document.addEventListener('keydown',e=>{if(!ov.classList.contains('on'))return;if(e.key==='Escape')close();
- if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName))return;
- if(e.key==='ArrowRight'&&cur<24&&open(cur+1))show(cur+1);if(e.key==='ArrowLeft'&&cur>1&&open(cur-1))show(cur-1)});
+  const tick=()=>{wh.textContent=i<steps-1?L[i%L.length].n:pk;i++;if(i<steps)setTimeout(tick,40+i*i*0.6);else{EV[d].tr=EV[d].tr||S.names.map(()=>null);EV[d].tr[k]=pk;putEv(d);setTimeout(renderAll,900)}};tick()}});
+kas.addEventListener('click',e=>{if(e.target===kas)unpick()});
+document.getElementById('me').addEventListener('click',pick);
+document.addEventListener('keydown',e=>{if(kas.classList.contains('on')){if(e.key==='Escape')unpick();return}
+ if(VIEW!=='day'||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName))return;
+ if(e.key==='ArrowRight'&&cur<24&&open(cur+1))go(cur+1);if(e.key==='ArrowLeft'&&cur>1&&open(cur-1))go(cur-1)});
+addEventListener('hashchange',route);
 document.getElementById('pgo').addEventListener('click',()=>{const v=document.getElementById('pin').value.trim(),m=document.getElementById('pmsg');
  if(!S.pin){if(!/^\d{4,}$/.test(v)){m.textContent='PIN turi būti bent 4 skaitmenys.';return}S.pin=hash(v);putS();parent=true}
  else if(hash(v)===S.pin)parent=true;else{m.textContent='Neteisingas PIN.';return}
@@ -678,9 +810,8 @@ document.getElementById('trows').addEventListener('click',e=>{const b=e.target.c
 const readRows=()=>{S.treats=[...document.querySelectorAll('#trows .tr-row')].map(r=>({n:r.querySelector('[data-f=n]').value.trim(),q:Math.max(0,parseInt(r.querySelector('[data-f=q]').value)||0)})).filter(t=>t.n)};
 document.getElementById('tadd').addEventListener('click',()=>{readRows();S.treats.push({n:'Naujas skanėstas',q:1});renderTreats()});
 document.getElementById('tsave').addEventListener('click',e=>{readRows();putS();renderAll();e.target.textContent='Išsaugota'});
-document.getElementById('legend').innerHTML=Object.values(CATS).map(c=>`<span><i style="background:${c[1]}"></i>${c[0]}</span>`).join('')+'<span><i style="background:#e2a72a;border-radius:2px;height:5px;width:18px"></i>Savaitgalio projektas</span><span><i style="border:2px solid #6fd08f"></i>Pateikė</span><span><i style="background:#e2a72a"></i>Laimėjo</span>';
 document.getElementById('cast').innerHTML=ELVES.map((e,i)=>`<div class="box">${mini(i)}<div><b><span class="ai">AI</span>${esc(e.n)}</b><p class="note" style="margin:2px 0 0">${esc(e.t)}</p></div></div>`).join('');
-renderAll();
+route();renderAll();
 
 /* hero: chaos to order. Pieces float scattered; a click flies them into the straw garden (sodas) with tidy cards around it */
 {const st=document.getElementById('stage'),pill=document.getElementById('pillt'),K=78/300;
@@ -719,13 +850,13 @@ renderAll();
  let i=0,auto=null;const red=!!window.matchMedia?.('(prefers-reduced-motion:reduce)').matches;
  const paint=()=>{const l=L(),[who,txt]=l[i];ELVES.forEach((_,k)=>document.getElementById('el'+k).classList.toggle('talk',k===who));
   bub.innerHTML=`<b style="color:${ELVES[who].c}">${ename(who)}:</b> ${txt}`;dots.innerHTML=l.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('');nx.textContent=i===l.length-1?'Pradėti nuotykį':'Toliau'};
- const end=()=>{clearInterval(auto);intro.hidden=true;document.body.style.overflow=''};
+ const end=()=>{clearInterval(auto);intro.hidden=true;document.body.style.overflow='';try{localStorage.setItem('aiadv_intro',mo+'-'+dt)}catch(e){}maybePick()};
  const step=()=>{if(i>=L().length-1)return end();i++;paint()};
  const start=()=>{i=0;intro.hidden=false;document.body.style.overflow='hidden';paint();clearInterval(auto);if(!red)auto=setInterval(()=>{if(i<L().length-1){i++;paint()}else clearInterval(auto)},6500);nx.focus()};
  nx.addEventListener('click',()=>{clearInterval(auto);step()});document.getElementById('iskip').addEventListener('click',end);
  intro.addEventListener('keydown',e=>{if(e.key==='Escape')end()});
- const rb=document.createElement('button');rb.className='btn';rb.textContent='Žiūrėti elfų pasakojimą';rb.addEventListener('click',start);document.getElementById('sodn').after(rb);
- start()}
+ const rb=document.createElement('button');rb.className='btn';rb.textContent='Žiūrėti elfų pasakojimą';rb.addEventListener('click',start);document.getElementById('replay').append(rb);
+ let seen='';try{seen=localStorage.getItem('aiadv_intro')||''}catch(e){}if(seen!==mo+'-'+dt)start();else{intro.hidden=true;maybePick()}}
 /* shared storage: kids submit on one device, parent judges from another */
 const mode=t=>{document.getElementById('smode').textContent=t};
 setSync('Jungiamasi...');mode('');
