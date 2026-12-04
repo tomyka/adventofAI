@@ -5,28 +5,28 @@ import { languageFor, taskFor } from "./game.ts";
 import { weekday } from "./dates.ts";
 
 const TITLES = [
-  /* week 1 (1-6): talking to Gemini and staying safe; poem on Saturday 5, song on Sunday 6 */
+  /* week 1 (1-6): techniques for working with AI; poem on Saturday 5, song on Sunday 6 */
   "Labas, Gemini",
   "Pataisyk atsakymą",
-  "Faktų detektyvas",
+  "Kas aš, kas Gemini",
   "Sukčių žinutė",
   "Tikslus prašymas",
   "Kalėdinė daina",
-  /* week 2 (7-13): everything visual; a game on Saturday 12, a video on Sunday 13 */
+  /* week 2 (7-13): creativity: text, images, music, a game on Saturday 12, a video on Sunday 13 */
+  "Šeimos Kalėdų istorija",
   "Neegzistuojantis žvėris",
-  "Gyvas atvirukas",
-  "Ką mato Gemini?",
+  "Kalėdinis pianinas",
   "Komiksas",
   "Mano piešinys",
   "Šeimos kahoot",
   "Kalėdinis filmukas",
-  /* week 3 (14-20): recipes, Kūčios and learning; the team day on Sunday 20 */
+  /* week 3 (14-20): skills put together into bigger things; a logic game on Saturday 19, the team day on Sunday 20 */
   "Šventinė vakarienė",
-  "Šeimos Kalėdų istorija",
   "Nežinoma kalba",
-  "Paaiškink paprastai",
-  "Naujas Kūčių patiekalas",
+  "Kalbų kortelės",
   "Išmok nuo nulio",
+  "Naujas Kūčių patiekalas",
+  "Kryžiukai ir nuliukai",
   "Komandos diena",
   "Dovanų tyrėjas",
   "Didžiojo projekto planas",
@@ -68,8 +68,8 @@ test("tasks speak about Gemini, not to an elf", () => {
 });
 
 test("Gemini menu names match the app's labels (#15)", () => {
-  assert.match(D[8].k, /„Failų įkėlimas“/);
-  assert.match(D[18].k, /„Pagalba mokantis“/);
+  assert.match(D[10].k, /„Failų įkėlimas“/);
+  assert.match(D[16].k, /„Pagalba mokantis“/);
   assert.match(D[20].k, /„Daugiau įrankių“/);
   assert.match(D[20].k, /„Deep Research“/);
   assert.doesNotMatch(D[20].k, /„Deep Research“ ir/);
@@ -87,27 +87,43 @@ test("weekends of 2026 carry the long, demanding tasks (R-26)", () => {
   );
 });
 
-test("the weeks follow the owner's themes (R-28)", () => {
-  const cats = (from: number, to: number) => D.slice(from - 1, to).map((x) => x.c);
-  assert.ok(cats(1, 6).filter((c) => c === "sau").length >= 2, "week 1 teaches safety");
+test("the weeks follow the owner's themes (R-30)", () => {
   assert.equal(D[4].t, "Tikslus prašymas", "the poem is on Saturday 5");
   assert.equal(D[5].t, "Kalėdinė daina", "the song is on Sunday 6");
+  assert.equal(D[3].c, "sau", "week 1 teaches safety");
   assert.equal(D[11].c, "zai", "a game on Saturday 12");
   assert.equal(D[12].t, "Kalėdinis filmukas", "a video on Sunday 13");
-  for (const d of [7, 8, 9, 10, 11, 12, 13])
-    assert.ok(["kur", "kod", "zai", "kas"].includes(D[d - 1].c), `week 2 day ${d} is visual work`);
+  assert.equal(D[18].c, "zai", "a logic game on Saturday 19");
+  /* week 2 touches text, images, music, a game and a video */
   assert.deepEqual(
-    [14, 15, 16, 17, 18, 19, 20].map((d) => D[d - 1].t),
+    [7, 8, 9, 10, 11, 12, 13].map((d) => D[d - 1].t),
     [
-      "Šventinė vakarienė",
       "Šeimos Kalėdų istorija",
-      "Nežinoma kalba",
-      "Paaiškink paprastai",
-      "Naujas Kūčių patiekalas",
-      "Išmok nuo nulio",
-      "Komandos diena",
+      "Neegzistuojantis žvėris",
+      "Kalėdinis pianinas",
+      "Komiksas",
+      "Mano piešinys",
+      "Šeimos kahoot",
+      "Kalėdinis filmukas",
     ],
   );
+});
+
+test("players are beginners: day 1 shows what Gemini can and cannot do, and tools are explained where they first appear (R-31)", () => {
+  assert.match(D[0].k, /ko nemoki/);
+  assert.match(D[0].k, /kartais klysta/);
+  const canvas = D.findIndex((x) => /Canvas/.test(x.k));
+  assert.equal(D[canvas].t, "Kalėdinis pianinas", "the first Canvas day");
+  assert.match(D[canvas].k, /Canvas: tai langas/, "Canvas is explained on its first day");
+});
+
+test("the four request steps are taught on day 3 and reused for safety, writing, recipes, research and plans (R-31)", () => {
+  assert.match(D[2].k, /keturis žingsnius/);
+  for (const d of [4, 5, 14, 18, 22]) assert.match(D[d - 1].k, /keturis žingsnius/, `day ${d}`);
+  for (const d of [3, 4, 5, 6, 14, 16, 18, 19, 21, 22]) {
+    assert.match(D[d - 1].p, /Esu /, `day ${d} says who I am`);
+    assert.match(D[d - 1].p, /Būk /, `day ${d} says who Gemini is`);
+  }
 });
 
 test("the video day works without a video: a child account may not have one", () => {
@@ -119,7 +135,7 @@ test("the video day works without a video: a child account may not have one", ()
 test("only the language day carries a language, and every placeholder is one the app fills (R-27)", () => {
   assert.deepEqual(
     D.flatMap((x, i) => (x.lang ? [i + 1] : [])),
-    [16],
+    [15],
   );
   for (const [i, x] of D.entries())
     for (const s of [x.k, x.r, x.b, x.p])
@@ -135,7 +151,7 @@ test("a player gets one language, always the same, and a family gets a spread (R
     Array.from({ length: 200 }, (_, i) => languageFor(`00000000-0000-0000-0000-${String(i).padStart(12, "0")}`, 2026)),
   );
   assert.ok(seen.size >= 12, `only ${seen.size} different languages over 200 players`);
-  assert.match(taskFor(16, id, 2026).k, new RegExp(`${languageFor(id, 2026)} kalba`));
+  assert.match(taskFor(15, id, 2026).k, new RegExp(`${languageFor(id, 2026)} kalba`));
   assert.equal(taskFor(1, id, 2026), D[0], "a day without a language is returned as is");
 });
 

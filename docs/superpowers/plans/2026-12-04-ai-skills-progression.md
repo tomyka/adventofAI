@@ -27,3 +27,12 @@ The owner then asked for weekly themes (R-28): the days were reordered again, th
 poem and song went to the first weekend, a game and a video to the second, and
 three tasks lost their slot. The final order and reasons are in the spec; the order
 is pinned by `content.test.ts`.
+
+## Beginners and the weeks again (#25)
+
+The owner then set new week themes (R-30) and reminded that the players have
+almost never used AI (R-31). Week 1 became techniques (a tour of what Gemini can
+do, follow-ups, the four request steps, safety, a precise poem, a song where
+Gemini interviews the player), week 2 creativity across text, images, music, a game
+and a video, week 3 putting skills together (tools, a logic game, the team day).
+The order is pinned by `content.test.ts`; the reasons are in the spec.
