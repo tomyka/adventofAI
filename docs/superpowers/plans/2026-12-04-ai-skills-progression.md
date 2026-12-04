@@ -1,0 +1,22 @@
+# AI skills progression - plan
+
+Spec: `docs/superpowers/specs/2026-12-04-ai-skills-progression-design.md` (approved 2026-12-04). Issue #21.
+
+## Steps
+
+1. Record the rulings R-26 (progression and weekends) and R-27 (random language,
+   recipe day) in `docs/owner-rulings.md`.
+2. `src/lib/content.ts`: reorder days 13 to 19, write days 14, 18 and 19, raise
+   the bonus of days 5, 12, 16 and the core of day 21, set minutes on the weekend
+   days, add the `lang` field and `LANGS`, move the story lines with their tasks.
+3. `src/lib/game.ts`: `languageFor` and `taskFor`.
+4. Use `taskFor` where task text is shown: `TaskDetails`, the day page, the home
+   page and `dayText` (the text copied into Gemini).
+5. Tests in `content.test.ts` and `elf.test.ts`: titles and order, weekend days
+   and minutes for 2026, only day 14 carries a language, placeholders filled,
+   a stable and varied language per player.
+6. Checks from `CLAUDE.md`, then `pnpm e2e`, then push to `main`.
+
+## Out of scope
+
+Database, scoring, new screens. A player with no language task sees nothing new.

@@ -1,10 +1,21 @@
-import { CATS, D } from "@/lib/content";
-import { bonusPoints } from "@/lib/game";
+import { CATS } from "@/lib/content";
+import { bonusPoints, taskFor } from "@/lib/game";
 import { WK, weekday } from "@/lib/dates";
 
-/* The task of one day: shown on the open day page, and to an admin on a day that is still locked. */
-export function TaskDetails({ day, seasonYear, canEdit }: { day: number; seasonYear: number; canEdit: boolean }) {
-  const x = D[day - 1];
+/* The task of one day as this member sees it (the language day has their own language):
+   shown on the open day page, and to an admin on a day that is still locked. */
+export function TaskDetails({
+  day,
+  seasonYear,
+  memberId,
+  canEdit,
+}: {
+  day: number;
+  seasonYear: number;
+  memberId: string;
+  canEdit: boolean;
+}) {
+  const x = taskFor(day, memberId, seasonYear);
   return (
     <div className="taskd">
       <div className="dhead">

@@ -3,6 +3,10 @@
 Date: 2026-12-03
 Status: draft, waiting for owner review
 
+Superseded in part by `2026-12-04-ai-skills-progression-design.md` (#21): days 13 to 19
+were reordered and replaced there, and days 5, 6, 12, 16 and 21 changed. The task text
+in `src/lib/content.ts` is the source of truth.
+
 ## Problem
 
 The 24 tasks in `src/lib/content.ts` were written for children 11-14 and for the

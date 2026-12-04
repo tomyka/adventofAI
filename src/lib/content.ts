@@ -10,6 +10,8 @@ export type Task = {
   p: string;
   team?: number;
   dbl?: number;
+  /* the task uses {kalba}, {kalbos} and {kalbą}: a language picked at random for each player (R-27) */
+  lang?: number;
 };
 /* w: the word for this elf, so a female elf is never called "elfas" */
 export type Elf = { n: string; w: "elfas" | "elfė"; c: string; h: string; t: string };
@@ -64,16 +66,16 @@ export const D: Task[] = [
   {
     t: "Neegzistuojantis žvėris",
     c: "kur",
-    m: 30,
+    m: 45,
     k: "Sugalvok naują kalėdinį žvėrį ir paprašyk Gemini jį nupiešti. Kaip jis atrodo, sugalvoji tu.",
     r: "Žvėries paveikslėlis, jo vardas ir supergalia.",
-    b: "Tas pats žvėris nupieštas dviem skirtingais stiliais.",
+    b: "Tas pats žvėris nupieštas dviem skirtingais stiliais, o tu sugalvoji jo istoriją iš 3 sakinių.",
     p: "Nupiešk mielą žvėrelį, kuris yra pusiau pingvinas, pusiau drakonas, su raudonu šaliku, snieguotame miške. Animacinio filmo stilius.",
   },
   {
     t: "Taip ar ne",
     c: "zai",
-    m: 25,
+    m: 40,
     k: "Sužaiskite „Taip ar ne“. Gemini sugalvoja kalėdinį daiktą, o tu užduodi tik tokius klausimus, į kuriuos galima atsakyti „taip“ arba „ne“, daugiausia 20. Tada apsikeiskite: sugalvoji tu, o spėja Gemini. Telefone galima žaisti balsu.",
     r: "Ką sugalvojo Gemini, per kiek klausimų atspėjai ir ar Gemini atspėjo tavo daiktą.",
     b: "Gemini neatspėjo tavo daikto per 20 klausimų.",
@@ -127,20 +129,11 @@ export const D: Task[] = [
   {
     t: "Pagauk snaigę",
     c: "zai",
-    m: 40,
+    m: 60,
     k: "Sukurk žaidimą: iš dangaus krenta snaigės, o tu jas gaudai krepšeliu.",
     r: "Žaidimas, kuriame krepšelį valdai rodyklėmis, skaičiuojami taškai ir žaidimas baigiasi.",
-    b: "3 gyvybės ir anglies gabaliukai, kurių negalima gaudyti.",
+    b: "3 gyvybės, anglies gabaliukai, kurių negalima gaudyti, ir žaidimas, kuris pamažu greitėja.",
     p: "Sukurk Canvas lange žaidimą: iš viršaus krenta snaigės, apačioje krepšelis, valdomas rodyklėmis. Už kiekvieną pagautą snaigę +1 taškas. Po 60 sekundžių žaidimas baigiasi ir parodo taškus.",
-  },
-  {
-    t: "Gemini mokytojas",
-    c: "pok",
-    m: 25,
-    k: "Paprašyk Gemini išmokyti tave ko nors naujo mažais žingsniais: kaip veikia ugnikalnis, kaip išsirinkti eglutę ar kaip veikia telefonas. Gali įjungti „+“, „Daugiau įrankių“, „Pagalba mokantis“.",
-    r: "Trumpa, 3 minučių pamoka šeimai apie tai, ką išmokai.",
-    b: "Atsakei į Gemini 5 klausimų testą be klaidų.",
-    p: "Būk mano mokytojas. Išmokyk mane, kaip veikia ugnikalniai. Aiškink mažais žingsniais ir po kiekvieno užduok man klausimą.",
   },
   {
     t: "Stalo žaidimas",
@@ -152,6 +145,16 @@ export const D: Task[] = [
     p: "Padėk sugalvoti kalėdinį stalo žaidimą 2-4 žaidėjams su kauliuku. Tema: elfai skuba pristatyti dovanas. Pasiūlyk 3 idėjas, aš išsirinksiu vieną.",
   },
   {
+    t: "Nežinoma kalba",
+    c: "pok",
+    m: 35,
+    lang: 1,
+    k: "Šiandien tau atsitiktinai išrinkta {kalba}. Su Gemini išmok 5 žodžius ir kalėdinį sveikinimą šia kalba, o Gemini tegul paklausinėja, kol įsimeni. Vakare pasveikink šeimą. Jei šią kalbą jau moki, paprašyk Gemini išrinkti kitą.",
+    r: "5 žodžiai ir sveikinimas su tarimu tavo žodžiais, nuoroda į pokalbį ir kaip šeima sureagavo.",
+    b: "Išmoksti 10 žodžių ir sudedi iš jų trumpą pokalbį su Gemini. Vieną žodį patikrini kitame šaltinyje.",
+    p: "Nemoku {kalbos}. Išmokyk mane 5 paprastų žodžių ir sveikinimo „Linksmų Kalėdų“. Po vieną žodį, parašyk tarimą lietuviškomis raidėmis, o tada patikrink, ar prisimenu.",
+  },
+  {
     t: "Komiksas",
     c: "kur",
     m: 40,
@@ -161,21 +164,12 @@ export const D: Task[] = [
     p: "Nupiešk komikso kadrą: pingvinas-drakonas su raudonu šaliku bando iškepti meduolius, bet netyčia juos sudegina savo ugnimi. Spalvotas komikso stilius, be teksto.",
   },
   {
-    t: "Kalėdinis pianinas",
-    c: "kod",
-    m: 45,
-    k: "Sukurk pianiną, kuriuo galima groti kompiuterio klavišais.",
-    r: "Pianinas ir kalėdinė daina, kurią sugrojai šeimai.",
-    b: "Būgno ar kito instrumento garsas.",
-    p: "Sukurk Canvas lange pianiną, kuriuo galima groti pele ir klavišais A, S, D, F, G, H, J. Kiekvienas klavišas skamba kita nata ir paspaudus užsidega.",
-  },
-  {
     t: "Paaiškink paprastai",
     c: "kas",
     m: 25,
     k: "Įklijuok į Gemini ilgą tekstą: prietaiso instrukciją, straipsnį ar laišką iš įstaigos. Paprašyk sutrumpinti jį iki 3 sakinių ir paaiškinti, ką reikia daryti. Prieš tai ištrink vardus, numerius ir adresus.",
     r: "3 sakinių santrauka ir ar ji teisinga (patikrink be Gemini arba su šeima).",
-    b: "Tas pats tekstas paaiškintas šešiamečiui.",
+    b: "Patikrinai santrauką pagal tekstą ir radai bent vieną dalyką, kurį Gemini praleido ar iškraipė.",
     p: "Sutrumpink šį tekstą iki 3 sakinių ir paprastais žodžiais paaiškink, ką man reikia daryti: (čia įklijuok tekstą)",
   },
   {
@@ -188,13 +182,22 @@ export const D: Task[] = [
     p: "Štai mano snaigių žaidimas. Noriu 3 pakeitimų: (čia parašyk savo). Padaryk juos ir trumpai pasakyk, kur kode kas pasikeitė.",
   },
   {
-    t: "Kūčių burtai",
-    c: "kod",
-    m: 35,
-    k: "Sukurk šiaudo traukimo burtus: paspaudi staltiesę ir ištrauki šiaudą su spėjimu.",
-    r: "Programėlė su bent 10 tavo sugalvotų juokingų spėjimų.",
-    b: "20 spėjimų ir dar vieni burtai.",
-    p: "Sukurk Canvas lange programėlę su balta staltiese ir šiaudais. Paspaudus vienas šiaudas ištraukiamas su animacija. Ilgas šiaudas reiškia „Ilgas ir laimingas gyvenimas!“, trumpas - juokingą spėjimą.",
+    t: "Naujas Kūčių patiekalas",
+    c: "kur",
+    m: 45,
+    k: "Sugalvok naują, neįprastą patiekalą Kūčių stalui. Kūčių patiekalai tradiciškai būna be mėsos: paprašyk Gemini paaiškinti, kas tinka, o abejones patikrink pas vyresnį šeimos narį. Tada su Gemini sukurk receptą iš to, ką turite namie.",
+    r: "Receptas (produktai ir žingsniai), kodėl jis tinka Kūčioms ir ką pasakė vyresnis šeimos narys.",
+    b: "Patiekalą kartu su suaugusiuoju paruošiate, o tu parašai, ką kitą kartą pagerintum.",
+    p: "Padėk sugalvoti naują, neįprastą patiekalą Kūčių stalui. Pirmiausia trumpai paaiškink, kokie patiekalai tinka Kūčioms. Namie turiu: (čia išvardink produktus). Pasiūlyk 3 idėjas, o aš išsirinksiu vieną.",
+  },
+  {
+    t: "Išmok nuo nulio",
+    c: "kas",
+    m: 60,
+    k: "Pasirink dalyką, kurio dar nemoki: kortų triuką, popierinę gervę (origami), šachmatų pagrindus ar kitą mažą įgūdį. Paprašyk Gemini 20 minučių mokymosi plano ir mokykis žingsnis po žingsnio. Gali įjungti „+“, „Daugiau įrankių“, „Pagalba mokantis“. Po kiekvieno žingsnio pasakyk, kas pavyko.",
+    r: "Plano žingsniai, kuriuos padarei, ir šeimai parodytas rezultatas (triukas, gervė ar pirmas gudrus ėjimas).",
+    b: "Gemini užduoda kontrolinių klausimų arba duoda antrą, sunkesnį lygį, ir tu jį įveiki.",
+    p: "Noriu išmokti sulankstyti popierinę gervę (origami), bet nieko apie tai nežinau. Sudaryk 20 minučių planą po vieną žingsnį. Prieš kitą žingsnį paklausk, ar pavyko.",
   },
   {
     t: "Komandos diena",
@@ -211,7 +214,7 @@ export const D: Task[] = [
     c: "kas",
     m: 40,
     k: "Gemini programėlėje spausk „+“, pasirink „Daugiau įrankių“, tada „Deep Research“. Paprašyk surasti dovaną ar žiemos išvyką šeimai pagal jūsų biudžetą. Kol Gemini ieško, pagalvok, kas tau svarbiausia.",
-    r: "3 pasiūlymai su priežastimis ir kurį rinktumeisi tu.",
+    r: "3 pasiūlymai su priežastimis, kiekvieno šaltinis (iš kur Gemini tai paėmė) ir kurį rinktumeisi tu.",
     b: "Vieną faktą (kainą ar darbo laiką) patikrinai be Gemini pagalbos.",
     p: "Surask 3 žiemos išvykų idėjas Lietuvoje šeimai su vaikais, iki 100 eurų visiems. Kiekvienai nurodyk kainą, kelionės laiką iš Vilniaus ir kodėl verta.",
   },
@@ -268,19 +271,42 @@ export const ST: [number, string][] = [
   [3, "Nuobodis tvirtina, kad šeimos viktorinos nuobodžios. Įrodykime priešingai!"],
   [1, "Nuobodis siuntinėja netikrus laiškus. Išmok juos atpažinti ir apsaugok šeimą."],
   [3, "Iš dangaus krenta stebuklingos snaigės, bet Nuobodis jas tirpdo. Pagauk kuo daugiau!"],
-  [1, "Aš moku mokyti! Išmok iš manęs ką nors naujo ir perduok kitiems."],
   [2, "Šiandien ekranai ilsisi. Nuobodis labiausiai bijo šeimos juoko prie stalo žaidimo."],
+  [
+    1,
+    "Nuobodis supainiojo pasaulio kalbas, ir seneliai iš tolimų šalių nebesupranta mūsų. Išmok sveikinimą kalba, kurios nemoki!",
+  ],
   [2, "Tavo sargas-žvėrelis tapo didvyriu. Dirbtuvės nori komikso apie jo žygdarbius!"],
-  [3, "Nuobodis nemėgsta muzikos. Sukurk instrumentą ir pagrok!"],
   [0, "Nuobodis prirašė ilgų ir painių raštų. Paversk juos trumpais ir aiškiais."],
   [0, "Šiandien meistras esi tu: pasakyk Gemini, ką pakeisti tavo žaidime."],
-  [1, "Senoviniai Kūčių burtai saugo dirbtuves. Sukurk skaitmeninius burtus."],
+  [3, "Dirbtuvių virėjas nebeturi naujų receptų, o Kūčios jau netrukus. Sugalvok patiekalą, kurio dar niekas nevalgė!"],
+  [1, "Nuobodis tvirtina, kad mokytis per vėlu. Išmok nuo nulio kažką naujo ir įrodyk priešingai!"],
   [2, "Vieni mes silpni, kartu nenugalimi. Šiandien kuriame visi kartu."],
   [0, "Prieš šventes visi ieško dovanų. Pasiųsk Gemini į didelę paiešką ir išsirink geriausią."],
   [1, "Liko trys skiautės. Didžiajam kūriniui reikia didelio plano."],
   [3, "Laiškas jau beveik sveikas! Nušlifuok savo kūrinį, kad blizgėtų."],
   [2, "Paskutinė skiautė - tavo premjera. Šiandien laiškas vėl sveikas ir keliauja pas Kalėdų Senelį!"],
 ];
+/* Languages a player may get on the language day (R-27). Each reads "{name} kalba"; none is spoken widely in
+   Lithuania, so it is new to the player, and Gemini handles all of them well. */
+export const LANGS = [
+  "italų",
+  "ispanų",
+  "prancūzų",
+  "portugalų",
+  "olandų",
+  "švedų",
+  "norvegų",
+  "danų",
+  "suomių",
+  "vengrų",
+  "graikų",
+  "turkų",
+  "japonų",
+  "korėjiečių",
+  "suahilių",
+  "hindi",
+] as const;
 export const CR = ["Idėja", "Padaryta, ką reikėjo pateikti", "Kaip kalbėjosi su Gemini", "Pastangos ir pristatymas"];
 export const TREATS0: { n: string; q: number }[] = [
   { n: "Varškės sūrelis „Magija“", q: 3 },

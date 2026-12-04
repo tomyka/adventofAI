@@ -1,20 +1,34 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { dayText } from "./elf.ts";
+import { languageFor } from "./game.ts";
+import { D } from "./content.ts";
+
+const ID = "00000000-0000-0000-0000-00000000000a";
+const text = (d: number, name = "Matas") => dayText(d, name, ID, 2026);
 
 test("the copied prompt keeps a two-word name as written, never declined", () => {
-  const t = dayText(1, "Senelis Algirdas");
+  const t = text(1, "Senelis Algirdas");
   assert.match(t, /Mano vardas: Senelis Algirdas\./);
   assert.doesNotMatch(t, /Algirdai/);
 });
 
 test("a female elf is called elfė", () => {
-  assert.match(dayText(6, "Matas"), /budi elfė AIrida/);
-  assert.match(dayText(1, "Matas"), /budi elfas AIdas/);
+  assert.match(text(6), /budi elfė AIrida/);
+  assert.match(text(1), /budi elfas AIdas/);
 });
 
 test("the bonus says what it is worth, doubled on the last day", () => {
-  assert.match(dayText(1, "Matas"), /Premija \(\+2 taškai\): /);
-  assert.match(dayText(24, "Matas"), /Premija \(\+4 taškai\): /);
-  assert.doesNotMatch(dayText(1, "Matas"), /Bonus/);
+  assert.match(text(1), /Premija \(\+2 taškai\): /);
+  assert.match(text(24), /Premija \(\+4 taškai\): /);
+  assert.doesNotMatch(text(1), /Bonus/);
+});
+
+test("the language day names the player's own language everywhere, with no placeholder left (R-27)", () => {
+  const day = D.findIndex((x) => x.lang) + 1;
+  const t = text(day);
+  const l = languageFor(ID, 2026);
+  assert.match(t, new RegExp(`${l} kalba\\.`));
+  assert.match(t, new RegExp(`Nemoku ${l} kalbos\\.`));
+  assert.doesNotMatch(t, /[{}]/);
 });

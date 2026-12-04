@@ -9,6 +9,7 @@ import {
   joinedLater,
   players,
   score,
+  taskFor,
   TEAM_DAY,
   todayDay,
   winners,
@@ -67,7 +68,7 @@ export default async function Home() {
         .join(", ")
     : "";
 
-  const x = t ? D[t - 1] : null,
+  const x = t ? taskFor(t, f.me.id, s.season_year) : null,
     e = t ? ev(t) : undefined,
     win = t ? winners(e, t, ps, f.status) : [];
   const state = (m: (typeof ps)[number]) =>

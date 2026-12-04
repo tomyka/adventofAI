@@ -1,5 +1,23 @@
-import { CR, D } from "./content.ts";
+import { CR, D, LANGS, type Task } from "./content.ts";
 import type { Evaluation, Member, Settings, Status, Treat } from "./types";
+
+/* R-27: on the language day each player gets one language, picked at random but the same every time they look.
+   A stable hash of the member and the year, so no state is stored and a newcomer does not shift anyone else. */
+export const languageFor = (memberId: string, seasonYear: number): string => {
+  let h = 0x811c9dc5;
+  for (const c of `${seasonYear}:${memberId}`) h = Math.imul(h ^ c.charCodeAt(0), 0x01000193) >>> 0;
+  return LANGS[h % LANGS.length];
+};
+
+/* The day's task as this player sees it: the language day has the player's own language filled in. */
+export const taskFor = (day: number, memberId: string, seasonYear: number): Task => {
+  const x = D[day - 1];
+  if (!x.lang) return x;
+  const l = languageFor(memberId, seasonYear);
+  const fill = (s: string) =>
+    s.split("{kalba}").join(`${l} kalba`).split("{kalbos}").join(`${l} kalbos`).split("{kalbą}").join(`${l} kalbą`);
+  return { ...x, k: fill(x.k), r: fill(x.r), b: fill(x.b), p: fill(x.p) };
+};
 
 /* Calendar date in Lithuania, so a day opens at local midnight wherever the server runs. */
 export function vilniusDate(now: Date): { y: number; m: number; d: number } {

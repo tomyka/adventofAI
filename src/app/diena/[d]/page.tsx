@@ -15,6 +15,7 @@ import {
   players,
   score,
   spinOpen,
+  taskFor,
   todayDay,
   treatsGiven,
   treatsLeft,
@@ -102,7 +103,7 @@ export default async function DayPage({ params }: { params: Promise<{ d: string 
               <p className="note admin-only" style={{ margin: "12px 0" }}>
                 Ši diena dalyviams atsidarys gruodžio {d} d. Iki tol užduotį mato tik administratoriai.
               </p>
-              <TaskDetails day={d} seasonYear={s.season_year} canEdit={false} />
+              <TaskDetails day={d} seasonYear={s.season_year} memberId={me.id} canEdit={false} />
             </>
           )}
           {!f.admin && (
@@ -118,7 +119,7 @@ export default async function DayPage({ params }: { params: Promise<{ d: string 
       </section>
     );
 
-  const x = D[d - 1],
+  const x = taskFor(d, me.id, s.season_year),
     e = f.evals.find((v) => v.day === d),
     plays = isPlayer(me),
     canEdit = handInOpen(d, s, now, f.evals);
@@ -133,7 +134,7 @@ export default async function DayPage({ params }: { params: Promise<{ d: string 
   const byId = new Map(((subs.data ?? []) as Submission[]).map((v) => [v.member_id, v]));
   const mine = byId.get(me.id) ?? null;
 
-  const task = <TaskDetails day={d} seasonYear={s.season_year} canEdit={canEdit} />;
+  const task = <TaskDetails day={d} seasonYear={s.season_year} memberId={me.id} canEdit={canEdit} />;
 
   const view = (v: Submission) => (
     <>
@@ -224,7 +225,7 @@ export default async function DayPage({ params }: { params: Promise<{ d: string 
               <p>Ši diena jau įvertinta. Taškus ir laimėtoją rasi skiltyje „Rezultatas“.</p>
             </div>
           ) : (
-            <GeminiPanel text={dayText(d, me.name)} url={s.skill_url || GEMAPP} />
+            <GeminiPanel text={dayText(d, me.name, me.id, s.season_year)} url={s.skill_url || GEMAPP} />
           )}
         </div>
       </div>
