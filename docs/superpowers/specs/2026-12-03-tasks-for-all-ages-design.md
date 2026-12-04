@@ -70,11 +70,15 @@ Fields as in `Task`: title `t`, category `c`, minutes `m`, task `k`, hand-in
 - b: Eilėraštyje yra tavo paties sugalvotas naujas žodis.
 - p: Parašyk 8 eilučių linksmą eilėraštį apie snaigę, kuri nori tapti sniego seniu. Eilėraštis skirtas mano šeimai, eilutės turi rimuotis.
 
-### 3. Laiškas Kalėdų Seneliui (kur, 30 min)
-- k: Sugalvok, ko norėtum sau ir savo šeimai, ir parašyk laišką Kalėdų Seneliui. Norai tavo, o Gemini padeda gražiai juos surašyti.
-- r: Tavo laiškas (5-10 sakinių) ir nuoroda į pokalbį.
-- b: Laiškas eiliuotas.
-- p: Noriu parašyti laišką Kalėdų Seneliui. Užduok man 3 klausimus apie mano norus, o tada padėk juos gražiai surašyti. Nieko nesugalvok už mane.
+### 3. Šeimos Kalėdų istorija (kur, 30 min)
+Replaces "Laiškas Kalėdų Seneliui" (#20): the owner saw no point in a wish letter
+nobody reads. A story from a family member's memory is a keepsake, uses real
+material (names removed, rule 6) and shows Gemini writing from the player's own
+words without inventing.
+- k: Paklausk kieno nors šeimoje, kaip vaikystėje švęsdavo Kalėdas, ir užsirašyk, ką papasakos. Gemini padės tai paversti trumpa istorija. Vardų ir adresų nerašyk: rašyk „senelis“, „teta“ ar „mama“.
+- r: Trumpa istorija (5-8 sakiniai), nuoroda į pokalbį ir vienas sakinys: ką naujo sužinojai iš šeimos nario.
+- b: Radai Gemini išsigalvotą detalę, kurios šeimos narys nepasakojo, ir ją ištaisei.
+- p: Papasakosiu trumpą šeimos Kalėdų prisiminimą. Paversk jį 5-8 sakinių istorija. Nieko nepridėk nuo savęs, ko aš nepasakiau. Štai prisiminimas: (čia parašyk, ką papasakojo šeimos narys)
 
 ### 4. Faktų detektyvas (sau, 25 min)
 - k: Užduok Gemini 5 klausimus apie Lietuvą ir patikrink atsakymus internete arba paklausk kito šeimos nario.
@@ -212,7 +216,7 @@ marked "same" (the old line moves with its task).
 
 1. [1] Pirmas šiaudelis paslėptas pokalbyje. Paklausk Gemini apie Kalėdas pasaulyje. Jis žino daug, bet ne visada teisingai.
 2. [1] same (Burtažodžių mokykla line).
-3. [2] Nuobodis tvirtina, kad niekas nebežino, ko nori. Parašyk savo norų laišką Kalėdų Seneliui!
+3. [2] Nuobodis tvirtina, kad niekas nebeprisimena senųjų Kalėdų. Paklausk kieno nors šeimoje ir užrašyk jų istoriją!
 4. [2] same (melagingų faktų rūkas).
 5. [2] Dirbtuvėms reikia sargo-žvėrelio, kuris atbaidytų Nuobodį. Sugalvok jį, o Gemini nupieš.
 6. [3] Nuobodis pavogė visus kelionės žaidimus. Sugrąžinkime „Taip ar ne“!

@@ -5,7 +5,7 @@ import { CATS, CR, D, ST } from "./content.ts";
 const TITLES = [
   "Labas, Gemini",
   "Tikslus prašymas",
-  "Laiškas Kalėdų Seneliui",
+  "Šeimos Kalėdų istorija",
   "Faktų detektyvas",
   "Neegzistuojantis žvėris",
   "Taip ar ne",
