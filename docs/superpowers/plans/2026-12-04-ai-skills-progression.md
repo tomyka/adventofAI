@@ -13,10 +13,17 @@ Spec: `docs/superpowers/specs/2026-12-04-ai-skills-progression-design.md` (appro
 4. Use `taskFor` where task text is shown: `TaskDetails`, the day page, the home
    page and `dayText` (the text copied into Gemini).
 5. Tests in `content.test.ts` and `elf.test.ts`: titles and order, weekend days
-   and minutes for 2026, only day 14 carries a language, placeholders filled,
+   and minutes for 2026, only the language day (16 after #22) carries a language, placeholders filled,
    a stable and varied language per player.
 6. Checks from `CLAUDE.md`, then `pnpm e2e`, then push to `main`.
 
 ## Out of scope
 
 Database, scoring, new screens. A player with no language task sees nothing new.
+
+## Weekly themes (#22)
+
+The owner then asked for weekly themes (R-28): the days were reordered again, the
+poem and song went to the first weekend, a game and a video to the second, and
+three tasks lost their slot. The final order and reasons are in the spec; the order
+is pinned by `content.test.ts`.
