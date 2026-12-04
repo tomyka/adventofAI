@@ -7,8 +7,8 @@ import { weekday } from "./dates.ts";
 const TITLES = [
   /* week 1 (1-6): techniques for working with AI; poem on Saturday 5, song on Sunday 6 */
   "Labas, Gemini",
-  "Pataisyk atsakymą",
   "Kas aš, kas Gemini",
+  "Paaiškink paprastai",
   "Sukčių žinutė",
   "Tikslus prašymas",
   "Kalėdinė daina",
@@ -117,10 +117,11 @@ test("players are beginners: day 1 shows what Gemini can and cannot do, and tool
   assert.match(D[canvas].k, /Canvas: tai langas/, "Canvas is explained on its first day");
 });
 
-test("the four request steps are taught on day 3 and reused for safety, writing, recipes, research and plans (R-31)", () => {
-  assert.match(D[2].k, /keturis žingsnius/);
-  for (const d of [4, 5, 14, 18, 22]) assert.match(D[d - 1].k, /keturis žingsnius/, `day ${d}`);
-  for (const d of [3, 4, 5, 6, 14, 16, 18, 19, 21, 22]) {
+test("the four request steps are taught on day 2 (with follow-ups) and reused for own text, safety, writing, recipes, research and plans (R-31)", () => {
+  assert.match(D[1].k, /keturis žingsnius/);
+  assert.match(D[1].k, /Pataisyk atsakymą dviem pastabomis/, "day 2 also teaches follow-up remarks");
+  for (const d of [3, 4, 5, 14, 18, 22]) assert.match(D[d - 1].k, /keturis žingsnius/, `day ${d}`);
+  for (const d of [2, 3, 4, 5, 6, 14, 16, 18, 19, 21, 22]) {
     assert.match(D[d - 1].p, /Esu /, `day ${d} says who I am`);
     assert.match(D[d - 1].p, /Būk /, `day ${d} says who Gemini is`);
   }

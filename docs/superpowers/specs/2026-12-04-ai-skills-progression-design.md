@@ -26,7 +26,7 @@ have almost never used AI and do not know what it can do or how to use it.
 
 ## The four request steps (R-31)
 
-Introduced on day 3 and reused whenever the player asks Gemini for something that
+Introduced on day 2 and reused whenever the player asks Gemini for something that
 matters:
 
 1. Kas aš esu (who I am: age, situation, no name).
@@ -40,8 +40,8 @@ Each task's first message to Gemini (`p`) shows the steps with "Esu (...)" and
 | Day | Step of the ladder |
 | --- | --- |
 | 1 | what Gemini can and cannot do (a tour, no technique yet) |
-| 2 | improve an answer with follow-up remarks |
-| 3 | the four steps, and check one fact, because Gemini sometimes gets facts wrong |
+| 2 | follow-up remarks, then the four steps, and check one fact, because Gemini sometimes gets facts wrong |
+| 3 | work on the player's own text: a summary, a table and a simple explanation, then ask Gemini what it left out |
 | 4 | the steps for safety: recognising scams |
 | 5 | all four steps plus two follow-ups: the poem |
 | 6 | all four steps, and Gemini interviews the player first: the song |
@@ -58,8 +58,8 @@ minutes; weekdays average about 36). Weekends depend on `settings.season_year`;
 | Day | Date | Title | What it is | W |
 | --- | --- | --- | --- | --- |
 | 1 | Tue 1 | Labas, Gemini | a tour of what Gemini can and cannot do | |
-| 2 | Wed 2 | Pataisyk atsakymą | follow-up remarks | |
-| 3 | Thu 3 | Kas aš, kas Gemini | roles, the four steps, one fact checked | |
+| 2 | Wed 2 | Kas aš, kas Gemini | follow-ups, roles, the four steps, one fact checked (40 min) | |
+| 3 | Thu 3 | Paaiškink paprastai | own text: summary, table, simple explanation, "what did you leave out?" | |
 | 4 | Fri 4 | Sukčių žinutė | security: scams, with the four steps | |
 | 5 | Sat 5 | Tikslus prašymas | the poem, a precise request and two corrections | W |
 | 6 | Sun 6 | Kalėdinė daina | the song, Gemini asks the player first | W |
@@ -89,16 +89,17 @@ game adds reasoning (how the computer chooses a move) to a Canvas build.
 ## What moved or went
 
 - Gone: "Taip ar ne" (R-29, no point playing it against Gemini; a task to create
-  the game may come back), "Faktų detektyvas" (its checking step lives in day 3 and
+  the game may come back), "Faktų detektyvas" (its checking step lives in day 2 and
   in the bonuses of days 15 and 21), "Gyvas atvirukas", "Ką mato Gemini?" (photo
-  upload is practised on day 11), "Paaiškink paprastai", "Pagauk snaigę", "Stalo
-  žaidimas", "Pakeisk savo žaidimą", "Kūčių burtai", "Gemini mokytojas".
-- Back: "Kalėdinis pianinas" (week 2 music).
-- New: Kas aš, kas Gemini, Pataisyk atsakymą, Kalėdinė daina, Mano piešinys,
-  Kalėdinis filmukas, Nežinoma kalba, Kalbų kortelės, Išmok nuo nulio, Naujas Kūčių
-  patiekalas, Kryžiukai ir nuliukai.
-- Summarising a long text no longer has its own day. The spec of 2026-12-03 asked
-  for every Gemini feature at least once; this one is dropped for now.
+  upload is practised on day 11), "Pagauk snaigę", "Stalo žaidimas", "Pakeisk savo
+  žaidimą", "Kūčių burtai", "Gemini mokytojas".
+- Merged (R-32): "Pataisyk atsakymą" (follow-up remarks) went into day 2 together
+  with the roles day, because separately both were too light.
+- Back: "Kalėdinis pianinas" (week 2 music) and "Paaiškink paprastai", now a heavier
+  day 3 about the player's own text.
+- New: Kas aš, kas Gemini, Kalėdinė daina, Mano piešinys, Kalėdinis filmukas,
+  Nežinoma kalba, Kalbų kortelės, Išmok nuo nulio, Naujas Kūčių patiekalas,
+  Kryžiukai ir nuliukai.
 
 ## The language day (R-27)
 
