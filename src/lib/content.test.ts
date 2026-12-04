@@ -7,7 +7,7 @@ import { weekday } from "./dates.ts";
 const TITLES = [
   /* week 1 (1-6): talking to Gemini and staying safe; poem on Saturday 5, song on Sunday 6 */
   "Labas, Gemini",
-  "Taip ar ne",
+  "Pataisyk atsakymą",
   "Faktų detektyvas",
   "Sukčių žinutė",
   "Tikslus prašymas",

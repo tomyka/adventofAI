@@ -35,7 +35,7 @@ and their minutes, so a change of year fails loudly.
 | Day | Date | Title | What it teaches | W |
 | --- | --- | --- | --- | --- |
 | 1 | Tue 1 | Labas, Gemini | talking to Gemini | |
-| 2 | Wed 2 | Taip ar ne | asking good questions, voice (R-20 game) | |
+| 2 | Wed 2 | Pataisyk atsakymą | improving an answer with follow-up remarks | |
 | 3 | Thu 3 | Faktų detektyvas | checking Gemini | |
 | 4 | Fri 4 | Sukčių žinutė | security: spotting scams | |
 | 5 | Sat 5 | Tikslus prašymas | a precise request, the poem | W |
@@ -63,8 +63,12 @@ The task text lives in `content.ts`; the story lines (`ST`) travel with their da
 
 ## What moved or went
 
-- R-20 named day 6 "Taip ar ne" and day 10 the Kahoot quiz. Both stay in the
-  calendar: "Taip ar ne" is now day 2 and the quiz day 12 (R-28).
+- R-20 named day 6 "Taip ar ne" and day 10 the Kahoot quiz. The quiz stays,
+  now on day 12 (R-28). "Taip ar ne" is dropped for now (R-29): playing it
+  against Gemini has no point. The owner's idea was a task to create the game,
+  which can come back later. Day 2 is now "Pataisyk atsakymą": the player asks for
+  a short greeting and improves it with three follow-up remarks, which pairs with
+  day 5 (asking precisely at the start) and teaches that a chat can be steered.
 - Dropped to make room: "Pagauk snaigę", "Stalo žaidimas" and "Pakeisk savo
   žaidimą" (the build-and-improve pair). Earlier in the day: "Gemini mokytojas",
   "Kalėdinis pianinas", "Kūčių burtai" and the data and charts idea. The skill of
