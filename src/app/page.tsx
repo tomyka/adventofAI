@@ -4,6 +4,7 @@ import { CATS, D, ELVES, ST } from "@/lib/content";
 import {
   catchUpDays,
   dayOpen,
+  dayUnlocked,
   handedIn,
   isPlayer,
   joinedLater,
@@ -85,8 +86,12 @@ export default async function Home() {
     );
   const mine = t ? handedIn(f.status, t, f.me.id) : false;
   const plays = isPlayer(f.me);
-  /* earlier days this person can still hand in: a day takes hand-ins until it is scored */
+  /* R-33: days go one by one. `todo` is the first day this person can hand in now; a day takes hand-ins until it is scored */
+  const todo = plays ? catchUpDays(s, now, f.evals, f.status, f.me.id)[0] : undefined;
   const catchUp = plays ? catchUpDays(s, now, f.evals, f.status, f.me.id).filter((d) => d !== t) : [];
+  /* a day this person cannot open yet: its date, or the day before is not done */
+  const locked = (d: number) => (plays ? !dayUnlocked(d, s, now, f.evals, f.status, f.me.id) : !dayOpen(d, s, now));
+  const behind = todo !== undefined && todo < t;
 
   return (
     <section className="view home" aria-label="Šiandien">
@@ -110,8 +115,8 @@ export default async function Home() {
               {/* the start button sits right under the title, so it stays above the fold on a small screen */}
               <div className="acts">
                 {plays && (
-                  <Link className="btn fill big" href={`/diena/${t}`}>
-                    {mine ? "Peržiūrėti savo darbą" : "Pradėti kurti"}
+                  <Link className="btn fill big" href={`/diena/${behind ? todo : t}`}>
+                    {behind ? `Pirmiausia pateik ${todo}-ą dieną` : mine ? "Peržiūrėti savo darbą" : "Pradėti kurti"}
                   </Link>
                 )}
                 {last > 0 && (
@@ -136,9 +141,14 @@ export default async function Home() {
               <p>
                 <b>Pateik:</b> {x.r}
               </p>
+              {behind && (
+                <p className="note">
+                  Šiandienos dienos darbą galėsi pateikti, kai pateiksi {todo}-ą dieną. Dienos atsidaro po vieną.
+                </p>
+              )}
               {catchUp.length > 0 && (
                 <p className="catchup">
-                  <b>Dar gali pateikti dienas:</b>{" "}
+                  <b>{catchUp.length === 1 ? "Dar gali pateikti dieną:" : "Dar gali pateikti dienas:"}</b>{" "}
                   {catchUp.map((d, i) => (
                     <span key={d}>
                       {i > 0 && ", "}
@@ -166,14 +176,18 @@ export default async function Home() {
               const d = i + 1,
                 w = weekday(s.season_year, d),
                 we = w === 0 || w === 6 ? " we" : "";
-              /* a locked day is a link too: its page says when it opens */
-              if (!dayOpen(d, s, now))
+              /* a locked day is a link too: its page says when it opens, or which day to do first */
+              if (locked(d))
                 return (
                   <Link
                     key={d}
                     className={"sd lock" + we}
                     href={`/diena/${d}`}
-                    title={`${WK[w]}, gruodžio ${d}: dar užrakinta`}
+                    title={
+                      dayOpen(d, s, now)
+                        ? `${WK[w]}, gruodžio ${d}: pirma pateik ${d - 1}-ą dieną`
+                        : `${WK[w]}, gruodžio ${d}: dar užrakinta`
+                    }
                   >
                     <b>{d}</b>
                   </Link>

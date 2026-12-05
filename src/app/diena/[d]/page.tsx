@@ -6,7 +6,9 @@ import { CR, D } from "@/lib/content";
 import {
   BONUS,
   bonusPoints,
+  catchUpDays,
   dayOpen,
+  dayUnlocked,
   handInOpen,
   handedIn,
   isPlayer,
@@ -42,7 +44,12 @@ export default async function DayPage({ params }: { params: Promise<{ d: string 
     now = new Date(),
     t = todayDay(s, now),
     me = f.me,
-    ps = players(f.members);
+    ps = players(f.members),
+    plays = isPlayer(me);
+  /* R-33: a day opens by its date AND when the day before is done; someone who does not play has nothing to hand in,
+     so for them only the date counts. `todo` is the first day this person can hand in now. */
+  const locked = (n: number) => (plays ? !dayUnlocked(n, s, now, f.evals, f.status, me.id) : !dayOpen(n, s, now));
+  const todo = plays ? catchUpDays(s, now, f.evals, f.status, me.id)[0] : undefined;
 
   const dayList = (
     <nav className="dlist" aria-label="Dienos">
@@ -51,15 +58,15 @@ export default async function DayPage({ params }: { params: Promise<{ d: string 
       </Link>
       {D.map((y, i) => {
         const n = i + 1;
-        /* a locked day is a link too: its page says when it opens */
-        if (!dayOpen(n, s, now))
+        /* a locked day is a link too: its page says when it opens, or which day to do first */
+        if (locked(n))
           return (
             <Link
               key={n}
               className={"dl lock" + (n === d ? " on" : "")}
               href={`/diena/${n}`}
               aria-current={n === d ? "page" : undefined}
-              title={`Atsidarys gruodžio ${n} d.`}
+              title={dayOpen(n, s, now) ? `Pirma pateik ${n - 1}-ą dieną` : `Atsidarys gruodžio ${n} d.`}
             >
               <b>{n}</b>
               <span>
@@ -92,7 +99,9 @@ export default async function DayPage({ params }: { params: Promise<{ d: string 
     </nav>
   );
 
-  if (!dayOpen(d, s, now))
+  if (locked(d)) {
+    /* its date has not come, or (R-33) the date has come but the day before is not done */
+    const byDate = !dayOpen(d, s, now);
     return (
       <section className="view day" aria-label="Kurti">
         {dayList}
@@ -101,7 +110,9 @@ export default async function DayPage({ params }: { params: Promise<{ d: string 
           {f.admin && (
             <>
               <p className="note admin-only" style={{ margin: "12px 0" }}>
-                Ši diena dalyviams atsidarys gruodžio {d} d. Iki tol užduotį mato tik administratoriai.
+                {byDate
+                  ? `Ši diena dalyviams atsidarys gruodžio ${d} d. Iki tol užduotį mato tik administratoriai.`
+                  : `Šią dieną galima pateikti tik pateikus ${d - 1}-ą dieną. Iki tol užduotį mato tik administratoriai.`}
               </p>
               <TaskDetails day={d} seasonYear={s.season_year} memberId={me.id} canEdit={false} />
             </>
@@ -109,19 +120,23 @@ export default async function DayPage({ params }: { params: Promise<{ d: string 
           {!f.admin && (
             <div className="box locked" style={{ display: "grid", gap: 12, justifyItems: "start" }}>
               <h2 style={{ margin: 0 }}>{d} diena dar užrakinta</h2>
-              <p style={{ margin: 0 }}>Ši diena atsidarys gruodžio {d} d. Iki tol užduoties dar nematyti.</p>
-              <Link className="btn fill" href="/">
-                Grįžti į šiandieną
+              <p style={{ margin: 0 }}>
+                {byDate
+                  ? `Ši diena atsidarys gruodžio ${d} d. Iki tol užduoties dar nematyti.`
+                  : `Pirma pateik ${d - 1}-ą dieną, tada ši diena atsidarys. Dienos atsidaro po vieną.`}
+              </p>
+              <Link className="btn fill" href={byDate || todo === undefined ? "/" : `/diena/${todo}`}>
+                {byDate || todo === undefined ? "Grįžti į šiandieną" : `Eiti į ${todo}-ą dieną`}
               </Link>
             </div>
           )}
         </div>
       </section>
     );
+  }
 
   const x = taskFor(d, me.id, s.season_year),
     e = f.evals.find((v) => v.day === d),
-    plays = isPlayer(me),
     canEdit = handInOpen(d, s, now, f.evals);
 
   /* the database returns other people's work only once the day is scored (an admin sees it all, R-15) */
@@ -334,7 +349,7 @@ export default async function DayPage({ params }: { params: Promise<{ d: string 
             ) : (
               <span />
             )}
-            {d < 24 && dayOpen(d + 1, s, now) && (
+            {d < 24 && !locked(d + 1) && (
               <Link className="btn" href={`/diena/${d + 1}`}>
                 Kita diena
               </Link>

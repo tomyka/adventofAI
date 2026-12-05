@@ -130,8 +130,26 @@ export const missingScoresMessage = (names: string[]) =>
 export const handInOpen = (day: number, s: Settings, now: Date, evals: Evaluation[]) =>
   dayOpen(day, s, now) && !evals.some((e) => e.day === day);
 
+/* R-33: a day takes a new hand-in when its date has come AND the day before is done: handed in, or closed by scoring
+   (then it counts as missed, so nobody is stuck). Day 1 needs only its date. unlock_all, the admin's test switch,
+   skips the order as it skips the date. The database enforces the same rule in day_unlocked(). */
+export const dayUnlocked = (
+  day: number,
+  s: Settings,
+  now: Date,
+  evals: Evaluation[],
+  status: Status[],
+  memberId: string,
+) =>
+  s.unlock_all ||
+  (dayOpen(day, s, now) && (day === 1 || handedIn(status, day - 1, memberId) || evals.some((e) => e.day === day - 1)));
+
+/* the days this person can hand in right now: with the order rule that is the first one they have not done */
 export const catchUpDays = (s: Settings, now: Date, evals: Evaluation[], status: Status[], memberId: string) =>
-  D.map((_, i) => i + 1).filter((d) => handInOpen(d, s, now, evals) && !handedIn(status, d, memberId));
+  D.map((_, i) => i + 1).filter(
+    (d) =>
+      handInOpen(d, s, now, evals) && !handedIn(status, d, memberId) && dayUnlocked(d, s, now, evals, status, memberId),
+  );
 
 /* R-5, R-14: one treat per winner, and no spin at all once a re-score closed the day's wheel */
 export const spinOpen = (e: Evaluation | undefined, memberId: string) =>
