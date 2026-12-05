@@ -106,10 +106,10 @@ export const D: Task[] = [
     t: "Ką mato Gemini?",
     c: "kas",
     m: 25,
-    k: "Nufotografuok kalėdinį žaisliuką, augalą ar šaldytuvo lentyną ir įkelk nuotrauką į Gemini (mygtukas „+“, tada „Failų įkėlimas“). Nuotraukoje neturi būti žmonių ir dokumentų. Paklausk, kas joje yra ir ką iš to galima padaryti ar pagaminti. 1) Prieš fotografuodamas pažiūrėk, ar kadre nėra žmonių, dokumentų ar adresų. 2) Įkėlęs nuotrauką, pirmiausia paprašyk Gemini pasakyti, ką jis mato, ir tik tada klausk, ką iš to galima pagaminti. 3) Patikrink atsakymą: ar jis tikrai atpažino viską, ką nufotografavai, ir ar jo idėja įmanoma padaryti? 4) Jei Gemini suklydo, pasakyk jam, kas iš tikrųjų nuotraukoje, ir pažiūrėk, ar atsakymas pasikeis.",
+    k: "Gemini gali žiūrėti nuotraukas, bet ne visada mato tiksliai. Šiandien tai išbandysi. 1) Nufotografuok kalėdinį žaisliuką, augalą ar šaldytuvo lentyną. Prieš fotografuodamas pažiūrėk, ar kadre nėra žmonių, dokumentų ar adresų. 2) Įkelk nuotrauką į Gemini (mygtukas „+“, tada „Failų įkėlimas“) ir paprašyk pasakyti, ką jis joje mato. 3) Patikrink atsakymą: ar Gemini atpažino viską, ką nufotografavai? 4) Tada paklausk, ką iš to, kas nufotografuota, galima pagaminti ar sukurti per pusvalandį, ir pagalvok, ar jo idėja įmanoma. 5) Jei Gemini suklydo, pasakyk jam, kas iš tikrųjų yra nuotraukoje, ir pažiūrėk, ar atsakymas pasikeis.",
     r: "Nuotrauka, ką Gemini atpažino, ką pasiūlė ir ar jis buvo teisus.",
     b: "Radai, kur Gemini suklydo arba ko nepastebėjo.",
-    p: "Kas yra šioje nuotraukoje? Ką iš to galima pagaminti ar sukurti per pusvalandį?",
+    p: "Kas yra šioje nuotraukoje? Išvardink viską, ką matai.",
   },
   {
     t: "Komiksas",
