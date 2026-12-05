@@ -1403,7 +1403,8 @@ a.sd:hover {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-a.dl:hover {
+/* the open day keeps its own colours: a white hover on white text hid its title */
+a.dl:not(.on):hover {
   background: var(--door);
 }
 .dl.on {
