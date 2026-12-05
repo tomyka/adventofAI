@@ -1,7 +1,7 @@
 -- R-33 (#28), R-34 (#32): a day takes a new hand-in only after the day before is done, from the first scored day (6)
 -- on; days 1 to 6 need only their date. Run with `supabase test db`.
 begin;
-select plan(17);
+select plan(18);
 
 -- fixtures (as the table owner): an admin who does not play, two players, one stranger who has no row
 delete from public.evaluations;
