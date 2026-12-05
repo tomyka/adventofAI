@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { dayText } from "./elf.ts";
+import { hasBlanks } from "./blanks.ts";
 import { languageFor } from "./game.ts";
 import { D } from "./content.ts";
 
@@ -31,4 +32,10 @@ test("the language day names the player's own language everywhere, with no place
   assert.match(t, new RegExp(`${l} kalba\\.`));
   assert.match(t, new RegExp(`Nemoku ${l} kalbos\\.`));
   assert.doesNotMatch(t, /[{}]/);
+});
+
+test("a copied message with holes is flagged, and only those (#30)", () => {
+  for (const [i, x] of D.entries()) assert.equal(hasBlanks(text(i + 1)), /\(čia /.test(x.p), `day ${i + 1}`);
+  assert.equal(hasBlanks("Esu (čia parašyk, kas esi) ir noriu"), true);
+  assert.equal(hasBlanks("Žaisk (be vardo) ir sėkmės"), false);
 });

@@ -1519,6 +1519,14 @@ a.dl:not(.on):hover {
 .cnote p {
   margin: 0;
 }
+/* the copied message has holes the player must fill (#30) */
+.cnote p.blanks {
+  background: light-dark(#fff4d6, #3a2a08);
+  color: var(--ink);
+  border-left: 4px solid var(--gold);
+  border-radius: 8px;
+  padding: 8px 12px;
+}
 .dpv {
   display: flex;
   flex-direction: column;
