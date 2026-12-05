@@ -14,7 +14,11 @@ guide, hand-in, bonus, scoring). The owner wants scoring to start on day 6.
 1. Days 1 to 5 carry the task only: no hand-in, no points, no bonus, no wheel.
    The day page shows the task and a short Gemini button, and the text copied
    to Gemini has no hand-in or bonus lines.
-2. Day 6 needs only its date. From day 7 the order of R-33 holds.
+2. The order of R-33 holds on every day (R-35). On days 1 to 5 a day is finished
+   with one click, "Atlikau užduotį", which stores a hand-in row with the text
+   "Atlikta" (`markDone` action); nothing of it is scored or shown. Only day 1
+   needs just its date. The first draft of this change dropped the order up to
+   day 6; `20261206110000_day_order_for_all_days.sql` restores it.
 3. The first scored day brings back the pieces of days 1 to 5 as well
    (`pieces back = scored days + 5`, at most 24), so the letter is whole on day 24.
 4. The Gemini guide no longer explains signing in.

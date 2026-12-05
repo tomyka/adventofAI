@@ -75,6 +75,23 @@ export async function submitWork(day: number, input: z.input<typeof Work>) {
   });
 }
 
+/* R-34: a day that is not scored is finished with one click. The mark is a hand-in row with a fixed text, so the order
+   of R-33 works the same on every day, and nothing of it is shown or scored. The database checks the order. */
+export async function markDone(day: number) {
+  return run(async () => {
+    const f = await member();
+    const d = Day.parse(day);
+    if (isScoredDay(d)) return bad("Šią dieną reikia pateikti darbą.");
+    const sb = await supabaseServer();
+    const { error } = await sb
+      .from("submissions")
+      .upsert({ day: d, member_id: f.me.id, what: "Atlikta" }, { onConflict: "day,member_id", ignoreDuplicates: true });
+    if (error)
+      return bad(error.code === "42501" ? "Pirma atlik ankstesnę dieną." : "Nepavyko pažymėti, kad diena atlikta.");
+    return { ok: true };
+  });
+}
+
 export async function spinWheel(day: number, winner: string) {
   return run(async () => {
     await member();

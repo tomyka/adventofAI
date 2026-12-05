@@ -9,6 +9,7 @@ import {
   catchUpDays,
   dayOpen,
   dayUnlocked,
+  finishWord,
   handInOpen,
   handedIn,
   isPlayer,
@@ -30,6 +31,7 @@ import type { Member, Submission } from "@/lib/types";
 import { DayListScroll } from "@/components/DayListScroll";
 import { TaskDetails } from "@/components/TaskDetails";
 import { GeminiPanel } from "@/components/GeminiPanel";
+import { DoneButton } from "@/components/DoneButton";
 import { HandedIn } from "@/components/HandedIn";
 import { SubmitBox } from "@/components/SubmitBox";
 import { Wheel } from "@/components/Wheel";
@@ -67,7 +69,7 @@ export default async function DayPage({ params }: { params: Promise<{ d: string 
               className={"dl lock" + (n === d ? " on" : "")}
               href={`/diena/${n}`}
               aria-current={n === d ? "page" : undefined}
-              title={dayOpen(n, s, now) ? `Pirma pateik ${n - 1}-ą dieną` : `Atsidarys gruodžio ${n} d.`}
+              title={dayOpen(n, s, now) ? `Pirma ${finishWord(n - 1)} ${n - 1}-ą dieną` : `Atsidarys gruodžio ${n} d.`}
             >
               <b>{n}</b>
               <span>
@@ -124,7 +126,7 @@ export default async function DayPage({ params }: { params: Promise<{ d: string 
               <p style={{ margin: 0 }}>
                 {byDate
                   ? `Ši diena atsidarys gruodžio ${d} d. Iki tol užduoties dar nematyti.`
-                  : `Pirma pateik ${d - 1}-ą dieną, tada ši diena atsidarys. Dienos atsidaro po vieną.`}
+                  : `Pirma ${finishWord(d - 1)} ${d - 1}-ą dieną, tada ši diena atsidarys. Dienos atsidaro po vieną.`}
               </p>
               <Link className="btn fill" href={byDate || todo === undefined ? "/" : `/diena/${todo}`}>
                 {byDate || todo === undefined ? "Grįžti į šiandieną" : `Eiti į ${todo}-ą dieną`}
@@ -145,11 +147,29 @@ export default async function DayPage({ params }: { params: Promise<{ d: string 
           <TaskDetails day={d} seasonYear={s.season_year} memberId={me.id} canEdit={false} />
           <div className="chat">
             {plays ? (
-              <GeminiPanel
-                text={dayText(d, me.name, me.id, s.season_year)}
-                url={s.skill_url || GEMAPP}
-                scored={false}
-              />
+              <>
+                <GeminiPanel
+                  text={dayText(d, me.name, me.id, s.season_year)}
+                  url={s.skill_url || GEMAPP}
+                  scored={false}
+                />
+                {handedIn(f.status, d, me.id) ? (
+                  <div className="cnote">
+                    <p className="ok">
+                      <b>Ši diena atlikta.</b>
+                    </p>
+                    {dayOpen(d + 1, s, now) ? (
+                      <Link className="btn fill" href={`/diena/${d + 1}`}>
+                        Eiti į {d + 1}-ą dieną
+                      </Link>
+                    ) : (
+                      <p>Kita diena atsidarys gruodžio {d + 1} d.</p>
+                    )}
+                  </div>
+                ) : (
+                  <DoneButton day={d} />
+                )}
+              </>
             ) : (
               <div className="cnote">
                 <p>Tu šiame kalendoriuje nedalyvauji, tik vertini.</p>

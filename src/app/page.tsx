@@ -5,6 +5,7 @@ import {
   catchUpDays,
   dayOpen,
   dayUnlocked,
+  finishWord,
   FIRST_SCORED_DAY,
   handedIn,
   isPlayer,
@@ -122,7 +123,7 @@ export default async function Home() {
                 {plays && (
                   <Link className="btn fill big" href={`/diena/${behind ? todo : t}`}>
                     {behind
-                      ? `Pirmiausia pateik ${todo}-ą dieną`
+                      ? `Pirmiausia ${finishWord(todo)} ${todo}-ą dieną`
                       : mine || !scoredToday
                         ? "Atidaryti užduotį"
                         : "Pradėti kurti"}
@@ -154,12 +155,21 @@ export default async function Home() {
               )}
               {behind && (
                 <p className="note">
-                  Šiandienos dienos darbą galėsi pateikti, kai pateiksi {todo}-ą dieną. Dienos atsidaro po vieną.
+                  Šiandienos dienos užduotį galėsi daryti, kai {isScoredDay(todo) ? "pateiksi" : "atliksi"} {todo}-ą
+                  dieną. Dienos atsidaro po vieną.
                 </p>
               )}
               {catchUp.length > 0 && (
                 <p className="catchup">
-                  <b>{catchUp.length === 1 ? "Dar gali pateikti dieną:" : "Dar gali pateikti dienas:"}</b>{" "}
+                  <b>
+                    {catchUp.every((d) => !isScoredDay(d))
+                      ? catchUp.length === 1
+                        ? "Dar gali atlikti dieną:"
+                        : "Dar gali atlikti dienas:"
+                      : catchUp.length === 1
+                        ? "Dar gali pateikti dieną:"
+                        : "Dar gali pateikti dienas:"}
+                  </b>{" "}
                   {catchUp.map((d, i) => (
                     <span key={d}>
                       {i > 0 && ", "}
@@ -168,7 +178,7 @@ export default async function Home() {
                       </Link>
                     </span>
                   ))}
-                  . Dieną galima pateikti, kol tėvai jos neįvertino.
+                  {catchUp.some(isScoredDay) ? ". Dieną galima pateikti, kol tėvai jos neįvertino." : "."}
                 </p>
               )}
             </>
@@ -196,7 +206,7 @@ export default async function Home() {
                     href={`/diena/${d}`}
                     title={
                       dayOpen(d, s, now)
-                        ? `${WK[w]}, gruodžio ${d}: pirma pateik ${d - 1}-ą dieną`
+                        ? `${WK[w]}, gruodžio ${d}: pirma ${finishWord(d - 1)} ${d - 1}-ą dieną`
                         : `${WK[w]}, gruodžio ${d}: dar užrakinta`
                     }
                   >

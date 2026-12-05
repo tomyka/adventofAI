@@ -93,31 +93,35 @@ test("notHandedIn: players without a hand-in that day, in order", () => {
 /* 8 December 2026: days 1 to 8 have their date; scoring starts on day 6 (R-34) */
 const NOW8 = new Date("2026-12-08T10:00:00Z");
 
-test("handInOpen: a scored day that has opened takes hand-ins until it is scored (R-34)", () => {
+test("handInOpen: an open day takes hand-ins until it is scored; days 1 to 5 stay open for the done marker (R-34)", () => {
   assert.equal(handInOpen(7, S, NOW8, []), true);
   assert.equal(handInOpen(7, S, NOW8, [ev(7, {})]), false, "scored");
   assert.equal(handInOpen(9, S, NOW8, []), false, "not open yet");
-  assert.equal(handInOpen(2, S, NOW8, []), false, "days 1 to 5 carry the task only");
+  assert.equal(handInOpen(2, S, NOW8, []), true, "an unscored day is never closed by scoring");
 });
 
-test("catchUpDays: the first open, unscored day this person has not handed in (R-33, R-34)", () => {
+test("catchUpDays: the first open, unscored day this person has not done, days 1 to 5 included (R-33, R-34)", () => {
   const evals = [ev(6, { a: [3, 3, 3, 3] })];
-  assert.deepEqual(catchUpDays(S, NOW8, evals, [st(7, "a")], "a"), [8]);
-  assert.deepEqual(catchUpDays(S, NOW8, evals, [], "b"), [7], "day 8 waits for day 7");
+  const first5 = (id: string) => range(1, 5).map((d) => st(d, id));
+  assert.deepEqual(catchUpDays(S, NOW8, evals, [...first5("a"), st(7, "a")], "a"), [8]);
+  assert.deepEqual(catchUpDays(S, NOW8, evals, first5("b"), "b"), [7], "day 8 waits for day 7");
   assert.deepEqual(
     catchUpDays({ ...S, unlock_all: true }, NOW8, evals, [], "b"),
-    [7, 8, ...range(9, 24)],
+    [1, 2, 3, 4, 5, 7, 8, ...range(9, 24)],
     "test switch",
   );
-  assert.deepEqual(catchUpDays(S, NOW8, [], [], "b"), [6], "day 6 needs only its date, and days 1 to 5 are never owed");
+  assert.deepEqual(catchUpDays(S, NOW8, [], [], "b"), [1], "days go one by one from day 1, the unscored ones too");
+  assert.deepEqual(catchUpDays(S, NOW8, [], first5("b"), "b"), [6], "day 6 follows day 5 like every day");
 });
 
 const range = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
 
-test("dayUnlocked: the date counts, and from day 7 the day before as well (R-33, R-34)", () => {
+test("dayUnlocked: the date and the day before both count, on unscored days too (R-33, R-34)", () => {
   const none: Evaluation[] = [];
   assert.equal(dayUnlocked(1, S, NOW8, none, [], "b"), true, "day 1 needs only its date");
-  assert.equal(dayUnlocked(6, S, NOW8, none, [], "b"), true, "the first scored day needs only its date");
+  assert.equal(dayUnlocked(2, S, NOW8, none, [], "b"), false, "day 1 is not done, though day 2 is not scored");
+  assert.equal(dayUnlocked(2, S, NOW8, none, [st(1, "b")], "b"), true, "day 1 marked done");
+  assert.equal(dayUnlocked(6, S, NOW8, none, [], "b"), false, "day 6 follows day 5 like every day");
   assert.equal(dayUnlocked(7, S, NOW8, none, [], "b"), false, "day 6 is not done");
   assert.equal(dayUnlocked(7, S, NOW8, none, [st(6, "b")], "b"), true, "day 6 handed in");
   assert.equal(dayUnlocked(7, S, NOW8, none, [st(6, "a")], "b"), false, "someone else's hand-in does not count");
