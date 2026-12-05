@@ -1682,6 +1682,15 @@ a.dl:not(.on):hover {
   gap: 14px;
   border-top: 1px solid var(--line);
 }
+/* days 1 to 5 (R-34): the task and the Gemini button, no column with hand-ins */
+.day.free {
+  grid-template-columns: 240px minmax(0, 1fr);
+}
+.day.free .dmain {
+  border-right: 0;
+  overflow-y: auto;
+  max-width: 920px;
+}
 .day.big {
   grid-template-columns: 210px minmax(0, 1fr);
 }

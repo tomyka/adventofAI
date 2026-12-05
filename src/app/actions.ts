@@ -5,7 +5,7 @@ import { getFamily } from "@/lib/family";
 import { supabaseServer } from "@/lib/supabase/server";
 import { CR } from "@/lib/content";
 import { LETTER_MAX, ranksFor, splitLetter } from "@/lib/letter";
-import { missingScores, missingScoresMessage, players, TEAM_DAY } from "@/lib/game";
+import { isScoredDay, missingScores, missingScoresMessage, players, TEAM_DAY } from "@/lib/game";
 
 /* Server actions can be called by anyone with a direct POST, so each one checks who is calling.
    Row level security in the database is the second, independent check. */
@@ -49,6 +49,8 @@ export async function submitWork(day: number, input: z.input<typeof Work>) {
   return run(async () => {
     const f = await member();
     const d = Day.parse(day);
+    /* R-34: days 1 to 5 carry the task only */
+    if (!isScoredDay(d)) return bad("Šios dienos pateikti nereikia.");
     const w = Work.safeParse(input);
     if (!w.success) return bad(w.error.issues[0]?.message ?? "Netinkami duomenys.");
     const v = w.data;
@@ -110,6 +112,7 @@ export async function saveEvaluation(
   return run(async () => {
     const f = await admin();
     const d = Day.parse(day);
+    if (!isScoredDay(d)) return bad("Šios dienos nevertiname.");
     const p = z
       .object({
         sc: z.record(z.uuid(), z.array(Score.nullable()).length(CR.length)),

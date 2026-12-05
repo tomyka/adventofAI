@@ -20,9 +20,17 @@ test("a female elf is called elfė", () => {
 });
 
 test("the bonus says what it is worth, doubled on the last day", () => {
-  assert.match(text(1), /Premija \(\+2 taškai\): /);
+  assert.match(text(6), /Premija \(\+2 taškai\): /);
   assert.match(text(24), /Premija \(\+4 taškai\): /);
-  assert.doesNotMatch(text(1), /Bonus/);
+  assert.doesNotMatch(text(6), /Bonus/);
+});
+
+test("days 1 to 5 are not scored, so their text has no hand-in and no bonus (R-34)", () => {
+  for (const d of [1, 2, 3, 4, 5]) {
+    assert.doesNotMatch(text(d), /Premija|Ką reikia pateikti/, `day ${d}`);
+    assert.match(text(d), /Užduotis: .+\n\nPirmoji mano žinutė: /, `day ${d}`);
+  }
+  assert.match(text(6), /Ką reikia pateikti: /);
 });
 
 test("the language day names the player's own language everywhere, with no placeholder left (R-27)", () => {

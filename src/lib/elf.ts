@@ -1,5 +1,5 @@
 import { ELVES, ST, ename } from "./content.ts";
-import { bonusPoints, taskFor } from "./game.ts";
+import { bonusPoints, isScoredDay, taskFor } from "./game.ts";
 
 /* Instructions for the shared Gemini skill, for days done in the Gemini app. */
 export const gemText = () =>
@@ -9,10 +9,9 @@ export const gemText = () =>
 export const dayText = (d: number, name: string, memberId: string, seasonYear: number) => {
   const x = taskFor(d, memberId, seasonYear),
     elf = ST[d - 1][0];
+  /* R-34: days 1 to 5 are not scored, so their text has no hand-in and no bonus */
+  const scoring = isScoredDay(d) ? `\nKą reikia pateikti: ${x.r}\nPremija (+${bonusPoints(d)} taškai): ${x.b}\n` : "\n";
   return `Labas! Mano vardas: ${name}. Šiandien ${d} diena, budi ${ELVES[elf].w} ${ename(elf)}. Tema: „${x.t}“.
-Užduotis: ${x.k}
-Ką reikia pateikti: ${x.r}
-Premija (+${bonusPoints(d)} taškai): ${x.b}
-
+Užduotis: ${x.k}${scoring}
 Pirmoji mano žinutė: ${x.p}`;
 };

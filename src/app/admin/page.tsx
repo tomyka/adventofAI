@@ -2,7 +2,7 @@ import Link from "next/link";
 import { adminMembers, requireAdmin } from "@/lib/family";
 import { supabaseServer } from "@/lib/supabase/server";
 import { D } from "@/lib/content";
-import { handedIn, notHandedIn, players, treatsGiven, treatsLeft, winners } from "@/lib/game";
+import { handedIn, isScoredDay, notHandedIn, piecesBack, players, treatsGiven, treatsLeft, winners } from "@/lib/game";
 import { gemText } from "@/lib/elf";
 import type { Submission } from "@/lib/types";
 import { HandedIn } from "@/components/HandedIn";
@@ -27,7 +27,8 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
   if (error) throw new Error("Nepavyko įkelti pateikimų.");
   const subs = (data ?? []) as Submission[];
 
-  const days = [...new Set(subs.map((v) => v.day))].sort((a, b) => a - b);
+  /* R-34: days 1 to 5 are not scored, so they are not in the queue even if someone handed one in earlier */
+  const days = [...new Set(subs.map((v) => v.day))].filter(isScoredDay).sort((a, b) => a - b);
   const waiting = days.filter((d) => !f.evals.some((e) => e.day === d));
   const scored = days.filter((d) => f.evals.some((e) => e.day === d));
   const left = Object.fromEntries(treatsLeft(f.settings.treats, f.evals).map((t) => [t.n, t.left]));
@@ -150,7 +151,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
           <Members members={members} meId={f.me.id} />
           <Treats treats={f.settings.treats} left={left} />
           <SettingsForm s={f.settings} skillText={gemText()} />
-          <LetterForm text={letter} revealed={f.evals.length} />
+          <LetterForm text={letter} revealed={piecesBack(f.evals.length)} />
         </div>
       </div>
     </section>

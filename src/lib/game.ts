@@ -126,13 +126,23 @@ export const missingScores = (
 export const missingScoresMessage = (names: string[]) =>
   `Trūksta balų: ${names.join(", ")}. Įvertinkite visus kriterijus.`;
 
-/* R-4: a day takes hand-ins and edits from the day it opens until it is scored */
+/* R-34: days 1 to 5 carry the task only; hand-in and scoring start with this day. The database has the same
+   number in first_scored_day(). */
+export const FIRST_SCORED_DAY = 6;
+export const isScoredDay = (day: number) => day >= FIRST_SCORED_DAY;
+
+/* R-21, R-34: the first scored day also brings back the pieces of the unscored days, so the letter is whole on day 24 */
+export const piecesBack = (scoredDays: number) =>
+  scoredDays > 0 ? Math.min(D.length, scoredDays + FIRST_SCORED_DAY - 1) : 0;
+
+/* R-4: a day takes hand-ins and edits from the day it opens until it is scored (R-34: only scored days) */
 export const handInOpen = (day: number, s: Settings, now: Date, evals: Evaluation[]) =>
-  dayOpen(day, s, now) && !evals.some((e) => e.day === day);
+  isScoredDay(day) && dayOpen(day, s, now) && !evals.some((e) => e.day === day);
 
 /* R-33: a day takes a new hand-in when its date has come AND the day before is done: handed in, or closed by scoring
-   (then it counts as missed, so nobody is stuck). Day 1 needs only its date. unlock_all, the admin's test switch,
-   skips the order as it skips the date. The database enforces the same rule in day_unlocked(). */
+   (then it counts as missed, so nobody is stuck). Days up to the first scored day need only their date (R-34).
+   unlock_all, the admin's test switch, skips the order as it skips the date. The database enforces the same rule
+   in day_unlocked(). */
 export const dayUnlocked = (
   day: number,
   s: Settings,
@@ -142,7 +152,8 @@ export const dayUnlocked = (
   memberId: string,
 ) =>
   s.unlock_all ||
-  (dayOpen(day, s, now) && (day === 1 || handedIn(status, day - 1, memberId) || evals.some((e) => e.day === day - 1)));
+  (dayOpen(day, s, now) &&
+    (day <= FIRST_SCORED_DAY || handedIn(status, day - 1, memberId) || evals.some((e) => e.day === day - 1)));
 
 /* the days this person can hand in right now: with the order rule that is the first one they have not done */
 export const catchUpDays = (s: Settings, now: Date, evals: Evaluation[], status: Status[], memberId: string) =>

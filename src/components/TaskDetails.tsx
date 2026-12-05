@@ -1,5 +1,5 @@
 import { CATS } from "@/lib/content";
-import { bonusPoints, taskFor } from "@/lib/game";
+import { bonusPoints, isScoredDay, taskFor } from "@/lib/game";
 import { WK, weekday } from "@/lib/dates";
 
 /* The task of one day as this member sees it (the language day has their own language):
@@ -35,19 +35,22 @@ export function TaskDetails({
         <p className="task" style={{ margin: 0 }}>
           <b>Užduotis:</b> {x.k}
         </p>
-        <div className="goal">
-          <p>
-            <b>Ką pateikti:</b> {x.r}
-          </p>
-          <p>
-            <b>Premija +{bonusPoints(day)}:</b> {x.b}
-          </p>
-          {canEdit && (
+        {/* R-34: days 1 to 5 are the task only, nothing to hand in and nothing scored */}
+        {isScoredDay(day) && (
+          <div className="goal">
             <p>
-              <b>Pateikti ir pataisyti galima,</b> kol diena neįvertinta, net jei ji jau praėjo.
+              <b>Ką pateikti:</b> {x.r}
             </p>
-          )}
-        </div>
+            <p>
+              <b>Premija +{bonusPoints(day)}:</b> {x.b}
+            </p>
+            {canEdit && (
+              <p>
+                <b>Pateikti ir pataisyti galima,</b> kol diena neįvertinta, net jei ji jau praėjo.
+              </p>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

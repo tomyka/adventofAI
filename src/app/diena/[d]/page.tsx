@@ -12,6 +12,7 @@ import {
   handInOpen,
   handedIn,
   isPlayer,
+  isScoredDay,
   joinedLater,
   place,
   players,
@@ -91,7 +92,7 @@ export default async function DayPage({ params }: { params: Promise<{ d: string 
           >
             <b>{n}</b>
             <span>{y.t}</span>
-            <i className={won ? "w" : handedIn(f.status, n, me.id) ? "s" : ""} />
+            <i className={won ? "w" : handedIn(f.status, n, me.id) ? "s" : ""} />{" "}
           </Link>
         );
       })}
@@ -134,6 +135,30 @@ export default async function DayPage({ params }: { params: Promise<{ d: string 
       </section>
     );
   }
+
+  /* R-34: days 1 to 5 are the task only: no hand-in, no scoring, no column with other players' work */
+  if (!isScoredDay(d))
+    return (
+      <section className="view day free" aria-label="Kurti">
+        {dayList}
+        <div className="dmain">
+          <TaskDetails day={d} seasonYear={s.season_year} memberId={me.id} canEdit={false} />
+          <div className="chat">
+            {plays ? (
+              <GeminiPanel
+                text={dayText(d, me.name, me.id, s.season_year)}
+                url={s.skill_url || GEMAPP}
+                scored={false}
+              />
+            ) : (
+              <div className="cnote">
+                <p>Tu šiame kalendoriuje nedalyvauji, tik vertini.</p>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+    );
 
   const x = taskFor(d, me.id, s.season_year),
     e = f.evals.find((v) => v.day === d),
@@ -240,7 +265,7 @@ export default async function DayPage({ params }: { params: Promise<{ d: string 
               <p>Ši diena jau įvertinta. Taškus ir laimėtoją rasi skiltyje „Rezultatas“.</p>
             </div>
           ) : (
-            <GeminiPanel text={dayText(d, me.name, me.id, s.season_year)} url={s.skill_url || GEMAPP} />
+            <GeminiPanel text={dayText(d, me.name, me.id, s.season_year)} url={s.skill_url || GEMAPP} scored />
           )}
         </div>
       </div>

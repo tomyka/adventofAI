@@ -5,9 +5,12 @@ import {
   catchUpDays,
   dayOpen,
   dayUnlocked,
+  FIRST_SCORED_DAY,
   handedIn,
   isPlayer,
+  isScoredDay,
   joinedLater,
+  piecesBack,
   players,
   score,
   taskFor,
@@ -85,6 +88,8 @@ export default async function Home() {
       "dar nepateikė"
     );
   const mine = t ? handedIn(f.status, t, f.me.id) : false;
+  /* R-34: days 1 to 5 are the task only: nothing to hand in, nobody scored */
+  const scoredToday = isScoredDay(t);
   const plays = isPlayer(f.me);
   /* R-33: days go one by one. `todo` is the first day this person can hand in now; a day takes hand-ins until it is scored */
   const todo = plays ? catchUpDays(s, now, f.evals, f.status, f.me.id)[0] : undefined;
@@ -116,7 +121,11 @@ export default async function Home() {
               <div className="acts">
                 {plays && (
                   <Link className="btn fill big" href={`/diena/${behind ? todo : t}`}>
-                    {behind ? `Pirmiausia pateik ${todo}-ą dieną` : mine ? "Peržiūrėti savo darbą" : "Pradėti kurti"}
+                    {behind
+                      ? `Pirmiausia pateik ${todo}-ą dieną`
+                      : mine || !scoredToday
+                        ? "Atidaryti užduotį"
+                        : "Pradėti kurti"}
                   </Link>
                 )}
                 {last > 0 && (
@@ -138,9 +147,11 @@ export default async function Home() {
               <p>
                 <b>Užduotis:</b> {x.k}
               </p>
-              <p>
-                <b>Pateik:</b> {x.r}
-              </p>
+              {scoredToday && (
+                <p>
+                  <b>Pateik:</b> {x.r}
+                </p>
+              )}
               {behind && (
                 <p className="note">
                   Šiandienos dienos darbą galėsi pateikti, kai pateiksi {todo}-ą dieną. Dienos atsidaro po vieną.
@@ -232,7 +243,7 @@ export default async function Home() {
                       <small>
                         {st.p} tšk. · pergalės: {st.w} · skanėstai: {st.tr}
                       </small>
-                      {x && <small>Šiandien: {state(m)}</small>}
+                      {x && scoredToday && <small>Šiandien: {state(m)}</small>}
                     </div>
                   </div>
                 );
@@ -250,11 +261,19 @@ export default async function Home() {
           <li>Pateik nuorodą į darbą arba trumpai aprašyk, ką sukūrei.</li>
           <li>Tėvai įvertina. Kas surenka daugiausia taškų, laimi dieną ir suka skanėstų ratą.</li>
           <li>Komandos dieną ({TEAM_DAY} d.) laimi visi, kas pateikė darbą, ir kiekvienas suka ratą po vieną kartą.</li>
+          <li>
+            Pirmąsias {FIRST_SCORED_DAY - 1} dienas tik išbandai užduotis. Pateikti ir taškai prasideda nuo{" "}
+            {FIRST_SCORED_DAY} dienos.
+          </li>
         </ol>
       </aside>
       <aside className="box letbox">
         <h3>Suplėšytas laiškas Kalėdų Seneliui</h3>
-        <Letter pieces={await getRevealed(f.evals.length)} revealed={f.evals.length} admin={f.admin} />
+        <Letter
+          pieces={await getRevealed(piecesBack(f.evals.length))}
+          revealed={piecesBack(f.evals.length)}
+          admin={f.admin}
+        />
       </aside>
     </section>
   );

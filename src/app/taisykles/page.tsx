@@ -1,6 +1,6 @@
 import { requireMember } from "@/lib/family";
 import { CR, D } from "@/lib/content";
-import { BONUS, bonusPoints, TEAM_DAY, treatsLeft } from "@/lib/game";
+import { BONUS, bonusPoints, FIRST_SCORED_DAY, TEAM_DAY, treatsLeft } from "@/lib/game";
 import { RULES } from "@/lib/rules";
 
 const DOUBLE_DAY = D.findIndex((x) => x.dbl) + 1;
@@ -26,6 +26,10 @@ export default async function Rules() {
         <div className="wrap">
           <h2>Kaip skiriami taškai</h2>
           <ol className="rules">
+            <li>
+              <b>Taškai prasideda nuo {FIRST_SCORED_DAY} dienos.</b> Pirmąsias {FIRST_SCORED_DAY - 1} dienas tik
+              išbandai užduotis: jų pateikti nereikia ir taškų už jas nėra.
+            </li>
             <li>
               <b>{CR.length} dalykai, kiekvienas nuo 1 iki 5 taškų.</b> Tėvai kiekvieną pateiktą darbą vertina pagal:{" "}
               {CR.map((c) => `„${c}“`).join(", ")}.

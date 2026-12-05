@@ -1,6 +1,6 @@
 import { requireMember } from "@/lib/family";
 import { ELVES } from "@/lib/content";
-import { players } from "@/lib/game";
+import { FIRST_SCORED_DAY, piecesBack, players } from "@/lib/game";
 import { ElfMini } from "@/components/ElfMini";
 import { Letter } from "@/components/Letter";
 import { getRevealed } from "@/lib/letter-data";
@@ -11,7 +11,8 @@ const crew = (n: string[]) =>
 
 export default async function Story() {
   const f = await requireMember();
-  const pieces = await getRevealed(f.evals.length);
+  const back = piecesBack(f.evals.length);
+  const pieces = await getRevealed(back);
   return (
     <section className="band" aria-label="Istorija">
       <div className="wrap">
@@ -48,14 +49,15 @@ export default async function Story() {
             </p>
             <p>
               Todėl elfams reikia žmonių. Kūrėjų komanda: <b>{crew(players(f.members).map((m) => m.name))}</b>.
-              Kiekviena įvertinta diena grąžina vieną laiško skiautę. Skiautės grįžta ne iš eilės, todėl spėliokite,
-              kokių žodžių trūksta. Kas laimėjo dieną, suka skanėstų ratą. Per Kūčias, kai grįš visos skiautės, laišką
-              perskaitysime visi kartu.
+              Pirmąsias {FIRST_SCORED_DAY - 1} dienas tik išbandome užduotis, o nuo {FIRST_SCORED_DAY} dienos kiekviena
+              įvertinta diena grąžina vieną laiško skiautę. Pirmas vertinimas grąžina ir pirmųjų dienų skiautes.
+              Skiautės grįžta ne iš eilės, todėl spėliokite, kokių žodžių trūksta. Kas laimėjo dieną, suka skanėstų
+              ratą. Per Kūčias, kai grįš visos skiautės, laišką perskaitysime visi kartu.
             </p>
           </div>
           <aside className="box letbox">
             <h3>Suplėšytas laiškas</h3>
-            <Letter pieces={pieces} revealed={f.evals.length} admin={f.admin} />
+            <Letter pieces={pieces} revealed={back} admin={f.admin} />
           </aside>
         </div>
         <div className="cast">

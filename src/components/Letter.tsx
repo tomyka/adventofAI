@@ -61,7 +61,7 @@ export function Letter({ pieces, revealed, admin }: { pieces: Piece[]; revealed:
     pieces.length > 0
       ? null
       : revealed === 0
-        ? "Pirmoji skiautė grįš, kai bus įvertinta pirmoji diena."
+        ? "Pirmosios skiautės grįš, kai bus įvertinta pirmoji diena."
         : admin
           ? "Laiškas dar neparašytas. Parašykite jį Admin skiltyje."
           : "Laiškas dar laukia rašytojo.";

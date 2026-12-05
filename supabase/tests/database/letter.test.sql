@@ -1,4 +1,5 @@
--- Secret letter to Santa: participants read only the pieces that have come back. Run with `supabase test db`.
+-- Secret letter to Santa: participants read only the pieces that have come back. The first scored day also brings
+-- back the five pieces of the unscored days 1 to 5 (R-34). Run with `supabase test db`.
 begin;
 select plan(14);
 
@@ -8,7 +9,7 @@ insert into public.members (id, email, name, plays, is_admin) values
   ('00000000-0000-0000-0000-00000000000a', 'tata@x.lt', 'Tėtis', false, true),
   ('00000000-0000-0000-0000-00000000000b', 'p@x.lt', 'Kajus', true, false);
 delete from public.letter_pieces;
--- piece i comes back as the (25 - i)th, so the first pieces revealed are pieces 24 and 23;
+-- piece i comes back as the (25 - i)th, so the first pieces revealed are pieces 24, 23 and so on;
 -- piece 12 is left out so a participant can try to add a valid row
 insert into public.letter_pieces (piece, text, rank)
   select i, 'žodis' || i || ' ', 25 - i from generate_series(1, 24) i where i <> 12;
@@ -22,12 +23,12 @@ set local role authenticated;
 select pg_temp.as_user('p@x.lt');
 select is((select count(*) from public.letter_pieces)::int, 0, 'no scored day: participant sees no piece');
 reset role;
-insert into public.evaluations (day, scores) values (1, '{}'), (2, '{}');
+insert into public.evaluations (day, scores) values (6, '{}'), (7, '{}');
 set local role authenticated;
 select pg_temp.as_user('p@x.lt');
-select is((select count(*) from public.letter_pieces)::int, 2, 'two scored days: participant sees two pieces');
-select is((select array_agg(piece order by piece) from public.letter_pieces), array[23, 24], 'only the pieces with the lowest ranks');
-select is(public.letter_revealed(), 2, 'revealed count is the number of scored days');
+select is((select count(*) from public.letter_pieces)::int, 7, 'two scored days: participant sees seven pieces (two plus the five of days 1 to 5)');
+select is((select array_agg(piece order by piece) from public.letter_pieces), array[18, 19, 20, 21, 22, 23, 24], 'only the pieces with the lowest ranks');
+select is(public.letter_revealed(), 7, 'revealed count is the scored days plus the five of days 1 to 5');
 select throws_ok($$insert into public.letter_pieces (piece, text, rank) values (12, 'apgaulė', 13)$$, '42501', null, 'participant cannot add a piece');
 select throws_ok($$truncate public.letter_pieces$$, '42501', null, 'participant cannot empty the letter');
 update public.letter_pieces set text = 'apgaulė' where piece = 24;
