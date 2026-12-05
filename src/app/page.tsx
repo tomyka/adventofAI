@@ -25,6 +25,7 @@ import { Avatar } from "@/components/Avatar";
 import { ElfMini } from "@/components/ElfMini";
 import { Snow } from "@/components/Snow";
 import { Letter } from "@/components/Letter";
+import { TOOLS, forTool } from "@/lib/tool";
 import { getRevealed } from "@/lib/letter-data";
 import { Welcome } from "@/components/Welcome";
 
@@ -73,7 +74,7 @@ export default async function Home() {
         .join(", ")
     : "";
 
-  const x = t ? taskFor(t, f.me.id, s.season_year) : null,
+  const x = t ? taskFor(t, f.me.id, s.season_year, f.me.ai_tool) : null,
     e = t ? ev(t) : undefined,
     win = t ? winners(e, t, ps, f.status) : [];
   const state = (m: (typeof ps)[number]) =>
@@ -142,7 +143,7 @@ export default async function Home() {
                     <span className="ai">AI</span>
                     {ELVES[ST[t - 1][0]].n}:
                   </b>{" "}
-                  „{ST[t - 1][1]}“
+                  „{forTool(ST[t - 1][1], f.me.ai_tool)}“
                 </p>
               </div>
               <p>
@@ -219,7 +220,7 @@ export default async function Home() {
                   key={d}
                   className={"sd" + (d === t ? " t" : "") + (ww.length ? " won" : "") + we}
                   href={`/diena/${d}`}
-                  title={`${d}. ${d0.t}`}
+                  title={`${d}. ${forTool(d0.t, f.me.ai_tool)}`}
                 >
                   <b>{d}</b>
                   <span>
@@ -267,7 +268,7 @@ export default async function Home() {
       <aside className="box howto" aria-label="Kaip žaisti">
         <h3>Kaip žaisti</h3>
         <ol>
-          <li>Atlik dienos užduotį Gemini programėlėje.</li>
+          <li>Atlik dienos užduotį {TOOLS[f.me.ai_tool].name} programėlėje.</li>
           <li>Pateik nuorodą į darbą arba trumpai aprašyk, ką sukūrei.</li>
           <li>Tėvai įvertina. Kas surenka daugiausia taškų, laimi dieną ir suka skanėstų ratą.</li>
           <li>Komandos dieną ({TEAM_DAY} d.) laimi visi, kas pateikė darbą, ir kiekvienas suka ratą po vieną kartą.</li>

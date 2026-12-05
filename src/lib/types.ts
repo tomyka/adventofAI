@@ -1,3 +1,5 @@
+import type { AiTool } from "./tool";
+
 /* What every member may read about the family (#10): no emails, no roles. */
 export type Member = {
   id: string;
@@ -6,6 +8,8 @@ export type Member = {
   hidden: boolean;
   sort: number;
   created_at: string;
+  /* R-36: the AI tool this member uses; the admin sets it */
+  ai_tool: AiTool;
 };
 /* A full row, read only by an admin through admin_members(). */
 export type AdminMember = Member & { email: string; is_admin: boolean };

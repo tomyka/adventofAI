@@ -98,7 +98,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
                     {v.what && <p style={{ margin: 0, whiteSpace: "pre-wrap" }}>{v.what}</p>}
                     {v.prompt && (
                       <p className="note" style={{ margin: 0 }}>
-                        Žinutė Gemini: {v.prompt}
+                        Pirma žinutė: {v.prompt}
                       </p>
                     )}
                   </>

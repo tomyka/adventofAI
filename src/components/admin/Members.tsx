@@ -3,6 +3,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { addMember, updateMember, type Result } from "@/app/actions";
 import type { AdminMember } from "@/lib/types";
+import type { AiTool } from "@/lib/tool";
 
 const ADMIN_WARN =
   "Administratorius vertina dienas, mato visų darbus dar prieš vertinimą ir keičia visus nustatymus. Tikrai suteikti šias teises?";
@@ -30,6 +31,9 @@ export function Members({ members, meId }: { members: AdminMember[]; meId: strin
           <b>Žaidžia:</b> atlieka užduotis ir rodomas taškų lentelėje. Nuėmus varnelę, žmogus vis tiek gali prisijungti,
           bet dingsta iš taškų lentelės ir dienų rezultatų. Dienų laimėtojai tada skaičiuojami be šio žmogaus. Taškai
           neištrinami: uždėjus varnelę, jie vėl matomi.
+        </p>
+        <p style={{ margin: 0 }}>
+          <b>Programa:</b> Gemini arba ChatGPT. Pasirinkus ChatGPT, žmogui visi tekstai ir mygtukai kalba apie ChatGPT.
         </p>
         <p style={{ margin: 0 }}>
           <b>Admin:</b> vertina dienas, mato visų darbus dar prieš vertinimą ir keičia nustatymus.
@@ -129,14 +133,35 @@ function Row({
 }: {
   m: AdminMember;
   self: boolean;
-  onSave: (v: { name: string; plays: boolean; is_admin: boolean; hidden: boolean }) => Promise<boolean>;
+  onSave: (v: {
+    name: string;
+    plays: boolean;
+    is_admin: boolean;
+    hidden: boolean;
+    ai_tool?: AiTool;
+  }) => Promise<boolean>;
 }) {
-  const [v, setV] = useState({ name: m.name, plays: m.plays, is_admin: m.is_admin, hidden: m.hidden });
+  /* before migration 20261206120000_ai_tool.sql the row has no ai_tool: it counts as Gemini */
+  const tool0: AiTool = m.ai_tool ?? "gemini";
+  const [v, setV] = useState({
+    name: m.name,
+    plays: m.plays,
+    is_admin: m.is_admin,
+    hidden: m.hidden,
+    ai_tool: tool0,
+  });
   const [confirming, setConfirming] = useState(false);
-  const dirty = v.name !== m.name || v.plays !== m.plays || v.is_admin !== m.is_admin || v.hidden !== m.hidden;
+  const dirty =
+    v.name !== m.name ||
+    v.plays !== m.plays ||
+    v.is_admin !== m.is_admin ||
+    v.hidden !== m.hidden ||
+    v.ai_tool !== tool0;
   const save = async () => {
     setConfirming(false);
-    await onSave(v);
+    /* the tool is sent only when it changed, so everything else saves even before the column exists */
+    const { ai_tool, ...rest } = v;
+    await onSave(ai_tool !== tool0 ? { ...rest, ai_tool } : rest);
   };
   return (
     <div className="wrow" style={{ flexWrap: "wrap", opacity: m.hidden ? 0.6 : 1 }}>
@@ -153,6 +178,17 @@ function Row({
       <label className="chk">
         <input type="checkbox" checked={v.plays} onChange={(e) => setV({ ...v, plays: e.target.checked })} />
         Žaidžia
+      </label>
+      <label className="chk">
+        Programa:{" "}
+        <select
+          value={v.ai_tool}
+          onChange={(e) => setV({ ...v, ai_tool: e.target.value === "chatgpt" ? "chatgpt" : "gemini" })}
+          aria-label={`${m.email} dirbtinio intelekto programa`}
+        >
+          <option value="gemini">Gemini</option>
+          <option value="chatgpt">ChatGPT</option>
+        </select>
       </label>
       <label className="chk">
         <input

@@ -1,6 +1,7 @@
 import { CATS } from "@/lib/content";
 import { bonusPoints, isScoredDay, taskFor } from "@/lib/game";
 import { WK, weekday } from "@/lib/dates";
+import type { AiTool } from "@/lib/tool";
 
 /* The task of one day as this member sees it (the language day has their own language):
    shown on the open day page, and to an admin on a day that is still locked. */
@@ -8,14 +9,16 @@ export function TaskDetails({
   day,
   seasonYear,
   memberId,
+  tool = "gemini",
   canEdit,
 }: {
   day: number;
   seasonYear: number;
   memberId: string;
+  tool?: AiTool;
   canEdit: boolean;
 }) {
-  const x = taskFor(day, memberId, seasonYear);
+  const x = taskFor(day, memberId, seasonYear, tool);
   return (
     <div className="taskd">
       <div className="dhead">

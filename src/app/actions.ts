@@ -5,6 +5,7 @@ import { getFamily } from "@/lib/family";
 import { supabaseServer } from "@/lib/supabase/server";
 import { CR } from "@/lib/content";
 import { LETTER_MAX, ranksFor, splitLetter } from "@/lib/letter";
+import type { AiTool } from "@/lib/tool";
 import { isScoredDay, missingScores, missingScoresMessage, players, TEAM_DAY } from "@/lib/game";
 
 /* Server actions can be called by anyone with a direct POST, so each one checks who is calling.
@@ -195,7 +196,7 @@ export async function addMember(input: { email: string; name: string; plays: boo
 
 export async function updateMember(
   id: string,
-  input: { name: string; plays: boolean; is_admin: boolean; hidden: boolean },
+  input: { name: string; plays: boolean; is_admin: boolean; hidden: boolean; ai_tool?: AiTool },
 ) {
   return run(async () => {
     const f = await admin();
@@ -203,7 +204,16 @@ export async function updateMember(
     const uid = z.uuid().safeParse(id);
     if (!uid.success) return bad("Nepavyko išsaugoti.");
     const target = uid.data.toLowerCase();
-    const v = z.object({ name: Name, plays: z.boolean(), is_admin: z.boolean(), hidden: z.boolean() }).safeParse(input);
+    /* ai_tool is sent only when the admin changed it (R-36), so saving a name works before the column exists */
+    const v = z
+      .object({
+        name: Name,
+        plays: z.boolean(),
+        is_admin: z.boolean(),
+        hidden: z.boolean(),
+        ai_tool: z.enum(["gemini", "chatgpt"]).optional(),
+      })
+      .safeParse(input);
     if (!v.success) return bad("Patikrinkite vardą.");
     if (target === f.me.id.toLowerCase() && (!v.data.is_admin || v.data.hidden))
       return bad("Savo administratoriaus teisių atimti negalima.");

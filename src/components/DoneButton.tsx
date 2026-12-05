@@ -10,7 +10,7 @@ export function DoneButton({ day }: { day: number }) {
   const [msg, setMsg] = useState("");
   return (
     <div className="cnote">
-      <p>Kai baigsi užduotį su Gemini, paspausk mygtuką. Tada atsidarys kita diena.</p>
+      <p>Kai baigsi užduotį, paspausk mygtuką. Tada atsidarys kita diena.</p>
       <button
         type="button"
         className="btn fill"

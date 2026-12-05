@@ -122,7 +122,7 @@ export function SubmitBox({
         <textarea value={v.what} placeholder={hint} onChange={(e) => setV({ ...v, what: e.target.value })} />
       </label>
       <label className="f">
-        Tavo geriausia žinutė Gemini (nebūtina)
+        Tavo geriausia žinutė (nebūtina)
         <textarea value={v.prompt} onChange={(e) => setV({ ...v, prompt: e.target.value })} />
       </label>
       <label className="chk">

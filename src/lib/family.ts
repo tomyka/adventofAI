@@ -15,6 +15,17 @@ export type Family = {
   status: Status[];
 };
 
+const MEMBER_COLUMNS = "id,name,plays,hidden,sort,created_at";
+
+/* R-36: the ai_tool column comes with migration 20261206120000_ai_tool.sql. Until it is applied, every member counts as
+   a Gemini user, so the app can be deployed before the migration. Remove this fallback once it is applied everywhere. */
+async function readMembers(sb: Awaited<ReturnType<typeof supabaseServer>>) {
+  const full = await sb.from("members").select(`${MEMBER_COLUMNS},ai_tool`).order("sort");
+  if (!full.error) return full;
+  const base = await sb.from("members").select(MEMBER_COLUMNS).order("sort");
+  return { ...base, data: base.data?.map((x) => ({ ...x, ai_tool: "gemini" })) ?? null };
+}
+
 /* Everything the pages need, read as the signed-in user: the database only returns what this person may see. */
 export const getFamily = cache(async (): Promise<Family | null> => {
   const sb = await supabaseServer();
@@ -22,7 +33,7 @@ export const getFamily = cache(async (): Promise<Family | null> => {
   const email = String(claims?.claims?.email ?? "").toLowerCase();
   if (!email) return null;
   const [m, s, e, st, id, adm] = await Promise.all([
-    sb.from("members").select("id,name,plays,hidden,sort,created_at").order("sort"),
+    readMembers(sb),
     sb.from("settings").select("season_year,unlock_all,skill_url,treats").maybeSingle(),
     sb.from("evaluations").select("day,scores,bonus,treats_won,treats_closed,evaluated_at"),
     sb.rpc("submission_status"),

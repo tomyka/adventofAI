@@ -27,6 +27,7 @@ import {
 } from "@/lib/game";
 import { WK, weekday } from "@/lib/dates";
 import { dayText } from "@/lib/elf";
+import { TOOLS, forTool } from "@/lib/tool";
 import type { Member, Submission } from "@/lib/types";
 import { DayListScroll } from "@/components/DayListScroll";
 import { TaskDetails } from "@/components/TaskDetails";
@@ -35,8 +36,6 @@ import { DoneButton } from "@/components/DoneButton";
 import { HandedIn } from "@/components/HandedIn";
 import { SubmitBox } from "@/components/SubmitBox";
 import { Wheel } from "@/components/Wheel";
-
-const GEMAPP = "https://gemini.google.com/app";
 
 export default async function DayPage({ params }: { params: Promise<{ d: string }> }) {
   const { d: raw } = await params;
@@ -49,6 +48,8 @@ export default async function DayPage({ params }: { params: Promise<{ d: string 
     me = f.me,
     ps = players(f.members),
     plays = isPlayer(me);
+  /* R-36: the admin's shared Gemini helper is only for Gemini players; a ChatGPT player opens ChatGPT */
+  const toolUrl = me.ai_tool === "gemini" ? s.skill_url || TOOLS.gemini.url : TOOLS[me.ai_tool].url;
   /* R-33: a day opens by its date AND when the day before is done; someone who does not play has nothing to hand in,
      so for them only the date counts. `todo` is the first day this person can hand in now. */
   const locked = (n: number) => (plays ? !dayUnlocked(n, s, now, f.evals, f.status, me.id) : !dayOpen(n, s, now));
@@ -90,10 +91,10 @@ export default async function DayPage({ params }: { params: Promise<{ d: string 
             className={"dl" + (n === d ? " on" : "") + (n === t ? " t" : "")}
             href={`/diena/${n}`}
             aria-current={n === d ? "page" : undefined}
-            title={`${n}. ${y.t}`}
+            title={`${n}. ${forTool(y.t, me.ai_tool)}`}
           >
             <b>{n}</b>
-            <span>{y.t}</span>
+            <span>{forTool(y.t, me.ai_tool)}</span>
             <i className={won ? "w" : handedIn(f.status, n, me.id) ? "s" : ""} />{" "}
           </Link>
         );
@@ -117,7 +118,7 @@ export default async function DayPage({ params }: { params: Promise<{ d: string 
                   ? `Ši diena dalyviams atsidarys gruodžio ${d} d. Iki tol užduotį mato tik administratoriai.`
                   : `Šią dieną galima pateikti tik pateikus ${d - 1}-ą dieną. Iki tol užduotį mato tik administratoriai.`}
               </p>
-              <TaskDetails day={d} seasonYear={s.season_year} memberId={me.id} canEdit={false} />
+              <TaskDetails day={d} seasonYear={s.season_year} memberId={me.id} tool={me.ai_tool} canEdit={false} />
             </>
           )}
           {!f.admin && (
@@ -144,14 +145,15 @@ export default async function DayPage({ params }: { params: Promise<{ d: string 
       <section className="view day free" aria-label="Kurti">
         {dayList}
         <div className="dmain">
-          <TaskDetails day={d} seasonYear={s.season_year} memberId={me.id} canEdit={false} />
+          <TaskDetails day={d} seasonYear={s.season_year} memberId={me.id} tool={me.ai_tool} canEdit={false} />
           <div className="chat">
             {plays ? (
               <>
                 <GeminiPanel
-                  text={dayText(d, me.name, me.id, s.season_year)}
-                  url={s.skill_url || GEMAPP}
+                  text={dayText(d, me.name, me.id, s.season_year, me.ai_tool)}
+                  url={toolUrl}
                   scored={false}
+                  tool={me.ai_tool}
                 />
                 {handedIn(f.status, d, me.id) ? (
                   <div className="cnote">
@@ -180,7 +182,7 @@ export default async function DayPage({ params }: { params: Promise<{ d: string 
       </section>
     );
 
-  const x = taskFor(d, me.id, s.season_year),
+  const x = taskFor(d, me.id, s.season_year, me.ai_tool),
     e = f.evals.find((v) => v.day === d),
     canEdit = handInOpen(d, s, now, f.evals);
 
@@ -194,7 +196,7 @@ export default async function DayPage({ params }: { params: Promise<{ d: string 
   const byId = new Map(((subs.data ?? []) as Submission[]).map((v) => [v.member_id, v]));
   const mine = byId.get(me.id) ?? null;
 
-  const task = <TaskDetails day={d} seasonYear={s.season_year} memberId={me.id} canEdit={canEdit} />;
+  const task = <TaskDetails day={d} seasonYear={s.season_year} memberId={me.id} tool={me.ai_tool} canEdit={canEdit} />;
 
   const view = (v: Submission) => (
     <>
@@ -206,7 +208,7 @@ export default async function DayPage({ params }: { params: Promise<{ d: string 
       {v.what && <p style={{ margin: 0, whiteSpace: "pre-wrap" }}>{v.what}</p>}
       {v.prompt && (
         <p className="note" style={{ margin: 0 }}>
-          Žinutė Gemini: {v.prompt}
+          Pirma žinutė: {v.prompt}
         </p>
       )}
     </>
@@ -285,7 +287,12 @@ export default async function DayPage({ params }: { params: Promise<{ d: string 
               <p>Ši diena jau įvertinta. Taškus ir laimėtoją rasi skiltyje „Rezultatas“.</p>
             </div>
           ) : (
-            <GeminiPanel text={dayText(d, me.name, me.id, s.season_year)} url={s.skill_url || GEMAPP} scored />
+            <GeminiPanel
+              text={dayText(d, me.name, me.id, s.season_year, me.ai_tool)}
+              url={toolUrl}
+              scored
+              tool={me.ai_tool}
+            />
           )}
         </div>
       </div>

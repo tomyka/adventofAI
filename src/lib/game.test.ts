@@ -24,6 +24,7 @@ const m = (id: string, sort: number, created_at = "2026-11-01T00:00:00Z"): Membe
   hidden: false,
   sort,
   created_at,
+  ai_tool: "gemini",
 });
 const A = m("a", 0),
   B = m("b", 1),

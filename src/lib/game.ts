@@ -1,4 +1,5 @@
 import { CR, D, LANGS, type Task } from "./content.ts";
+import { forTool, type AiTool } from "./tool.ts";
 import type { Evaluation, Member, Settings, Status, Treat } from "./types";
 
 /* R-27: on the language day each player gets one language, picked at random but the same every time they look.
@@ -9,14 +10,26 @@ export const languageFor = (memberId: string, seasonYear: number): string => {
   return LANGS[h % LANGS.length];
 };
 
-/* The day's task as this player sees it: the language day has the player's own language filled in. */
-export const taskFor = (day: number, memberId: string, seasonYear: number): Task => {
+/* The day's task as this player sees it: the language day has the player's own language filled in (R-27), and a player
+   who uses ChatGPT instead of Gemini gets the text for that tool (R-36). Gemini players get the text as it is. */
+export const taskFor = (day: number, memberId: string, seasonYear: number, tool: AiTool = "gemini"): Task => {
   const x = D[day - 1];
-  if (!x.lang) return x;
+  if (!x.lang && tool === "gemini") return x;
   const l = languageFor(memberId, seasonYear);
   const fill = (s: string) =>
-    s.split("{kalba}").join(`${l} kalba`).split("{kalbos}").join(`${l} kalbos`).split("{kalbą}").join(`${l} kalbą`);
-  return { ...x, k: fill(x.k), r: fill(x.r), b: fill(x.b), p: fill(x.p) };
+    forTool(
+      x.lang
+        ? s
+            .split("{kalba}")
+            .join(`${l} kalba`)
+            .split("{kalbos}")
+            .join(`${l} kalbos`)
+            .split("{kalbą}")
+            .join(`${l} kalbą`)
+        : s,
+      tool,
+    );
+  return { ...x, t: forTool(x.t, tool), k: fill(x.k), r: fill(x.r), b: fill(x.b), p: fill(x.p) };
 };
 
 /* Calendar date in Lithuania, so a day opens at local midnight wherever the server runs. */
