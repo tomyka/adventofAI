@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   catchUpDays,
+  dayUnlocked,
   handInOpen,
   joinedLater,
   missingScores,
@@ -94,10 +95,29 @@ test("handInOpen: an open day takes hand-ins until it is scored", () => {
   assert.equal(handInOpen(4, S, NOW, []), false, "not open yet");
 });
 
-test("catchUpDays: open, unscored days this person has not handed in", () => {
+test("catchUpDays: the first open, unscored day this person has not handed in (R-33)", () => {
   const evals = [ev(1, { a: [3, 3, 3, 3] })];
   assert.deepEqual(catchUpDays(S, NOW, evals, [st(2, "a")], "a"), [3]);
-  assert.deepEqual(catchUpDays(S, NOW, evals, [], "b"), [2, 3]);
+  assert.deepEqual(catchUpDays(S, NOW, evals, [], "b"), [2], "day 3 waits for day 2");
+  assert.deepEqual(
+    catchUpDays({ ...S, unlock_all: true }, NOW, evals, [], "b"),
+    [2, 3, ...range(4, 24)],
+    "test switch",
+  );
+});
+
+const range = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
+
+test("dayUnlocked: the date and the day before both count (R-33)", () => {
+  const none: Evaluation[] = [];
+  assert.equal(dayUnlocked(1, S, NOW, none, [], "b"), true, "day 1 needs only its date");
+  assert.equal(dayUnlocked(2, S, NOW, none, [], "b"), false, "day 1 is not done");
+  assert.equal(dayUnlocked(2, S, NOW, none, [st(1, "b")], "b"), true, "day 1 handed in");
+  assert.equal(dayUnlocked(2, S, NOW, none, [st(1, "a")], "b"), false, "someone else's hand-in does not count");
+  assert.equal(dayUnlocked(3, S, NOW, none, [st(1, "b")], "b"), false, "no skipping day 2");
+  assert.equal(dayUnlocked(2, S, NOW, [ev(1, {})], [], "b"), true, "a day closed by scoring counts as done");
+  assert.equal(dayUnlocked(4, S, NOW, none, [st(3, "b")], "b"), false, "the date has not come, whatever is done");
+  assert.equal(dayUnlocked(9, { ...S, unlock_all: true }, NOW, none, [], "b"), true, "the test switch skips both");
 });
 
 test("spinOpen: a winner may spin once, and never on a day whose wheel closed after a re-score", () => {
